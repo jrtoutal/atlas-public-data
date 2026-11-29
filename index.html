@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<title>ATLAS 帷幄 v6.12 — 指揮中心</title>
+<title>ATLAS 帷幄 v6.13 — 指揮中心</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="dark"]{--bg:#0d0f14;--bg-2:#12151c;--panel:#161a22;--card:#1c2028;--card-2:#22262f;--border:#252c38;--border-2:#2e3648;--ink:#e4e8f2;--ink-2:#b2bacb;--muted:#6a7490;--dim:#434b60;--gold:#d4a843;--gold-2:#f0cc7a;--teal:#3aaa8c;--teal-2:#5dd4b0;--indigo:#5b7ec4;--red:#e07060;--amber:#e8b04a;--grid:rgba(255,255,255,.04)}
@@ -163,6 +163,46 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 /* 交接 */
 .hand pre{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px;font-size:11.5px;overflow:auto;white-space:pre-wrap}
 
+
+/* ── 行事曆＆待辦（v6.13）── */
+.calbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:-4px 0 10px}
+.calbar .gst{font-size:12px;color:var(--muted);margin-right:auto}
+.calbar .gst b{color:var(--teal-2);font-weight:600}
+.calwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px}
+.cal .hd{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.cal .hd b{font-size:15px;min-width:110px}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th{font-size:11px;color:var(--muted);font-weight:500;padding:2px 0 6px;text-align:left}
+.cal td{vertical-align:top;border-top:1px solid var(--border);height:78px;padding:3px 4px;cursor:pointer;overflow:hidden}
+.cal td:hover{background:var(--card-2)}
+.cal td.out .n{opacity:.35}
+.cal td.today .n{background:var(--gold);color:#1a1a1a;border-radius:10px;padding:0 6px}
+.cal td.sel{outline:2px solid var(--gold);outline-offset:-2px}
+.cal .n{font-size:11.5px;font-family:'Space Mono',monospace;color:var(--ink-2);display:inline-block;margin-bottom:2px}
+.cal .ev{font-size:11px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px;padding:0 4px;margin-bottom:2px}
+.cal .ev.t{background:rgba(212,168,67,.18);color:var(--gold-2)}
+.cal .ev.t.done{background:transparent;color:var(--muted);text-decoration:line-through}
+.cal .ev.t.late{background:rgba(224,112,96,.18);color:var(--red)}
+.cal .ev.g{background:rgba(58,170,140,.16);color:var(--teal-2)}
+.cal .more{font-size:10.5px;color:var(--muted)}
+.todo .grp{font-size:11px;letter-spacing:.06em;color:var(--muted);margin:12px 0 4px;text-transform:uppercase}
+.todo .grp.late{color:var(--red)}
+.todo .grp:first-child{margin-top:0}
+.todo .it{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--border);font-size:13px}
+.todo .it input{margin-top:3px;accent-color:var(--gold);flex:none}
+.todo .it .tt{flex:1;min-width:0}
+.todo .it .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.todo .it .sub a{color:var(--teal-2);text-decoration:none}
+.todo .it .dd{font-family:'Space Mono',monospace;font-size:11px;color:var(--ink-2);flex:none}
+.todo .it .dd.late{color:var(--red)}
+.todo .it.done .tt{color:var(--muted);text-decoration:line-through}
+.todo .add{display:grid;grid-template-columns:1fr 92px;gap:6px;margin-top:12px}
+.todo .add input,.todo .add select{padding:6px 8px;background:var(--bg);border:1px solid var(--border-2);border-radius:7px;color:var(--ink);font-size:12.5px;min-width:0}
+.todo .add select{grid-column:1/-1}
+.todo .add .ibtn{grid-column:1/-1;padding:7px}
+.calday{margin-top:10px;font-size:12.5px;color:var(--ink-2)}
+.calday .ev{display:block;white-space:normal}
+@media (max-width:900px){ .calwrap{grid-template-columns:1fr} .cal td{height:58px} .cal .ev{font-size:10px} }
 @media (max-width:900px){
   .hero,.grid3,.grid2,.arch,.dlist .card{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(3,1fr)}
@@ -187,7 +227,7 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 </div>
 
 <div class="top"><div class="in">
-  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.12</span></div>
+  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.13</span></div>
   <nav class="tabs">
     <button class="tab on" data-v="home"><span class="n">01</span>首頁</button>
     <button class="tab" data-v="sched"><span class="n">02</span>工作時程</button>
@@ -232,6 +272,12 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
     <a class="card link" href="cost.html"><div class="ic">🧮</div><h3>成本分析</h3><div class="d">理事長概算模組網頁版：「1.概算方式」41 項主線、合建／委建／自建切換、敏感度；參數表（造價、費率、稅率）集中維護。內部工具，不給業主看。</div><div class="meta">v0.1 測試 · SQL 49 · cost-map.html 關聯圖</div><span class="arrow">→</span></a>
     <a class="card link" href="https://supabase.com/dashboard/project/riiflvhbxrnmzriwngjs/editor" target="_blank" rel="noopener"><div class="ic">🗄</div><h3>資料表</h3><div class="d">幕後資料庫：跑 SQL、拖 PDF、查資料。日常輸入請用案件中心。</div><div class="meta">Supabase · 22 張表</div><span class="arrow">↗</span></a>
   </div>
+
+
+  <h2 class="sec">行事曆＆待辦 <small>CALENDAR · 待辦執行日 ⇄ Google 行事曆</small></h2>
+  <div class="calbar"><span class="gst" id="gStat">Google 行事曆：未連線</span>
+    <button class="ibtn" id="gConn">連 Google</button><button class="ibtn" id="gSync" hidden>同步</button><button class="ibtn" id="gSet" title="Google Cloud 的 OAuth 用戶端 ID">⚙ 用戶端 ID</button></div>
+  <div class="calwrap"><div class="card cal" id="calBox"><div class="d">載入中…</div></div><div class="card todo" id="todoBox"><div class="d">載入中…</div></div></div>
 
   <h2 class="sec">案件清單 <small>CASES · 讀 ur_projects / jc_projects</small></h2>
   <div class="grid2" id="caseList"><div class="card"><div class="d">載入中…</div></div></div>
@@ -337,7 +383,7 @@ PDF 原檔   law.html 上「⬇」的法規＝還沒有 PDF</pre></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
 <script>
-const APP_VER='v6.12 · 2026-11-23'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
+const APP_VER='v6.13 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
 const SCH_SLOT = {sat:'週六', sun:'週日', hol:'連假', any:'零碎'};
 const SCH = [
   { id:'A', t:'階段 A · 法規庫上線', d:'9月中 → 10月中',
@@ -648,7 +694,7 @@ async function boot(){
   if(!session){ document.body.classList.add('locked'); $('#gate').style.display='flex'; return; }
   if(_booted) return; _booted=true; UID=session.user.id;
   $('#gate').style.display='none'; document.body.classList.remove('locked');
-  await loadState(); if(seedDone()) saveState('schedule'); renderAll(); loadStats(); loadCases(); loadSync();
+  await loadState(); if(seedDone()) saveState('schedule'); renderAll(); loadStats(); loadCases(); loadSync(); loadCal();
 }
 function cloud(st,txt){ $('#cloudDot').className=st; $('#cloudTxt').textContent=txt; }
 
@@ -759,6 +805,119 @@ async function loadStats(){
     $('#m-law').textContent=`${a.count??'–'} 條 · ${laws.length} 部 · ${(s.data||[]).length} 份 PDF`;
   }catch(e){ console.warn('stats',e); }
 }
+
+// ═══════════════════ 行事曆＆待辦（v6.13）═══════════════════
+// 待辦＝案件中心各案的 tasks（含停產待辦）；執行日 due_at。連 Google 後：待辦寫進你的 Google 行事曆（全天事件、黃色），
+// Google 那邊改日期會改回帷幄、刪掉事件＝這筆不再同步；畫面上也顯示 Google 自己的行程（綠色）。
+const GSCOPE='https://www.googleapis.com/auth/calendar.events', GAPI='https://www.googleapis.com/calendar/v3/';
+const SITE='https://atlas-public-data.vercel.app/';
+const CAL={tasks:[],jc:{},ur:{},month:null,sel:null,gev:[],busy:false};
+const dIso=d=>{ const z=new Date(d); return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0'); };
+const tDate=t=>t.due_at?String(t.due_at).slice(0,10):'';
+const addDay=(iso,n)=>{ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+n); return dIso(d); };
+const WK='日一二三四五六';
+const mdw=iso=>{ const d=new Date(iso+'T00:00:00'); return (d.getMonth()+1)+'/'+d.getDate()+'（'+WK[d.getDay()]+'）'; };
+const projOf=t=>t.jc_project_id?{k:'jc',id:t.jc_project_id,n:CAL.jc[t.jc_project_id]}:t.ur_project_id?{k:'ur',id:t.ur_project_id,n:CAL.ur[t.ur_project_id]}:null;
+async function loadCal(){
+  const [t,j,u]=await Promise.all([
+    sb.from('tasks').select('*').is('deleted_at',null).order('due_at',{ascending:true,nullsFirst:false}),
+    sb.from('jc_projects').select('id,name'), sb.from('ur_projects').select('id,name')]);
+  if(t.error){ $('#todoBox').innerHTML='<div class="d">待辦讀取失敗：'+esc(t.error.message)+'</div>'; return; }
+  CAL.tasks=t.data||[]; (j.data||[]).forEach(x=>CAL.jc[x.id]=x.name); (u.data||[]).forEach(x=>CAL.ur[x.id]=x.name);
+  if(!CAL.month){ const n=new Date(); CAL.month=new Date(n.getFullYear(),n.getMonth(),1); }
+  renderCal(); renderTodo(); gInit();
+}
+function renderCal(){
+  const m=CAL.month, y=m.getFullYear(), mo=m.getMonth(), start=new Date(y,mo,1-new Date(y,mo,1).getDay()), today=dIso(new Date());
+  const byDay={}; const put=(d,h)=>(byDay[d]??=[]).push(h);
+  CAL.tasks.forEach(t=>{ const d=tDate(t); if(!d) return; const late=t.status!=='完成'&&d<today; put(d,`<div class="ev t${t.status==='完成'?' done':late?' late':''}" title="${esc(t.title)}">${esc(t.title)}</div>`); });
+  CAL.gev.forEach(e=>{ const s=e.start.date||dIso(e.start.dateTime), en=e.end.date?addDay(e.end.date,-1):dIso(e.end.dateTime||e.start.dateTime), tm=e.start.dateTime?new Date(e.start.dateTime).toTimeString().slice(0,5)+' ':'';
+    for(let d=s,i=0;d<=en&&i<31;d=addDay(d,1),i++) put(d,`<div class="ev g" title="${esc(e.summary||'')}">${i?'':esc(tm)}${esc(e.summary||'（無標題）')}</div>`); });
+  let h=`<div class="hd"><button class="ibtn" data-cm="-1">‹</button><b>${y} 年 ${mo+1} 月</b><button class="ibtn" data-cm="1">›</button><button class="ibtn" data-cm="0">今天</button><span class="hint" style="margin-left:auto">黃＝待辦　綠＝Google 行程</span></div><table><tr>${[...WK].map(w=>`<th>${w}</th>`).join('')}</tr>`;
+  for(let r=0;r<6;r++){ h+='<tr>'; for(let c=0;c<7;c++){ const d=new Date(start); d.setDate(start.getDate()+r*7+c); const iso=dIso(d), it=byDay[iso]||[];
+    h+=`<td data-day="${iso}" class="${d.getMonth()!==mo?'out':''}${iso===today?' today':''}${iso===CAL.sel?' sel':''}"><span class="n">${d.getDate()}</span>${it.slice(0,3).join('')}${it.length>3?`<div class="more">＋${it.length-3}</div>`:''}</td>`; } h+='</tr>'; }
+  h+='</table>';
+  if(CAL.sel){ const it=byDay[CAL.sel]||[]; h+=`<div class="calday"><b>${mdw(CAL.sel)}</b>　${it.length?'':'沒有事項'}${it.join('')}</div>`; }
+  $('#calBox').innerHTML=h;
+  document.querySelectorAll('#calBox [data-cm]').forEach(b=>b.onclick=()=>{ const v=+b.dataset.cm; CAL.month=v?new Date(y,mo+v,1):new Date(new Date().getFullYear(),new Date().getMonth(),1); renderCal(); gMonth(); });
+  document.querySelectorAll('#calBox td[data-day]').forEach(td=>td.onclick=()=>{ CAL.sel=CAL.sel===td.dataset.day?null:td.dataset.day; renderCal(); const di=$('#tdDate'); if(di&&CAL.sel) di.value=CAL.sel; });
+}
+function renderTodo(){
+  const today=dIso(new Date()), wk=addDay(today,7), pend=CAL.tasks.filter(t=>t.status!=='完成');
+  const g={late:[],today:[],week:[],later:[],none:[]};
+  pend.forEach(t=>{ const d=tDate(t); (!d?g.none:d<today?g.late:d===today?g.today:d<=wk?g.week:g.later).push(t); });
+  const done=CAL.tasks.filter(t=>t.status==='完成'&&t.done_on&&t.done_on>=addDay(today,-7)).sort((a,b)=>String(b.done_on).localeCompare(a.done_on)).slice(0,5);
+  const row=t=>{ const d=tDate(t), p=projOf(t), late=t.status!=='完成'&&d&&d<today;
+    return `<div class="it${t.status==='完成'?' done':''}"><input type="checkbox" data-tk="${t.id}"${t.status==='完成'?' checked':''}><div class="tt">${esc(t.title)}<div class="sub">${p?`<a href="cases.html?t=${p.k}&id=${p.id}">${esc(p.n||'案件')}</a>　`:''}建立 ${String(t.created_at||'').slice(5,10).replace('-','/')}${t.tag&&t.tag!=='其他'?'　'+esc(t.tag):''}${t.gcal_id&&t.gcal_id!=='-'?'　<span title="已在 Google 行事曆">📅</span>':''}</div></div><span class="dd${late?' late':''}">${d?mdw(d):'—'}</span></div>`; };
+  const sec=(k,l,cls)=>g[k].length?`<div class="grp ${cls||''}">${l}（${g[k].length}）</div>${g[k].map(row).join('')}`:'';
+  const opt=(o,k)=>Object.entries(o).map(([id,n])=>`<option value="${k}:${id}">${k==='jc'?'建材':'都更'}・${esc(n)}</option>`).join('');
+  $('#todoBox').innerHTML=(pend.length?sec('late','逾期','late')+sec('today','今天')+sec('week','7 天內')+sec('later','之後')+sec('none','沒有執行日'):'<div class="d">目前沒有待辦。</div>')
+    +(done.length?`<div class="grp">最近完成</div>${done.map(row).join('')}`:'')
+    +`<div class="add"><input id="tdTitle" placeholder="新增待辦…"><input id="tdDate" type="date" value="${CAL.sel||''}"><select id="tdProj"><option value="">不掛案件</option>${opt(CAL.jc,'jc')}${opt(CAL.ur,'ur')}</select><button class="ibtn" id="tdAdd">＋ 新增待辦</button></div>`;
+  document.querySelectorAll('#todoBox [data-tk]').forEach(x=>x.onchange=async()=>{ const t=CAL.tasks.find(k=>k.id===+x.dataset.tk), done=x.checked;
+    const upd={status:done?'完成':'待辦',done_on:done?today:null}; const {error}=await sb.from('tasks').update(upd).eq('id',t.id); if(error){ alert('更新失敗：'+error.message); x.checked=!done; return; }
+    Object.assign(t,upd); renderTodo(); renderCal(); gSync(true); });
+  $('#tdAdd').onclick=async()=>{ const title=$('#tdTitle').value.trim(); if(!title){ $('#tdTitle').focus(); return; } const d=$('#tdDate').value, pv=$('#tdProj').value;
+    const row={kind:'案件',title,tag:'其他',status:'待辦',due_at:d?d+'T00:00:00+00:00':null}; if(pv){ const [k,id]=pv.split(':'); row[k==='jc'?'jc_project_id':'ur_project_id']=+id; }
+    const {data,error}=await sb.from('tasks').insert(row).select().single(); if(error){ alert('新增失敗：'+error.message); return; }
+    CAL.tasks.push(data); renderTodo(); renderCal(); gSync(true); };
+  $('#tdTitle').onkeydown=e=>{ if(e.key==='Enter') $('#tdAdd').click(); };
+}
+// ── Google ──
+let GTOK=null; try{ GTOK=JSON.parse(sessionStorage.getItem('atlas-gtok')||'null'); }catch{}
+const gCid=()=>(ST.google||{}).client_id||'';
+const gOk=()=>GTOK&&GTOK.exp>Date.now()+60e3;
+function gStat(t,ok){ $('#gStat').innerHTML='Google 行事曆：'+(ok?'<b>'+esc(t)+'</b>':esc(t)); $('#gSync').hidden=!gOk(); $('#gConn').textContent=gOk()?'重新連線':'連 Google'; }
+function gLoad(){ return new Promise(res=>{ if(window.google?.accounts?.oauth2) return res(true); const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.onload=()=>res(true); s.onerror=()=>res(false); document.head.appendChild(s); }); }
+async function gConnect(){ const cid=gCid(); if(!cid){ gSetCid(); return; }
+  if(!await gLoad()){ gStat('Google 登入元件載不進來（網路？）'); return; }
+  const tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:GSCOPE,callback:r=>{ if(r.error){ gStat('授權沒有完成：'+r.error); return; }
+    GTOK={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000}; try{ sessionStorage.setItem('atlas-gtok',JSON.stringify(GTOK)); localStorage.setItem('atlas-gcal-on','1'); }catch{}
+    gStat('已連線',true); gMonth(); gSync(); }, error_callback:e=>gStat('授權視窗被關掉或被擋：'+(e&&e.type||''))});
+  tc.requestAccessToken({prompt:''}); }
+function gSetCid(){ const v=prompt('貼上 Google Cloud 的 OAuth 用戶端 ID（xxxx.apps.googleusercontent.com）',gCid()); if(v==null) return; ST.google=Object.assign({},ST.google,{client_id:v.trim()}); saveState('google'); gStat(v.trim()?'已設定用戶端 ID，按「連 Google」':'未設定用戶端 ID'); }
+async function gapi(path,opt={}){ if(!gOk()) throw new Error('Google 授權過期，請按「連 Google」');
+  const r=await fetch(GAPI+path,{...opt,headers:{Authorization:'Bearer '+GTOK.t,'Content-Type':'application/json'}});
+  if(r.status===401){ GTOK=null; try{ sessionStorage.removeItem('atlas-gtok'); }catch{} gStat('授權過期，請再按一次「連 Google」'); throw new Error('授權過期'); }
+  if(r.status===204||r.status===410) return null; const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error((j.error&&j.error.message)||('HTTP '+r.status)); return j; }
+function gInit(){ $('#gConn').onclick=gConnect; $('#gSet').onclick=gSetCid; $('#gSync').onclick=()=>gSync();
+  if(gOk()){ gStat('已連線',true); gMonth(); gSync(true); }
+  else gStat(!gCid()?'未設定用戶端 ID（按 ⚙ 貼上）':(localStorage.getItem('atlas-gcal-on')?'授權已過期，按「重新連線」':'未連線')); }
+async function gMonth(){ if(!gOk()) return; const y=CAL.month.getFullYear(), mo=CAL.month.getMonth();
+  const a=new Date(y,mo,1-7).toISOString(), b=new Date(y,mo+1,14).toISOString();
+  try{ const j=await gapi(`calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=500&timeMin=${encodeURIComponent(a)}&timeMax=${encodeURIComponent(b)}`);
+    CAL.gev=(j.items||[]).filter(e=>e.status!=='cancelled'&&!(e.extendedProperties&&e.extendedProperties.private&&e.extendedProperties.private.atlas)); renderCal(); }catch(e){ console.warn('gMonth',e); } }
+// 同步：帷幄 → Google（新增／改日期／打勾）；Google → 帷幄（只收「改日期」和「刪掉」）
+const gSig=t=>[tDate(t),t.title,t.status].join('｜');
+function gBody(t){ const p=projOf(t), d=tDate(t), done=t.status==='完成';
+  return {summary:(done?'✓ ':'')+t.title+(p&&p.n?'｜'+p.n:''), description:'帷幄待辦'+(p?'\n'+SITE+'cases.html?t='+p.k+'&id='+p.id:'\n'+SITE),
+    start:{date:d}, end:{date:addDay(d,1)}, colorId:done?'8':'5', transparency:'transparent', extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
+const tup=async(id,o)=>{ const {error}=await sb.from('tasks').update(o).eq('id',id); if(error) throw new Error(error.message); };
+async function gSync(quiet){ if(!gOk()||CAL.busy) return; CAL.busy=true; if(!quiet) gStat('同步中…',true);
+  let add=0,upd=0,back=0,del=0,err=0;
+  try{
+    const evs={}; let pt='';
+    do{ const j=await gapi('calendars/primary/events?privateExtendedProperty=atlas%3D1&showDeleted=true&maxResults=2500'+(pt?'&pageToken='+pt:'')); (j.items||[]).forEach(e=>evs[e.id]=e); pt=j.nextPageToken||''; }while(pt);
+    for(const t of CAL.tasks){ if(t.gcal_id==='-') continue; const d=tDate(t), ev=t.gcal_id?evs[t.gcal_id]:null, sig=gSig(t);
+      try{
+        if(ev&&ev.status==='cancelled'){ await tup(t.id,{gcal_id:'-'}); t.gcal_id='-'; del++; continue; }      // Google 刪掉＝不再同步
+        if(ev){ const gChanged=ev.updated!==t.gcal_at, aChanged=sig!==t.gcal_sig, gd=ev.start&&ev.start.date;
+          if(gChanged&&!aChanged&&gd&&gd!==d){ const due=gd+'T00:00:00+00:00'; t.due_at=due; const s2=gSig(t);      // Google 改了日期 → 改回帷幄
+            await tup(t.id,{due_at:due,gcal_sig:s2,gcal_at:ev.updated}); t.gcal_sig=s2; t.gcal_at=ev.updated; back++; continue; }
+          if(aChanged){ if(!d){ await gapi('calendars/primary/events/'+ev.id,{method:'DELETE'}); await tup(t.id,{gcal_id:null,gcal_sig:null,gcal_at:null}); t.gcal_id=null; del++; continue; }
+            const r=await gapi('calendars/primary/events/'+ev.id,{method:'PATCH',body:JSON.stringify(gBody(t))}); await tup(t.id,{gcal_sig:sig,gcal_at:r.updated}); t.gcal_sig=sig; t.gcal_at=r.updated; upd++; }
+          continue; }
+        if(d&&t.status!=='完成'){ const r=await gapi('calendars/primary/events',{method:'POST',body:JSON.stringify(gBody(t))});      // 還沒在 Google：新增
+          await tup(t.id,{gcal_id:r.id,gcal_sig:sig,gcal_at:r.updated}); t.gcal_id=r.id; t.gcal_sig=sig; t.gcal_at=r.updated; add++; }
+      }catch(e){ if(/gcal/i.test(e.message||'')) throw e; err++; console.warn('gSync task',t.id,e); }
+    }
+    const live=new Set(CAL.tasks.map(t=>String(t.id)));      // 帷幄刪掉的待辦：Google 那筆也刪
+    for(const e of Object.values(evs)){ const id=e.extendedProperties&&e.extendedProperties.private&&e.extendedProperties.private.atlas_task; if(e.status!=='cancelled'&&id&&!live.has(id)){ try{ await gapi('calendars/primary/events/'+e.id,{method:'DELETE'}); del++; }catch(x){ err++; } } }
+    const n=[add&&`新增 ${add}`,upd&&`更新 ${upd}`,back&&`Google 改日期 ${back}`,del&&`移除 ${del}`,err&&`失敗 ${err}`].filter(Boolean).join('、');
+    gStat('已同步 '+new Date().toLocaleTimeString('zh-TW',{hour12:false,hour:'2-digit',minute:'2-digit'})+(n?'（'+n+'）':''),true);
+    if(back||del){ renderTodo(); renderCal(); }
+  }catch(e){ gStat('同步失敗：'+e.message); if(/column .*gcal/i.test(e.message||'')) gStat('同步失敗：要先在 Supabase 跑 supabase_66_gcal.sql'); }
+  CAL.busy=false; }
 
 // ═══════════════════ 案件清單 ═══════════════════
 async function loadCases(){
