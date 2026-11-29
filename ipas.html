@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS iPAS 證照 v0.1</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.65;min-height:100vh}
+.mono{font-family:'Space Mono',monospace}
+a{color:var(--teal2)}
+button,input,select,textarea{font-family:inherit;font-size:inherit}
+.top{position:sticky;top:0;z-index:20;background:var(--sb);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top .brand{font-weight:700;letter-spacing:.18em;font-size:12px;color:var(--gold);text-decoration:none}
+.top .brand small{color:var(--sub);letter-spacing:.04em;font-weight:400;margin-left:8px}
+.seg{display:inline-flex;border:1px solid var(--border2);border-radius:8px;overflow:hidden}
+.seg button{padding:6px 14px;background:transparent;border:0;color:var(--sub);cursor:pointer}
+.seg button.on{background:var(--gold);color:#1a1200;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--border2);background:var(--card);color:var(--text);cursor:pointer;font-size:13px;text-decoration:none}
+.btn:hover{border-color:var(--gold);color:var(--gold2)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#1a1200;font-weight:700}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h2.sec{font-size:15px;margin:26px 0 10px;color:var(--gold2);letter-spacing:.04em}
+h2.sec small{color:var(--sub);font-weight:400;font-size:11px;letter-spacing:.12em;margin-left:8px}
+.lead{color:var(--sub);font-size:13px;max-width:780px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media (max-width:860px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;min-width:0}
+.card h3{font-size:14px;margin-bottom:6px}
+.card .d{color:var(--sub);font-size:12.5px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid var(--border2);color:var(--sub);margin:0 4px 4px 0}
+.tag.ok{color:var(--teal2);border-color:var(--teal)}
+.tag.warn{color:var(--amber);border-color:var(--amber)}
+.tag.no{color:var(--red);border-color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap}
+.tw{overflow-x:auto}
+.pick{border-left:3px solid var(--gold)}
+.res{display:flex;flex-direction:column;gap:6px}
+.res .row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.res .t{font-weight:500}
+.res ul{margin:6px 0 0 18px;color:var(--sub);font-size:12.5px}
+.res .go{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.mine{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:860px){.mine{grid-template-columns:1fr}}
+.mine label{display:block;font-size:11px;color:var(--teal2);letter-spacing:.08em;margin-bottom:4px}
+.mine select,.mine input,.mine textarea{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text)}
+.mine textarea{min-height:90px;resize:vertical}
+.st{font-size:12px;color:var(--sub)}.st.ok{color:var(--teal2)}.st.err{color:var(--red)}
+.note{font-size:12px;color:var(--sub);margin-top:10px}
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-box{width:100%;max-width:360px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:28px 26px}
+.login-box h1{font-size:18px;margin-bottom:4px}.login-box p{color:var(--sub);font-size:12.5px;margin-bottom:20px}
+.login-box .field{margin-bottom:12px}.login-box label{display:block;font-size:11px;color:var(--teal2);letter-spacing:.1em;margin-bottom:4px}.login-box input{width:100%;padding:9px 11px;background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text)}
+.login-box .err{color:var(--red);font-size:12px;margin-top:8px;min-height:16px}.btn.w{width:100%;justify-content:center;margin-top:6px}
+#app{display:none}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-box">
+    <div class="brand"><span style="color:var(--gold);font-weight:700;letter-spacing:.18em">▲ ATLAS</span><h1>iPAS 證照</h1></div>
+    <p>帷幄 · 僅限本人登入</p>
+    <form id="loginForm">
+      <div class="field"><label>EMAIL</label><input id="email" type="email" autocomplete="username" required></div>
+      <div class="field"><label>PASSWORD</label><input id="pw" type="password" autocomplete="current-password" required></div>
+      <button class="btn pri w" id="loginBtn" type="submit">登入</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </div>
+</div>
+<div id="app">
+<div class="top">
+  <a href="index.html" class="brand">⌂ ATLAS · iPAS 證照<small>v0.1</small></a>
+  <div class="seg" id="seg"><button data-c="nz" class="on">淨零碳規劃管理師</button><button data-c="ai">AI 應用規劃師</button></div>
+  <button class="btn" id="logoutBtn" style="margin-left:auto">登出</button>
+</div>
+<div class="wrap" id="main"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL='https://riiflvhbxrnmzriwngjs.supabase.co', SB_KEY='sb_publishable_R69Hj9hcR5G4dp3Uz1J0PQ_1BabpwsN';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s); const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let UID=null, ST={}, C='nz';
+try{ C=localStorage.getItem('atlas-ipas-tab')||'nz'; }catch{}
+
+// ── 內容（2026-11-29 整理；考試日期與簡章以官方為準）──
+const CERT={
+  nz:{ name:'淨零碳規劃管理師', code:'NZ',
+    lead:'經濟部 iPAS 能力鑑定。初級兩科都是單選題、電腦測驗；你的方向是先考初級，讀書筆記寫進法規庫「淨零碳」領域的我的註記。',
+    levels:[
+      {lv:'初級', subs:['科目一 L11 淨零碳規劃管理基礎概論（國際政策、CBAM、碳中和 ISO 14068-1、SBTi、IFRS S1/S2）','科目二 L12 淨零碳盤查規範與程序概要（只考 ISO 14064-1 組織盤查、ISO 14067 產品碳足跡）'], dates:'115 年（2026）：5/16、8/15、11/7'},
+      {lv:'中級', subs:['科目一 節能減碳技術實務','科目二 碳管理制度實務'], dates:'115 年（2026）：4/11、8/22'},
+    ],
+    official:[
+      ['考試資訊、簡章、報名','https://ipd.nat.gov.tw/ipas/certification/NZ/exam-info'],
+      ['學習資源：學習指引、參考樣題、公告試題','https://ipd.nat.gov.tw/ipas/certification/NZ/learning-resources'],
+    ],
+    banks:[
+      {pick:true, t:'thc1006 · iPAS 淨零碳 考古題練習', lv:'初級', tags:[['ok','官方公告試題 198 題'],['ok','參考樣題 10 題'],['warn','社群整理 775 題'],['','AGPL／CC BY-SA']],
+       pts:['主題庫 983 題（科一 542、科二 441），考科歸屬照官方簡章 L11／L12','可以只出「官方題目」或某一場公告試題（115 年第一、二次）','每題留出處；333 題會隨法規變動（CBAM、碳費、NDC），作者有標時效','AI 產題 100 題預設關閉；社群題只有一部分複查過，答案以官方講義為準'],
+       go:[['開始練習','https://thc1006.github.io/ipas-net-zero-quiz/'],['GitHub','https://github.com/thc1006/ipas-net-zero-quiz']]},
+      {t:'km9315127-ops · 中級 300 題＋學習指引兩科', lv:'中級', tags:[['warn','自編題'],['no','沒有授權聲明']],
+       pts:['300 題對到公版講義章節／頁碼，另有考科一、考科二學習指引網頁','題目像是依講義自動生成的（題幹句型很固定），適合中級時對照講義用','初級用不到'],
+       go:[['GitHub','https://github.com/km9315127-ops/iPAS_ESG-ian']]},
+      {t:'wuyuweitom-ux · AI 備考助教', lv:'初級', tags:[['warn','題目只有 40 多題'],['','要自備 Gemini 金鑰'],['','MIT']],
+       pts:['重點是 AI 對話解題，題庫很小','我們已經有 Claude，可以直接問，不建議另外裝'],
+       go:[['GitHub','https://github.com/wuyuweitom-ux/iPAS-']]},
+    ],
+    tie:'讀到的條文、標準（氣候變遷因應法、碳費三子法、ISO 14064-1／14067、CBAM）寫在法規庫「淨零碳」領域的我的註記，考完也能直接用在案子上。',
+    lawLink:'law.html'
+  },
+  ai:{ name:'AI 應用規劃師', code:'AIAP',
+    lead:'經濟部 iPAS 能力鑑定。單選題、電腦測驗；各科滿分 100、單科 70 分及格（同時報考同級全部科目：平均 70 且每科不低於 60）。',
+    levels:[
+      {lv:'初級', subs:['科目一 人工智慧基礎概論','科目二 生成式 AI 應用與規劃'], dates:'115 年（2026）：3/21、5/16、8/15、11/7'},
+      {lv:'中級', subs:['科目一 人工智慧技術應用規劃','科目二 大數據處理分析與應用','科目三 機器學習技術與應用'], dates:'115 年（2026）：5/23、11/14'},
+    ],
+    official:[
+      ['考試資訊、簡章、報名','https://ipd.nat.gov.tw/ipas/certification/AIAP/exam-info'],
+      ['學習資源：學習指引、範例題、公告試題','https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources'],
+    ],
+    banks:[
+      {pick:true, t:'yazelin · iPAS AI 應用規劃師 模擬考', lv:'初級＋中級', tags:[['ok','全部是官方題 990 題'],['ok','官方答案'],['','解析為作者自寫'],['','程式 MIT']],
+       pts:['歷屆公告 811 題（初級 500：114 年第四次～115 年第四次；中級 311）＋學習指引範例 179 題','已對齊官方學習指引勘誤；每天自動盯官方資源頁，有新試題就更新（2 天前還在更新）','練習／模擬考／錯題本（連對 2 次才出錯題本）、考前倒數、可裝成手機 App','題庫開放 JSON（允許跨網站讀取），之後可以直接接進帷幄練'],
+       go:[['開始練習','https://yazelin.github.io/ipas-ai-quiz/'],['GitHub','https://github.com/yazelin/ipas-ai-quiz']]},
+      {t:'zero2005x · 中級考綱教科書', lv:'中級', tags:[['ok','三冊教材'],['warn','自編模擬題 219 題'],['','CC BY-NC-SA']],
+       pts:['依中級考綱寫的三冊教材，含官方試題解析索引','初級用不到；考中級時當教科書讀'],
+       go:[['GitHub','https://github.com/zero2005x/ipasAI']]},
+      {t:'andrew54068 · 中級 195 題', lv:'中級', tags:[['warn','195 題'],['','附學習指引連結']],
+       pts:['題數少，yazelin 已涵蓋中級官方題，可略過'],
+       go:[['GitHub','https://github.com/andrew54068/ipas-quiz']]},
+    ],
+    tie:'AI 這張和帷幄本身最相關：讀到的觀念（RAG、提示工程、資料治理、模型評估）可以直接對照帷幄之後要做的 LINE 機器人、以圖找相似。',
+    lawLink:''
+  }
+};
+
+function render(){
+  const c=CERT[C], my=(ST[C]||{});
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.c===C));
+  $('#main').innerHTML=`
+  <p class="lead">${esc(c.lead)}</p>
+
+  <h2 class="sec">我的準備 <small>存雲端，換裝置也在</small></h2>
+  <div class="card"><div class="mine">
+    <div><label>目標等級</label><select data-k="level"><option value="">未決定</option>${c.levels.map(l=>`<option${my.level===l.lv?' selected':''}>${l.lv}</option>`).join('')}</select></div>
+    <div><label>目標場次（日期）</label><input data-k="date" type="date" value="${esc(my.date||'')}"></div>
+    <div><label>狀態</label><select data-k="status">${['讀書中','報名了','已考過','已取得'].map(s=>`<option${my.status===s?' selected':''}>${s}</option>`).join('')}</select></div>
+    <div style="grid-column:1/-1"><label>備忘（弱點、要再看的章節）</label><textarea data-k="memo" placeholder="例：科目二 類別 3／4 運輸分不清；GWP AR5 數值要背">${esc(my.memo||'')}</textarea></div>
+  </div><div class="st" id="mySt"></div></div>
+
+  <h2 class="sec">考試科目與場次 <small>以官方簡章為準</small></h2>
+  <div class="card tw"><table><tr><th>等級</th><th>科目</th><th>場次</th></tr>${c.levels.map(l=>`<tr><td>${l.lv}</td><td>${l.subs.map(esc).join('<br>')}</td><td style="white-space:nowrap">${esc(l.dates)}<br><span style="color:var(--sub);font-size:12px">2027 場次待官方公告</span></td></tr>`).join('')}</table>
+  <div class="note">官方資源：${c.official.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('　')}</div></div>
+
+  <h2 class="sec">練習題庫 <small>GitHub 上別人整理的，評估過再列</small></h2>
+  <div class="res">${c.banks.map(b=>`<div class="card${b.pick?' pick':''}">
+    <div class="row"><span class="t">${b.pick?'★ ':''}${esc(b.t)}</span><span class="tag">${esc(b.lv)}</span>${b.pick?'<span class="tag ok">推薦主力</span>':''}</div>
+    <div>${b.tags.map(([k,t])=>`<span class="tag ${k}">${esc(t)}</span>`).join('')}</div>
+    <ul>${b.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+    <div class="go">${b.go.map(([t,u],i)=>`<a class="btn${i===0&&b.pick?' pri':''}" href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div></div>`).join('')}</div>
+
+  <h2 class="sec">怎麼讀</h2>
+  <div class="grid3">
+    <div class="card"><h3>① 官方學習指引當課本</h3><div class="d">考題出自學習指引的範圍；先把指引讀一遍，題庫只是檢查有沒有讀懂。</div></div>
+    <div class="card"><h3>② 官方題刷到熟</h3><div class="d">練習時來源選「官方題目」：公告試題＋樣題。社群題當補充，答案和講義不一樣時以講義為準。</div></div>
+    <div class="card"><h3>③ 錯題寫成自己的筆記</h3><div class="d">${esc(c.tie)}${c.lawLink?` <a href="${c.lawLink}">開法規庫 →</a>`:''}</div></div>
+  </div>
+  <div class="note">練習紀錄目前存在各題庫網站自己的瀏覽器裡（換裝置要用它們的匯出或同步碼）。要的話下一版可以把題目接進帷幄，進度存雲端、錯題連到法規註記。</div>`;
+  $('#main').querySelectorAll('[data-k]').forEach(el=>el.addEventListener('change',()=>{ ST[C]=Object.assign({},ST[C],{[el.dataset.k]:el.value}); save(); }));
+}
+let _t=null;
+function save(){ clearTimeout(_t); $('#mySt').className='st'; $('#mySt').textContent='儲存中…';
+  _t=setTimeout(async()=>{ const {error}=await sb.from('ui_state').upsert({user_id:UID,key:'ipas',data:ST},{onConflict:'user_id,key'});
+    $('#mySt').className='st '+(error?'err':'ok'); $('#mySt').textContent=error?'儲存失敗：'+error.message:'已存雲端'; },600); }
+$('#seg').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; C=b.dataset.c; try{ localStorage.setItem('atlas-ipas-tab',C); }catch{} render(); });
+
+$('#loginForm').addEventListener('submit',async e=>{ e.preventDefault(); $('#loginBtn').disabled=true; $('#loginErr').textContent='';
+  const {error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#pw').value}); $('#loginBtn').disabled=false;
+  if(error){ $('#loginErr').textContent='登入失敗：'+(error.message.includes('Invalid')?'帳號或密碼錯誤':error.message); return; } boot(); });
+$('#logoutBtn').addEventListener('click',async()=>{ await sb.auth.signOut(); location.reload(); });
+sb.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT') location.reload(); });
+async function boot(){ const {data:{session}}=await sb.auth.getSession(); if(!session){ $('#login').style.display='flex'; $('#app').style.display='none'; return; }
+  UID=session.user.id; $('#login').style.display='none'; $('#app').style.display='block';
+  const {data}=await sb.from('ui_state').select('data').eq('user_id',UID).eq('key','ipas').maybeSingle(); ST=(data&&data.data)||{}; render(); }
+boot();
+</script>
+</body>
+</html>
