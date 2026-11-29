@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATLAS iPAS 證照 v0.1</title>
+<title>ATLAS iPAS 證照 v0.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -75,7 +75,7 @@ th{color:var(--sub);font-weight:500;font-size:12px;white-space:nowrap}
 </div>
 <div id="app">
 <div class="top">
-  <a href="index.html" class="brand">⌂ ATLAS · iPAS 證照<small>v0.1</small></a>
+  <a href="index.html" class="brand">⌂ ATLAS · iPAS 證照<small>v0.2</small></a>
   <div class="seg" id="seg"><button data-c="nz" class="on">淨零碳規劃管理師</button><button data-c="ai">AI 應用規劃師</button></div>
   <button class="btn" id="logoutBtn" style="margin-left:auto">登出</button>
 </div>
@@ -92,7 +92,7 @@ try{ C=localStorage.getItem('atlas-ipas-tab')||'nz'; }catch{}
 // ── 內容（2026-11-29 整理；考試日期與簡章以官方為準）──
 const CERT={
   nz:{ name:'淨零碳規劃管理師', code:'NZ',
-    lead:'經濟部 iPAS 能力鑑定。初級兩科都是單選題、電腦測驗；你的方向是先考初級，讀書筆記寫進法規庫「淨零碳」領域的我的註記。',
+    lead:'經濟部 iPAS 能力鑑定，電腦測驗。目標：中級（兩科都要 70 分才獲證，不能平均）。初級是同時考兩科平均 70 且每科不低於 60，或分開考每科 70。報考資格請看簡章。',
     levels:[
       {lv:'初級', subs:['科目一 L11 淨零碳規劃管理基礎概論（國際政策、CBAM、碳中和 ISO 14068-1、SBTi、IFRS S1/S2）','科目二 L12 淨零碳盤查規範與程序概要（只考 ISO 14064-1 組織盤查、ISO 14067 產品碳足跡）'], dates:'115 年（2026）：5/16、8/15、11/7'},
       {lv:'中級', subs:['科目一 節能減碳技術實務','科目二 碳管理制度實務'], dates:'115 年（2026）：4/11、8/22'},
@@ -101,9 +101,10 @@ const CERT={
       ['考試資訊、簡章、報名','https://ipd.nat.gov.tw/ipas/certification/NZ/exam-info'],
       ['學習資源：學習指引、參考樣題、公告試題','https://ipd.nat.gov.tw/ipas/certification/NZ/learning-resources'],
     ],
+    offd:['中級學習指引：考科一 節能減碳技術實務、考科二 碳管理制度實務（115.02 版）＋勘誤表','中級公告試題：115 年第一次、第二次，兩科各一份（共 4 份 PDF）','參考書目：能源管理法、再生能源發展條例、氣候變遷因應法、碳費收費辦法、自願減量專案管理辦法、企業宣告碳中和指引、GRI、IFRS 永續揭露、ISO 14064-1／14067／14068-1 等','中級目前沒有可靠的社群題庫：官方學習指引＋公告試題就是主力'],
     banks:[
-      {pick:true, t:'thc1006 · iPAS 淨零碳 考古題練習', lv:'初級', tags:[['ok','官方公告試題 198 題'],['ok','參考樣題 10 題'],['warn','社群整理 775 題'],['','AGPL／CC BY-SA']],
-       pts:['主題庫 983 題（科一 542、科二 441），考科歸屬照官方簡章 L11／L12','可以只出「官方題目」或某一場公告試題（115 年第一、二次）','每題留出處；333 題會隨法規變動（CBAM、碳費、NDC），作者有標時效','AI 產題 100 題預設關閉；社群題只有一部分複查過，答案以官方講義為準'],
+      {pick:true, t:'thc1006 · iPAS 淨零碳 考古題練習', lv:'初級（中級打底）', tags:[['ok','官方公告試題 198 題'],['ok','參考樣題 10 題'],['warn','社群整理 775 題'],['','AGPL／CC BY-SA']],
+       pts:['主題庫 983 題（科一 542、科二 441），考科歸屬照官方簡章 L11／L12','可以只出「官方題目」或某一場公告試題（115 年第一、二次）','每題留出處；333 題會隨法規變動（CBAM、碳費、NDC），作者有標時效','AI 產題 100 題預設關閉；社群題只有一部分複查過，答案以官方講義為準','只有初級：中級的 CBAM、碳中和、ISO 14064-1 觀念會用到，當基礎複習'],
        go:[['開始練習','https://thc1006.github.io/ipas-net-zero-quiz/'],['GitHub','https://github.com/thc1006/ipas-net-zero-quiz']]},
       {t:'km9315127-ops · 中級 300 題＋學習指引兩科', lv:'中級', tags:[['warn','自編題'],['no','沒有授權聲明']],
        pts:['300 題對到公版講義章節／頁碼，另有考科一、考科二學習指引網頁','題目像是依講義自動生成的（題幹句型很固定），適合中級時對照講義用','初級用不到'],
@@ -116,7 +117,7 @@ const CERT={
     lawLink:'law.html'
   },
   ai:{ name:'AI 應用規劃師', code:'AIAP',
-    lead:'經濟部 iPAS 能力鑑定。單選題、電腦測驗；各科滿分 100、單科 70 分及格（同時報考同級全部科目：平均 70 且每科不低於 60）。',
+    lead:'經濟部 iPAS 能力鑑定，電腦測驗。目標：中級（三科）。各科滿分 100、單科 70 分及格（同時報考同級全部科目：平均 70 且每科不低於 60）。報考資格請看簡章。',
     levels:[
       {lv:'初級', subs:['科目一 人工智慧基礎概論','科目二 生成式 AI 應用與規劃'], dates:'115 年（2026）：3/21、5/16、8/15、11/7'},
       {lv:'中級', subs:['科目一 人工智慧技術應用規劃','科目二 大數據處理分析與應用','科目三 機器學習技術與應用'], dates:'115 年（2026）：5/23、11/14'},
@@ -125,6 +126,7 @@ const CERT={
       ['考試資訊、簡章、報名','https://ipd.nat.gov.tw/ipas/certification/AIAP/exam-info'],
       ['學習資源：學習指引、範例題、公告試題','https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources'],
     ],
+    offd:['中級學習指引：科目一 人工智慧技術應用規劃、科目二 大數據處理分析與應用、科目三 機器學習技術與應用＋勘誤表','中級公告試題：114 年第二梯次、115 年第一次，三科各一份（共 6 份 PDF）','下方 yazelin 題庫已收齊這些中級官方題（311 題）和學習指引範例題，可以直接練'],
     banks:[
       {pick:true, t:'yazelin · iPAS AI 應用規劃師 模擬考', lv:'初級＋中級', tags:[['ok','全部是官方題 990 題'],['ok','官方答案'],['','解析為作者自寫'],['','程式 MIT']],
        pts:['歷屆公告 811 題（初級 500：114 年第四次～115 年第四次；中級 311）＋學習指引範例 179 題','已對齊官方學習指引勘誤；每天自動盯官方資源頁，有新試題就更新（2 天前還在更新）','練習／模擬考／錯題本（連對 2 次才出錯題本）、考前倒數、可裝成手機 App','題庫開放 JSON（允許跨網站讀取），之後可以直接接進帷幄練'],
@@ -157,7 +159,8 @@ function render(){
 
   <h2 class="sec">考試科目與場次 <small>以官方簡章為準</small></h2>
   <div class="card tw"><table><tr><th>等級</th><th>科目</th><th>場次</th></tr>${c.levels.map(l=>`<tr><td>${l.lv}</td><td>${l.subs.map(esc).join('<br>')}</td><td style="white-space:nowrap">${esc(l.dates)}<br><span style="color:var(--sub);font-size:12px">2027 場次待官方公告</span></td></tr>`).join('')}</table>
-  <div class="note">官方資源：${c.official.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('　')}</div></div>
+  <div class="note">官方資源：${c.official.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('　')}</div>
+  <ul class="note" style="margin-left:18px">${(c.offd||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
 
   <h2 class="sec">練習題庫 <small>GitHub 上別人整理的，評估過再列</small></h2>
   <div class="res">${c.banks.map(b=>`<div class="card${b.pick?' pick':''}">
