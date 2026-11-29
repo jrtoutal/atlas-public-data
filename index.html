@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<title>ATLAS 帷幄 v6.14 — 指揮中心</title>
+<title>ATLAS 帷幄 v6.15 — 指揮中心</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="dark"]{--bg:#0d0f14;--bg-2:#12151c;--panel:#161a22;--card:#1c2028;--card-2:#22262f;--border:#252c38;--border-2:#2e3648;--ink:#e4e8f2;--ink-2:#b2bacb;--muted:#6a7490;--dim:#434b60;--gold:#d4a843;--gold-2:#f0cc7a;--teal:#3aaa8c;--teal-2:#5dd4b0;--indigo:#5b7ec4;--red:#e07060;--amber:#e8b04a;--grid:rgba(255,255,255,.04)}
@@ -227,7 +227,7 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 </div>
 
 <div class="top"><div class="in">
-  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.14</span></div>
+  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.15</span></div>
   <nav class="tabs">
     <button class="tab on" data-v="home"><span class="n">01</span>首頁</button>
     <button class="tab" data-v="sched"><span class="n">02</span>工作時程</button>
@@ -266,11 +266,11 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
   <div class="grid3" style="grid-template-columns:repeat(4,1fr)">
     <a class="card link" href="cases.html"><div class="ic">🏗</div><h3>案件中心</h3><div class="d">都更案件、建材專案、聯絡人：地號與持分、同意比例自動算；試燒／打樣記錄、專案進度、案件待辦都掛在案件底下。</div><div class="meta" id="m-cases">–</div><span class="arrow">→</span></a>
     <a class="card link" href="law.html"><div class="ic">📜</div><h3>法規條文庫</h3><div class="d">領域 → 面向 → 法規 三層樹、全文搜尋、實務註記、PDF 原檔。</div><div class="meta" id="m-law">–</div><span class="arrow">→</span></a>
-    <a class="card link" href="finder.html"><div class="ic">🎨</div><h3>選色表</h3><div class="d">建商／專案／版本、產品搜尋、圖片裁剪、PDF 輸出；📋 從清單建立（貼 區域／型號／尺寸 → 自動建專案）。資料自動同步雲端。</div><div class="meta">v7.4 · Supabase 同步 · 區域字典 SQL 48 · 原廠型號欄</div><span class="arrow">→</span></a>
+    <a class="card link" href="finder.html"><div class="ic">🎨</div><h3>選色表</h3><div class="d">建商／專案／版本、產品搜尋、圖片裁剪、PDF 輸出；📋 從清單建立（貼 區域／型號／尺寸 → 自動建專案）。資料自動同步雲端。</div><div class="meta">v7.8 · Supabase 同步 · 停產紅框 · 原廠型號欄</div><span class="arrow">→</span></a>
     <a class="card link" href="far.html"><div class="ic">📐</div><h3>容積獎勵</h3><div class="d">都更／危老獎勵項目一條一卡、上限即時顯示、允建容積吃案件地號、方案存雲端。成本分析模組第一段。</div><div class="meta">v1.0 · 38 項獎勵 · 新北／台北地方表</div><span class="arrow">→</span></a>
-    <a class="card link" href="catalog.html"><div class="ic">📚</div><h3>型錄</h3><div class="d">廠商 ▸ 品牌 ▸ 系列 ▸ 品名。新睦豐 20 家原廠 135 系列已入庫；狀態兩層、原廠通知 PDF、原廠完整規格與紋理圖；國外原廠 7 牌抓完再接國產六家（含昌達）。</div><div class="meta">v1.13 · 爬蟲 v2.19 · 每月 1 號更新 · 原廠規格 Fiandre Marmi Maximum 測試中</div><span class="arrow">→</span></a>
+    <a class="card link" href="catalog.html"><div class="ic">📚</div><h3>型錄</h3><div class="d">廠商 ▸ 品牌 ▸ 系列 ▸ 品名。新睦豐入庫、國外 7 家原廠完整規格、國產 6 家（冠軍、國信、白馬、三洋、昌達、昇元）；面感四類、風格分類、防滑、綠建材、停產預告。</div><div class="meta">v1.53 · 爬蟲 v2.50 · 每月 1 號更新 · 產品 3,659＋原廠規格 11,674</div><span class="arrow">→</span></a>
     <a class="card link" href="cost.html"><div class="ic">🧮</div><h3>成本分析</h3><div class="d">理事長概算模組網頁版：「1.概算方式」41 項主線、合建／委建／自建切換、敏感度；參數表（造價、費率、稅率）集中維護。內部工具，不給業主看。</div><div class="meta">v0.1 測試 · SQL 49 · cost-map.html 關聯圖</div><span class="arrow">→</span></a>
-    <a class="card link" href="https://supabase.com/dashboard/project/riiflvhbxrnmzriwngjs/editor" target="_blank" rel="noopener"><div class="ic">🗄</div><h3>資料表</h3><div class="d">幕後資料庫：跑 SQL、拖 PDF、查資料。日常輸入請用案件中心。</div><div class="meta">Supabase · 22 張表</div><span class="arrow">↗</span></a>
+    <a class="card link" href="https://supabase.com/dashboard/project/riiflvhbxrnmzriwngjs/editor" target="_blank" rel="noopener"><div class="ic">🗄</div><h3>資料表</h3><div class="d">幕後資料庫：跑 SQL、拖 PDF、查資料。日常輸入請用案件中心。</div><div class="meta">Supabase · 結構到 SQL 66</div><span class="arrow">↗</span></a>
   </div>
 
 
@@ -339,8 +339,8 @@ NAS                     → DS920+ 管理員密碼（實體備忘）</pre></div>
 3. 腳本：atlas_law_push_sb_v2.py / atlas_local_laws.py（Downloads）
 4. 建 ~/Downloads/.atlas_env 放 Secret key
 5. 法規資料：到 law.moj.gov.tw/api/swagger 重抓 ChLaw.json.zip、ChOrder.json.zip
-6. Supabase 不用動；若要重建，SQL 依序 01→03→04→…→31</pre></div>
-    <div class="card" style="grid-column:1/-1"><h3>怎麼更新網頁與程式碼</h3><pre>三個網頁（index.html / law.html / finder.html）都放在 GitHub repo「atlas-public-data」，
+6. Supabase 不用動；若要重建，SQL 依序 01→03→04→…→66</pre></div>
+    <div class="card" style="grid-column:1/-1"><h3>怎麼更新網頁與程式碼</h3><pre>所有網頁（index / cases / catalog / finder / law / far / cost）都放在 GitHub repo「atlas-public-data」，
 Vercel 盯著這個 repo，檔案一變就自動重新部署（約 30–60 秒）。
 
 更新任一網頁
@@ -358,12 +358,12 @@ Vercel 盯著這個 repo，檔案一變就自動重新部署（約 30–60 秒�
   放 Mac ~/Downloads；密鑰讀 ~/Downloads/.atlas_env
   目前三支：atlas_law_push_sb_v2.py（中央法規季更）
            atlas_local_laws.py（地方法規登記＋PDF 上傳）
-           atlas_crawler.py（建材爬蟲 v2.19，公司 PC「1.磁磚」資料夾，每月 1 號）
+           atlas_crawler.py（建材爬蟲 v2.50，公司 PC「1.磁磚」資料夾，每月 1 號；各家 run_*.bat）
            ar_excel_sync.py／ar_sync.py／run_ar_sync.bat（帳款核對，公司 PC 桌面 atlas 資料夾，週一～五 20:00）
 
 資料庫結構（SQL）
   每次改結構都是一支新的 supabase_NN_xxx.sql，在 Supabase SQL Editor 跑一次
-  已跑：01 法規條文 · 03 全表 · 04 Storage · 05 law-pdf · 06 法規主檔 · 07 ui_state · 08 刪法規 · 09 issuer · 10 ur_projects 中文化 · 11 地號與持分 · 11b 授權 · 12 角色 · 13 群組 · 14 官方人數 · 15 持分排序 · 16 建物人數 · 17 遮罩識別碼 · 18 公有地／代號 · 19 地號排序 · 20 公告現值 · 21 建物筆數面積 · 22 未登記建物 · 23 案件總覽 · 24 分區容積率 · 25 擷取日 · 26 新北容積種子 · 27–30 分區／地號群組 · 31 sync_log · 32 土管檢討／結案／倍數 · 33 建照欄位 · 34 業主簡稱 · 35 schema 記錄 · 36 二類謄本欄位 · 37 聯絡人識別碼 · 38 軟刪除 · 39 識別碼雜湊 · 40 容積獎勵表 · 41v2–43 products 爬蟲版 · 44–45 型錄狀態／通知 · 46 清舊鍵 · 47 原廠規格 · 48 選色表區域字典 · 49 成本參數／方案 · 50 試燒打樣 · 51 專案進度 · 52 刪除函式 · 53 建材聯絡人角色
+  已跑：01 法規條文 · 03 全表 · 04 Storage · 05 law-pdf · 06 法規主檔 · 07 ui_state · 08 刪法規 · 09 issuer · 10 ur_projects 中文化 · 11 地號與持分 · 11b 授權 · 12 角色 · 13 群組 · 14 官方人數 · 15 持分排序 · 16 建物人數 · 17 遮罩識別碼 · 18 公有地／代號 · 19 地號排序 · 20 公告現值 · 21 建物筆數面積 · 22 未登記建物 · 23 案件總覽 · 24 分區容積率 · 25 擷取日 · 26 新北容積種子 · 27–30 分區／地號群組 · 31 sync_log · 32 土管檢討／結案／倍數 · 33 建照欄位 · 34 業主簡稱 · 35 schema 記錄 · 36 二類謄本欄位 · 37 聯絡人識別碼 · 38 軟刪除 · 39 識別碼雜湊 · 40 容積獎勵表 · 41v2–43 products 爬蟲版 · 44–45 型錄狀態／通知 · 46 清舊鍵 · 47 原廠規格 · 48 選色表區域字典 · 49 成本參數／方案 · 50 試燒打樣 · 51 專案進度 · 52 刪除函式 · 53 建材聯絡人角色 · 54 原廠 bnf_name · 55 原廠瘦身 · 56 原廠目錄／縮圖 · 57 原廠料號 · 61 下架 · 62 停產預告 · 63 廠商簡稱 · 64 國產分類 catalog_series · 65 三洋尺寸修正 · 66 Google 行事曆欄位
   改 SQL 不會動到資料；重建整個專案才需要從 01 依序跑
 
 版本號慣例
@@ -383,7 +383,7 @@ PDF 原檔   law.html 上「⬇」的法規＝還沒有 PDF</pre></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
 <script>
-const APP_VER='v6.14 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
+const APP_VER='v6.15 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
 const SCH_SLOT = {sat:'週六', sun:'週日', hol:'連假', any:'零碎'};
 const SCH = [
   { id:'A', t:'階段 A · 法規庫上線', d:'9月中 → 10月中',
@@ -463,28 +463,28 @@ const SCH = [
       {n:'建材爬蟲 atlas_crawler.py 改寫 → Supabase products', s:'sun', h:4, done:true,
        w:'✅ 2026-11 中，爬蟲 v2.19，SQL 41–46。鍵含尺寸／面感；狀態、原廠料號、紋理等人工改的欄位爬蟲不覆蓋；同名跳過、不刪東西'},
       {n:'跑各家廠商型錄（新睦豐＋國外原廠 7 牌＋國產 6 家），驗證 finder 產品搜尋', s:'sat', h:3,
-       w:'順序：國外原廠全部抓好 → 再抓國產。一家一家勾；選色表 v7.4 已讀新欄位',
+       w:'✅ 2026-11-29 全部跑完：新睦豐＋國外原廠 7 家（11,674 筆規格）＋國產 6 家（3,209 型號）。爬蟲 v2.50',
        sub:[
          {k:'bnf', n:'新睦豐（自家進口）', sub:[
            {k:'bnf-site', n:'新睦豐官網 bnf.com.tw', done:true, w:'✅ 20 家原廠 135 系列已入庫，每月 1 號更新'},
            {k:'bnf-fac', n:'非零星入庫的國外原廠官網（完整規格、紋理圖）', w:'只抓公司有入庫（非零星）的系列。先不抓：Inax、Sannini、Sant\'Agostino', sub:[
-             {k:'fac-fiandre', n:'Graniti Fiandre', u:'https://www.fiandre.com/', w:'Marmi Maximum 已測通，其餘入庫系列待抓'},
-             {k:'fac-florim', n:'Florim（含 CEDIT，併入 Florim 品牌）', u:'https://www.florim.com/en', w:'CEDIT：florim.com/en/company/brand/cedit'},
-             {k:'fac-cottodeste', n:'Cotto d\'Este', u:'https://www.cottodeste.it/'},
-             {k:'fac-fioranese', n:'Fioranese', u:'https://www.fioranese.it/en/'},
-             {k:'fac-fondovalle', n:'Fondovalle', u:'https://fondovalle.it/en/'},
-             {k:'fac-italgraniti', n:'Italgraniti', u:'https://www.italgranitigroup.com/en/homepage'},
-             {k:'fac-mirage', n:'Mirage', u:'https://mirage.it/en'},
+             {k:'fac-fiandre', n:'Graniti Fiandre', u:'https://www.fiandre.com/', done:true, w:'✅ 11/24 全入庫系列'},
+             {k:'fac-florim', n:'Florim（含 CEDIT，併入 Florim 品牌）', u:'https://www.florim.com/en', done:true, w:'✅ 11/25（CEDIT 併入 Florim）'},
+             {k:'fac-cottodeste', n:'Cotto d\'Este', u:'https://www.cottodeste.it/', done:true, w:'✅ 11/26'},
+             {k:'fac-fioranese', n:'Fioranese', u:'https://www.fioranese.it/en/', done:true, w:'✅ 11/26'},
+             {k:'fac-fondovalle', n:'Fondovalle', u:'https://fondovalle.it/en/', done:true, w:'✅ 11/26'},
+             {k:'fac-italgraniti', n:'Italgraniti', u:'https://www.italgranitigroup.com/en/homepage', done:true, w:'✅ 11/26 重跑'},
+             {k:'fac-mirage', n:'Mirage', u:'https://mirage.it/en', done:true, w:'✅ 11/26'},
            ]},
          ]},
-         {k:'champion', n:'冠軍／馬可貝里', u:'https://www.champion.com.tw'},
-         {k:'stg', n:'三洋／聖瑪莉諾', u:'https://stg.com.tw'},
-         {k:'whitehorse', n:'白馬／帝凡諾', u:'https://www.whitehorse.com.tw/overview/tw'},
-         {k:'shengyuan', n:'昇元（昇鈨／新元石／金元石／皮爾卡登）', u:'https://www.shengyuan-ceramics.com.tw'},
-         {k:'gwoshin', n:'國信（GWOSHIN／堅持／金字塔／真善美）', u:'https://www.gwo-shin.com'},
+         {k:'champion', n:'冠軍／馬可貝里', u:'https://www.champion.com.tw', done:true, w:'✅ 11/26 冠軍＋馬可貝里（綠建材、防滑、厚度）'},
+         {k:'stg', n:'三洋／聖瑪莉諾', u:'https://stg.com.tw', done:true, w:'✅ 11/28 v2.49（cm／mm 修正、同色號）'},
+         {k:'whitehorse', n:'白馬／帝凡諾', u:'https://www.whitehorse.com.tw/overview/tw', done:true, w:'✅ 11/27'},
+         {k:'shengyuan', n:'昇元（昇鈨／新元石／金元石／皮爾卡登）', u:'https://www.shengyuan-ceramics.com.tw', done:true, w:'✅ 11/29 讀 Ted 另存的系列網頁（官網擋爬蟲；外牆不收）881 型號'},
+         {k:'gwoshin', n:'國信（GWOSHIN／堅持／金字塔／真善美）', u:'https://www.gwo-shin.com', done:true, w:'✅ 11/27 四個品牌一次'},
          {k:'changda', n:'昌達', sub:[
-           {k:'hiland', n:'黃山石', u:'https://www.hiland.com.tw/'},
-           {k:'placido', n:'柏拉圖', u:'https://placido.com.tw/zh-tw/Story'},
+           {k:'hiland', n:'黃山石', u:'https://www.hiland.com.tw/', done:true, w:'✅ 11/27'},
+           {k:'placido', n:'柏拉圖', u:'https://placido.com.tw/zh-tw/Story', done:true, w:'✅ 11/27'},
          ]},
        ]},
       {n:'地方法規核心 19 部（臺北 11／新北 8）登記主檔＋PDF', s:'sat', h:3, done:true,
@@ -539,6 +539,16 @@ const SCH = [
        w:'law.html 上「⬇」的就是還沒有原檔'},
       {n:'首頁改版：整間完成後出精簡版儀表板', s:'sat', h:3,
        w:'等 F 段今日／本週面板做完一起收'},
+      {n:'停產機制：預告停產年月到期自動變停產、自動新增「確認停產訂單」待辦、選色表橫幅＋紅框、建材專案結案才下架', s:'sun', h:4, done:true,
+       w:'✅ 2026-11-27 catalog／cases／finder，SQL 61–62'},
+      {n:'型錄篩選整理：國產狀態 常態／停產、＋期貨單一勾選、尺寸／厚度／系列只列目前範圍、品牌前綴、國產統一規格（施工用量自動換算）', s:'sun', h:4, done:true,
+       w:'✅ 2026-11-28 catalog v1.46–1.52，SQL 63–65'},
+      {n:'面感統一：國產四類（半拋／拋光／全釉拋／霧面，止滑磚併入霧面）＋新睦豐用語；原廠英文面感對應新睦豐', s:'sun', h:2, done:true,
+       w:'✅ 2026-11-29 catalog v1.53。Grip／antislip 歸自然面或鑿面，Ted 對照後決定'},
+      {n:'型錄核對清單 Excel：Ted 逐筆核對（國產風格分類＋面感、新睦豐對不到原廠 143 筆）→ 傳回 Claude 複核', s:'any', h:4, now:true,
+       w:'檔案：1.磁磚\\_catalog\\型錄核對清單_20261128.xlsx。冠軍／馬可貝里同型號 59 筆要不要合併一起決定'},
+      {n:'「待確認」區：新爬到或有變動的資料先不進型錄預設畫面，集中一次確認', s:'sun', h:3, now:true,
+       w:'12/1 每月爬蟲前做好；每次跑完另出一份待確認 Excel'},
     ]},
   { id:'E', t:'階段 E · Mac mini 幕後上線', d:'12月底 → 1月',
     goal:'mini 到貨後把<b>所有幕後工作</b>搬上去：爬蟲、法規同步、備份、Claude 常駐工作站。NAS 退回純儲存。',
@@ -573,10 +583,10 @@ const SCH = [
        w:'待辦與行事曆是同一張表：有執行日的就是行事曆事件'},
       {n:'tasks.html 待辦＆行事曆頁：看板／清單／月曆', s:'sun', h:6,
        w:'月曆只顯示帷幄自己的待辦，家庭行程看 Google'},
-      {n:'首頁加「今日／本週」面板（行事曆＆提醒）', s:'sat', h:2,
-       w:'本週到期、逾期、等客人回的'},
-      {n:'執行日 → Google 行事曆：訂閱帷幄 ICS', s:'sat', h:2,
-       w:'第一版單向訂閱、零授權，手機提醒現成；要雙向再接 Calendar API'},
+      {n:'首頁加「今日／本週」面板（行事曆＆提醒）', s:'sat', h:2, done:true,
+       w:'✅ 2026-11-29 index v6.13：月曆＋待辦（逾期／今天／7 天內／之後），點日期直接新增'},
+      {n:'執行日 ⇄ Google 行事曆（改成直接寫入，雙向）', s:'sat', h:2, done:true,
+       w:'✅ 2026-11-29 index v6.13–6.14，SQL 66。OAuth 直接寫你的 Google 行事曆：待辦→整天行程、前一天 17:00 提醒；手機拖日期會回寫帷幄'},
       {n:'case_files 檔案歸檔（報價單、圖面）＋每晚鏡像到 NAS', s:'sun', h:4,
        w:'案件頁多一個「檔案」區；NAS 路徑 BNF/案件/案名/'},
       {n:'LINE AI 機器人：轉傳訊息／照片＋一句話 → 看懂哪個案、什麼事、到期日 → 自行建檔歸案', s:'sun', h:8,
@@ -615,6 +625,11 @@ let UID=null, ST={schedule:{}, ops:{}};
 
 // ═══════════════════ 決策紀錄（新的在上）═══════════════════
 const DECISIONS=[
+  {id:'D41',d:'2026-11-29',t:'新爬到的資料先進「待確認」，確認後才出現在型錄預設畫面',why:'每月爬蟲會帶進新款或改到舊款；新資料通常不多，集中一次看完比事後發現錯誤好處理。'},
+  {id:'D40',d:'2026-11-29',t:'面感統一：國產四類（半拋／拋光／全釉拋／霧面）＋新睦豐用語；原廠英文對應到新睦豐；國產與進口各自獨立不互帶',why:'工廠用詞想做區隔，本質是同樣的東西；減少篩選選項。止滑看 CSR／R 值篩選，不當面感。選霧面不帶出進口自然面，才能分開看公司產品和其他工廠。'},
+  {id:'D39',d:'2026-11-29',t:'Google 行事曆改成帷幄直接寫入（OAuth、雙向），取代 ICS 訂閱',why:'訂閱只能單向、Google 更新慢；直接寫入可以手機拖日期回寫帷幄、自己設提醒（前一天 17:00）。授權只留在瀏覽器 1 小時，不存長期金鑰。'},
+  {id:'D38',d:'2026-11-28',t:'昇元不爬官網：Ted 手動另存系列網頁，爬蟲讀存檔匯入；不向昇元要資料',why:'官網擋爬蟲；昇元是長期配合、作風保守的廠商，不讓對方知道我們在做什麼、避免洩漏 know-how。外牆系列不收、型錄 PDF 不拿來核對。'},
+  {id:'D37',d:'2026-11-28',t:'狀態用語：「入庫」＝貨進到倉庫（新睦豐）；「常態」＝國內工廠正常生產；國產只有 常態／停產',why:'國產直接送工地、不進倉庫；兩種狀態意思不同，篩選要分得開。'},
   {id:'D36',d:'2026-11-21',t:'刪除一律走資料庫函式 soft_delete／soft_restore，網頁不直接改 deleted_at',why:'軟刪除後那一列被讀取政策藏起來，直接更新會被擋成「row-level security」錯誤。函式只允許白名單的表，復原同一套。'},
   {id:'D35',d:'2026-11-20',t:'公司固定工作（帳款核對）走公司 PC 排程腳本，不走 Claude',why:'每天晚上 8 點要自己跑完，不能靠有人開對話。金鑰只在本機 .atlas_env；帳款檔不進同步資料夾、不上 NAS；公司主檔只讀，自己填的欄位腳本不碰。'},
   {id:'D34',d:'2026-11-19',t:'待辦與專案資料做在帷幄自己的資料庫；行事曆用 Google（訂閱帷幄 ICS）；Notion 不再當任務層',why:'Notion 免費版有資料限制，機器人也要多繞一層。自己的表沒有方案限制、AI 機器人直接寫；Google 行事曆手機提醒現成。'},
@@ -645,35 +660,35 @@ const ARCH={
   ],
   nodes:{
     user:{n:'你',st:'live',p:'只用自己的 Mac、iPhone、公司 PC 登入；每個頁面都要帳密。',rel:['index','law','finder','cases','catalog']},
-    index:{n:'index.html 儀表板',st:'live',p:'這一頁。進度、入口、決策、時程；勾選狀態存 ui_state。之後加今日／本週面板。',rel:['auth','ui_state','law','finder','cases','tasks_page']},
+    index:{n:'index.html 儀表板',st:'live',p:'這一頁 v6.15。進度、入口、決策、時程；行事曆＆待辦（逾期／今天／7 天內）與 Google 行事曆雙向同步。勾選狀態存 ui_state。',rel:['auth','ui_state','law','finder','cases','ops_tables','gcal']},
     law:{n:'law.html 法規條文庫',st:'live',p:'v2.2：領域→面向→適用範圍→法規 四層樹、搜尋、註記、PDF 多版本、法規屬性編輯。',rel:['auth','law_articles','laws','storage']},
-    finder:{n:'finder.html 選色表',st:'live',p:'v7.4：資料存 finder_state，圖片進 Storage/finder，產品搜尋讀 products（入庫／現行）；📋 從清單建立＋區域字典；原廠型號欄。',rel:['auth','finder_state','products','storage','jc']},
-    cases:{n:'cases.html 案件中心',st:'live',p:'v3.25：都更案件（地號／持分／同意比例／謄本匯入）、建材專案（建照欄位）、聯絡人（綁案＋角色）。案件底下掛試燒／打樣、專案進度、待辦、容積獎勵、成本分析。',rel:['auth','ur','jc','ops_tables','far','cost','finder']},
-    catalog:{n:'catalog.html 型錄',st:'live',p:'v1.13：廠商▸品牌▸系列▸品名；狀態兩層、原廠通知 PDF、原廠完整規格與紋理圖、未對應料號清單。',rel:['auth','products','factory','storage','crawler']},
+    finder:{n:'finder.html 選色表',st:'live',p:'v7.8：資料存 finder_state，圖片進 Storage/finder，產品搜尋讀 products（入庫／現行）；📋 從清單建立＋區域字典；原廠型號欄。',rel:['auth','finder_state','products','storage','jc']},
+    cases:{n:'cases.html 案件中心',st:'live',p:'v3.28：都更案件（地號／持分／同意比例／謄本匯入）、建材專案（建照欄位）、聯絡人（綁案＋角色）。案件底下掛試燒／打樣、專案進度、待辦、容積獎勵、成本分析。',rel:['auth','ur','jc','ops_tables','far','cost','finder']},
+    catalog:{n:'catalog.html 型錄',st:'live',p:'v1.53：廠商▸品牌▸系列▸品名。新睦豐入庫＋國外 7 家原廠規格＋國產 6 家；狀態（入庫／常態／限量／停產＋期貨）、面感四類＋新睦豐用語、風格分類、防滑 CSR／R 值、綠建材、停產預告。',rel:['auth','products','factory','storage','crawler']},
     far:{n:'far.html 容積獎勵',st:'live',p:'v1.0：都更／危老獎勵 38 項一條一卡，允建容積吃案件地號，方案存 far_plans。',rel:['auth','ur','cost','cost_tables']},
     cost:{n:'cost.html 成本分析',st:'plan',p:'v0.1 測試：概算主線 41 項、合建／委建／自建、敏感度；參數集中在 cost_params。內部工具，不給業主看。待六張費用表逐項與現金流利息。',rel:['auth','ur','far','cost_tables']},
-    tasks_page:{n:'tasks.html 待辦＆行事曆',st:'plan',p:'看板／清單／月曆；有執行日的待辦就是行事曆事件，用 ICS 給 Google 行事曆訂閱。',rel:['ops_tables','gcal','index','linebot']},
+    tasks_page:{n:'tasks.html 待辦＆行事曆',st:'plan',p:'（月曆＋待辦已先做在首頁）之後要看板／清單的完整頁再做。',rel:['ops_tables','gcal','index','linebot']},
     auth:{n:'Auth 登入',st:'live',p:'Email + 密碼，唯一使用者，關閉自助註冊。RLS 以 authenticated 角色放行。之後地主／案件表改 MFA（aal2）。',rel:['index','law','finder','cases','catalog']},
     law_articles:{n:'law_articles 條文',st:'live',p:'568 條／17 部中央法規，一條一筆；my_note 永不被腳本覆蓋。',rel:['laws','law','push']},
     laws:{n:'laws 法規主檔',st:'live',p:'領域／面向／標籤／核心外圍／排序／法規註記。中央 17 + 地方 19 + CNS；law_domains 放領域清單。',rel:['law_articles','law','push','local']},
     ui_state:{n:'ui_state',st:'live',p:'儀表板跨裝置狀態：時程勾選（schedule）、備份備忘（ops）。',rel:['index']},
     finder_state:{n:'finder_state',st:'live',p:'選色表整包資料（建商／專案／版本／明細／排版），一人一列 jsonb。',rel:['finder']},
-    products:{n:'products 入庫品',st:'live',p:'爬蟲版：公司入庫的型號，鍵含尺寸／面感。狀態（入庫／現行／限量／停產）與原廠料號是人工欄位，爬蟲不覆蓋。',rel:['finder','catalog','crawler','factory','storage']},
-    factory:{n:'factory_products 原廠規格',st:'live',p:'原廠官網的完整規格：品名×料號×尺寸×面感×厚度、停產記號、紋理圖。目前 Fiandre Marmi Maximum；用型號尾碼 S／L 對回入庫品。',rel:['products','catalog','crawler']},
+    products:{n:'products 入庫品',st:'live',p:'新睦豐入庫＋國產 6 家，共 3,659 型號。狀態、原廠料號、面感是人工欄位，爬蟲不覆蓋。國產風格分類／面感確認存 catalog_series。',rel:['finder','catalog','crawler','factory','storage']},
+    factory:{n:'factory_products 原廠規格',st:'live',p:'國外 7 家原廠（Fiandre、Florim／CEDIT、Cotto d\'Este、Fioranese、Fondovalle、Italgraniti、Mirage）完整規格 11,674 筆：品名×料號×尺寸×面感×厚度、停產記號、紋理圖；對回新睦豐入庫品。',rel:['products','catalog','crawler']},
     jc:{n:'jc_projects 建材專案',st:'live',p:'建照欄位、業主→公司→工程樹；選色表的建商／專案讀這裡。聯絡人用 jc_project_contacts 綁案（含角色）。',rel:['finder','cases','ops_tables']},
     ur:{n:'ur_projects · parcels · contacts',st:'live',p:'都更案件、地號與持分、聯絡人。統編／身分證字號不存不顯示（遮罩＋雜湊）。之後改 aal2 加鎖。',rel:['auth','ops_tables','cases','far']},
-    ops_tables:{n:'tasks · samples · progress',st:'live',p:'案件待辦、試燒／打樣記錄（照片在私有桶）、專案進度。刪除走 soft_delete 函式。之後加 case_files 檔案歸檔。',rel:['ur','jc','cases','tasks_page','linebot']},
+    ops_tables:{n:'tasks · samples · progress',st:'live',p:'案件待辦（gcal_id 對到 Google 行程）、試燒／打樣記錄（照片在私有桶）、專案進度。刪除走 soft_delete 函式。之後加 case_files 檔案歸檔。',rel:['ur','jc','cases','index','gcal','linebot']},
     cost_tables:{n:'far_bonus_items · far_plans · cost_params · cost_plans',st:'live',p:'容積獎勵項目表與方案、成本參數表與方案（方案存當下參數快照）。',rel:['far','cost']},
     storage:{n:'Storage',st:'live',p:'law-pdf（私有，法規 PDF）· finder（公開，選色與型錄縮圖）· catalog-docs（私有，原廠通知）· samples（私有，打樣照片）。',rel:['law','finder','catalog','products','local','ops_tables']},
     push:{n:'atlas_law_push_sb_v2.py',st:'live',p:'全國法規資料庫 API zip → law_articles UPSERT；同步登記 laws；--add 強制納入；每季跑。',rel:['law_articles','laws']},
     local:{n:'atlas_local_laws.py',st:'live',p:'地方法規分類表 → laws 登記；PDF 手動下載後 --upload 進 law-pdf（國土署擋爬蟲）。',rel:['laws','storage']},
-    crawler:{n:'atlas_crawler.py 建材爬蟲',st:'live',p:'v2.19：新睦豐型錄 → products；原廠轉接器（Fiandre）→ factory_products；--tag 依狀態標資料夾。公司 PC 每月 1 號跑；國產五家＋昌達待接。',rel:['products','factory','storage','catalog']},
+    crawler:{n:'atlas_crawler.py 建材爬蟲',st:'live',p:'v2.50：新睦豐＋國產 6 家 → products；國外 7 家原廠 → factory_products；昇元讀 Ted 另存的網頁；--tag 依狀態標資料夾。公司 PC 每月 1 號跑。',rel:['products','factory','storage','catalog']},
     pcjobs:{n:'公司 PC 帳款核對',st:'live',p:'ar_excel_sync.py 已實跑驗證（11/23）：公司主檔 → 桌面 Excel 五個年度活頁比對更新、重新整理、排序。後半段 ar_sync.py（→ Notion 帳款資料）待填 token。不走 Claude、不進帷幄資料庫；金鑰只在本機。',rel:[]},
     backup:{n:'pg_dump 週備份',st:'plan',p:'mini 排程：Supabase → NAS。到貨前每月看一次 Dashboard Backups。',rel:['nas']},
     linebot:{n:'LINE AI 機器人',st:'plan',p:'轉傳訊息／照片＋一句話 → 看懂哪個案、什麼事 → 自行建檔歸案；逾期追人、週一週報、一句話調閱。Claude API＋Edge Function。',rel:['ops_tables','tasks_page','storage']},
     agent:{n:'AI Agent 層',st:'plan',p:'service key 鎖在 mini；交辦型（Claude app 連 mini）與排程型。L1／L2 有料之後才啟用。',rel:['push','crawler']},
     nas:{n:'DS920+ NAS',st:'live',p:'退回純儲存：備份落地、型錄原始檔、之後案件檔案每晚鏡像。不再是任何入口。',rel:['backup','crawler']},
-    gcal:{n:'Google 行事曆',st:'plan',p:'訂閱帷幄的 ICS：有執行日的待辦自動出現，手機提醒。家庭行程留在 Google，不進帷幄。',rel:['tasks_page']},
+    gcal:{n:'Google 行事曆',st:'live',p:'帷幄直接寫入（OAuth，用戶端 ID 存 ui_state）：有執行日的待辦＝整天行程、前一天 17:00 提醒；手機改日期或刪掉會回寫帷幄。Google 自己的行程只顯示在首頁月曆，不存進帷幄。',rel:['index','ops_tables']},
     nocodb:{n:'NocoDB',st:'retired',p:'12 張表已盤點導出（noco_export/）。確認 Vercel 版穩定一週後停容器。',rel:[]},
     tailscale:{n:'Tailscale · Web Station · Nginx',st:'retired',p:'久不用連不上，整組放棄。',rel:[]},
     ghpages:{n:'GitHub Pages 靜態 JSON',st:'retired',p:'法規改直接讀 Supabase，不再導出 JSON。',rel:[]},
@@ -723,9 +738,9 @@ function saveState(key){
 function leaves(t){ const out=[]; (function w(a){ (a||[]).forEach(x=>x.sub?w(x.sub):out.push(x)); })(t.sub); return out; }
 function syncParents(){ SCH.forEach(S=>S.tasks.forEach((t,i)=>{ if(t.sub) ST.schedule[S.id+i]=leaves(t).every(l=>ST.schedule[S.id+i+'.'+l.k]); })); }
 // 注意：勾選鍵＝階段代號＋序號，所以任務只能加在每段「最後面」，不能插中間、不能調順序
-const SCH_SEED=2;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
+const SCH_SEED=3;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
 function seedDone(){ let n=0; ST.schedule=ST.schedule||{}; const force=(ST.schedule._seed||0)<SCH_SEED;
-  SCH.forEach(S=>S.tasks.forEach((t,i)=>{ const k=S.id+i; if(t.sub){ leaves(t).forEach(l=>{ const lk=k+'.'+l.k; if(l.done&&!(lk in ST.schedule)){ ST.schedule[lk]=true; n++; } }); return; }
+  SCH.forEach(S=>S.tasks.forEach((t,i)=>{ const k=S.id+i; if(t.sub){ leaves(t).forEach(l=>{ const lk=k+'.'+l.k; if(l.done&&(force?!ST.schedule[lk]:!(lk in ST.schedule))){ ST.schedule[lk]=true; n++; } }); return; }
     if(t.done&&(force?!ST.schedule[k]:!(k in ST.schedule))){ ST.schedule[k]=true; n++; } }));
   if(force){ ST.schedule._seed=SCH_SEED; n++; } syncParents(); return n; }
 // hide:true＝已併到別處的舊任務：不顯示、不計數（不能直接刪，會讓後面的勾選鍵位移）
@@ -777,7 +792,7 @@ const OPS=[
   {k:'law_pdf',auto:true,l:'地方法規 PDF 最後上傳（法規庫自動記）',judge:()=>{ const r=SYNC.law_pdf; if(!r) return ['bad','未記錄（開一次法規庫即寫入）']; const d=(Date.now()-new Date(r.ran_at))/864e5; return [d>100?'warn':'ok',new Date(r.ran_at).toLocaleDateString('zh-TW')+' · '+Math.round(d)+' 天前'+(r.note?' · '+r.note:'')]; }},
   {k:'schema',auto:true,l:'資料庫結構最後更新（SQL 檔尾自動記）',judge:()=>{ const r=SYNC.schema; if(!r) return ['warn','未記錄（跑 supabase_35 起自動寫）']; const d=(Date.now()-new Date(r.ran_at))/864e5; return ['ok',new Date(r.ran_at).toLocaleDateString('zh-TW')+' · '+Math.round(d)+' 天前'+(r.note?' · '+r.note:'')]; }},
   {k:'handover_ver',auto:true,l:'首頁／交接版本（index.html 自動）',judge:()=>['ok',APP_VER]},
-  {k:'handover_doc',l:'交接文件 .md 版本（Project 檔案）',ph:'例：v6 · 2026-11',judge:v=>{ if(!v) return ['warn','未填（Project 內最新是 claude/ATLAS-交接文件-v6.md，2026-11-18）']; const m=v.match(/(\d{4})-(\d{2})/); if(m){ const d=(Date.now()-new Date(m[1]+'-'+m[2]+'-01'))/864e5; if(d>60) return ['warn',v+' · 超過兩個月，該更新']; } return ['ok',v]; }},
+  {k:'handover_doc',l:'交接文件 .md 版本（Project 檔案）',ph:'例：v7 · 2026-11',judge:v=>{ if(!v) return ['warn','未填（Project 內最新是 claude/ATLAS-交接文件-v7.md，2026-11-29）']; const m=v.match(/(\d{4})-(\d{2})/); if(m){ const d=(Date.now()-new Date(m[1]+'-'+m[2]+'-01'))/864e5; if(d>60) return ['warn',v+' · 超過兩個月，該更新']; } return ['ok',v]; }},
   {k:'nocodb',l:'NocoDB 容器',ph:'運行中 / 已停用',judge:v=>v&&v.includes('停')?['ok',v]:['warn',v||'運行中（待停用）']},
 ];
 function renderOps(){
@@ -965,10 +980,14 @@ document.addEventListener('click',e=>{ const n=e.target.closest('[data-id]'); if
 
 // ═══════════════════ 交接：服務表 ═══════════════════
 $('#handSvc').textContent=`儀表板     https://atlas-public-data.vercel.app/            （GitHub: jrtoutal/atlas-public-data → Vercel 自動部署）
-法規條文庫 https://atlas-public-data.vercel.app/law.html
-選色表     https://atlas-public-data.vercel.app/finder.html
+案件中心   …/cases.html     型錄 …/catalog.html     選色表 …/finder.html
+法規條文庫 …/law.html       容積獎勵 …/far.html     成本分析 …/cost.html
+           （一律用正式網址；git-main 分支網址連不上 Google 行事曆）
 Supabase   https://supabase.com/dashboard/project/riiflvhbxrnmzriwngjs   （Tokyo · Free）
-資料表     13 張 + laws / law_domains / ui_state；Storage: law-pdf · finder · products
+資料表     案件／地號／聯絡人、products、factory_products、catalog_series、tasks、samples、progress、
+           finder_state、laws／law_articles、far／cost、ui_state、sync_log
+Storage    law-pdf · finder · catalog-docs · samples
+Google     Cloud 專案 atlas · OAuth 用戶端（網頁應用程式，來源只登記正式網址）· 測試使用者＝自己
 NAS        DS920+（純儲存／備份）
 退場       NocoDB · Tailscale · Web Station · Nginx · GitHub Pages JSON`;
 
