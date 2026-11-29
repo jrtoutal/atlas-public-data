@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<title>ATLAS 帷幄 v6.13 — 指揮中心</title>
+<title>ATLAS 帷幄 v6.14 — 指揮中心</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="dark"]{--bg:#0d0f14;--bg-2:#12151c;--panel:#161a22;--card:#1c2028;--card-2:#22262f;--border:#252c38;--border-2:#2e3648;--ink:#e4e8f2;--ink-2:#b2bacb;--muted:#6a7490;--dim:#434b60;--gold:#d4a843;--gold-2:#f0cc7a;--teal:#3aaa8c;--teal-2:#5dd4b0;--indigo:#5b7ec4;--red:#e07060;--amber:#e8b04a;--grid:rgba(255,255,255,.04)}
@@ -227,7 +227,7 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 </div>
 
 <div class="top"><div class="in">
-  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.13</span></div>
+  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.14</span></div>
   <nav class="tabs">
     <button class="tab on" data-v="home"><span class="n">01</span>首頁</button>
     <button class="tab" data-v="sched"><span class="n">02</span>工作時程</button>
@@ -383,7 +383,7 @@ PDF 原檔   law.html 上「⬇」的法規＝還沒有 PDF</pre></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
 <script>
-const APP_VER='v6.13 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
+const APP_VER='v6.14 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
 const SCH_SLOT = {sat:'週六', sun:'週日', hol:'連假', any:'零碎'};
 const SCH = [
   { id:'A', t:'階段 A · 法規庫上線', d:'9月中 → 10月中',
@@ -888,10 +888,11 @@ async function gMonth(){ if(!gOk()) return; const y=CAL.month.getFullYear(), mo=
   try{ const j=await gapi(`calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=500&timeMin=${encodeURIComponent(a)}&timeMax=${encodeURIComponent(b)}`);
     CAL.gev=(j.items||[]).filter(e=>e.status!=='cancelled'&&!(e.extendedProperties&&e.extendedProperties.private&&e.extendedProperties.private.atlas)); renderCal(); }catch(e){ console.warn('gMonth',e); } }
 // 同步：帷幄 → Google（新增／改日期／打勾）；Google → 帷幄（只收「改日期」和「刪掉」）
-const gSig=t=>[tDate(t),t.title,t.status].join('｜');
+const GREM='r420';      // 提醒：前一天 17:00（整天行程從當天 00:00 往前 420 分）；改這裡會讓舊行程全部重推一次
+const gSig=t=>[tDate(t),t.title,t.status,GREM].join('｜');
 function gBody(t){ const p=projOf(t), d=tDate(t), done=t.status==='完成';
   return {summary:(done?'✓ ':'')+t.title+(p&&p.n?'｜'+p.n:''), description:'帷幄待辦'+(p?'\n'+SITE+'cases.html?t='+p.k+'&id='+p.id:'\n'+SITE),
-    start:{date:d}, end:{date:addDay(d,1)}, colorId:done?'8':'5', transparency:'transparent', extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
+    start:{date:d}, end:{date:addDay(d,1)}, colorId:done?'8':'5', transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
 const tup=async(id,o)=>{ const {error}=await sb.from('tasks').update(o).eq('id',id); if(error) throw new Error(error.message); };
 async function gSync(quiet){ if(!gOk()||CAL.busy) return; CAL.busy=true; if(!quiet) gStat('同步中…',true);
   let add=0,upd=0,back=0,del=0,err=0;
