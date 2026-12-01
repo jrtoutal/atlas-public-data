@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<title>ATLAS 帷幄 v6.16 — 指揮中心</title>
+<title>ATLAS 帷幄 v6.17 — 指揮中心</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="dark"]{--bg:#0d0f14;--bg-2:#12151c;--panel:#161a22;--card:#1c2028;--card-2:#22262f;--border:#252c38;--border-2:#2e3648;--ink:#e4e8f2;--ink-2:#b2bacb;--muted:#6a7490;--dim:#434b60;--gold:#d4a843;--gold-2:#f0cc7a;--teal:#3aaa8c;--teal-2:#5dd4b0;--indigo:#5b7ec4;--red:#e07060;--amber:#e8b04a;--grid:rgba(255,255,255,.04)}
@@ -227,7 +227,7 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 </div>
 
 <div class="top"><div class="in">
-  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.16</span></div>
+  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>帷幄</b><span class="v">v6.17</span></div>
   <nav class="tabs">
     <button class="tab on" data-v="home"><span class="n">01</span>首頁</button>
     <button class="tab" data-v="sched"><span class="n">02</span>工作時程</button>
@@ -270,7 +270,6 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
     <a class="card link" href="far.html"><div class="ic">📐</div><h3>容積獎勵</h3><div class="d">都更／危老獎勵項目一條一卡、上限即時顯示、允建容積吃案件地號、方案存雲端。成本分析模組第一段。</div><div class="meta">v1.0 · 38 項獎勵 · 新北／台北地方表</div><span class="arrow">→</span></a>
     <a class="card link" href="catalog.html"><div class="ic">📚</div><h3>型錄</h3><div class="d">廠商 ▸ 品牌 ▸ 系列 ▸ 品名。新睦豐入庫、國外 7 家原廠完整規格、國產 6 家（冠軍、國信、白馬、三洋、昌達、昇元）；面感四類、風格分類、防滑、綠建材、停產預告。</div><div class="meta">v1.53 · 爬蟲 v2.50 · 每月 1 號更新 · 產品 3,659＋原廠規格 11,674</div><span class="arrow">→</span></a>
     <a class="card link" href="cost.html"><div class="ic">🧮</div><h3>成本分析</h3><div class="d">理事長概算模組網頁版：「1.概算方式」41 項主線、合建／委建／自建切換、敏感度；參數表（造價、費率、稅率）集中維護。內部工具，不給業主看。</div><div class="meta">v0.1 測試 · SQL 49 · cost-map.html 關聯圖</div><span class="arrow">→</span></a>
-    <a class="card link" href="ipas.html"><div class="ic">🎓</div><h3>iPAS 證照</h3><div class="d">淨零碳規劃管理師、AI 應用規劃師：考試科目與場次、官方學習資源、評估過的練習題庫，我的目標與備忘存雲端。</div><div class="meta">v0.1 · 淨零碳 初級題庫 983 · AI 官方題 990</div><span class="arrow">→</span></a>
     <a class="card link" href="https://supabase.com/dashboard/project/riiflvhbxrnmzriwngjs/editor" target="_blank" rel="noopener"><div class="ic">🗄</div><h3>資料表</h3><div class="d">幕後資料庫：跑 SQL、拖 PDF、查資料。日常輸入請用案件中心。</div><div class="meta">Supabase · 結構到 SQL 66</div><span class="arrow">↗</span></a>
   </div>
 
@@ -384,7 +383,7 @@ PDF 原檔   law.html 上「⬇」的法規＝還沒有 PDF</pre></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
 <script>
-const APP_VER='v6.16 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
+const APP_VER='v6.17 · 2026-11-29'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
 const SCH_SLOT = {sat:'週六', sun:'週日', hol:'連假', any:'零碎'};
 const SCH = [
   { id:'A', t:'階段 A · 法規庫上線', d:'9月中 → 10月中',
@@ -653,7 +652,7 @@ const DECISIONS=[
 const ARCH={
   layers:[
     {k:'L0',t:'使用者',s:'手機 · Mac · 公司 PC',nodes:['user']},
-    {k:'L1',t:'前端 Vercel',s:'atlas-public-data.vercel.app',nodes:['index','cases','finder','catalog','far','cost','law','ipas','tasks_page']},
+    {k:'L1',t:'前端 Vercel',s:'atlas-public-data.vercel.app',nodes:['index','cases','finder','catalog','far','cost','law','tasks_page']},
     {k:'L2',t:'Supabase',s:'Tokyo · Free',nodes:['auth','law_articles','laws','ui_state','finder_state','products','factory','jc','ur','ops_tables','cost_tables','storage']},
     {k:'L3',t:'幕後',s:'公司 PC · Mac（年底 → mini）',nodes:['push','local','crawler','pcjobs','backup','linebot','agent']},
     {k:'L4',t:'儲存 · 外部',s:'DS920+ · Google',nodes:['nas','gcal']},
@@ -668,7 +667,6 @@ const ARCH={
     catalog:{n:'catalog.html 型錄',st:'live',p:'v1.53：廠商▸品牌▸系列▸品名。新睦豐入庫＋國外 7 家原廠規格＋國產 6 家；狀態（入庫／常態／限量／停產＋期貨）、面感四類＋新睦豐用語、風格分類、防滑 CSR／R 值、綠建材、停產預告。',rel:['auth','products','factory','storage','crawler']},
     far:{n:'far.html 容積獎勵',st:'live',p:'v1.0：都更／危老獎勵 38 項一條一卡，允建容積吃案件地號，方案存 far_plans。',rel:['auth','ur','cost','cost_tables']},
     cost:{n:'cost.html 成本分析',st:'plan',p:'v0.1 測試：概算主線 41 項、合建／委建／自建、敏感度；參數集中在 cost_params。內部工具，不給業主看。待六張費用表逐項與現金流利息。',rel:['auth','ur','far','cost_tables']},
-    ipas:{n:'ipas.html iPAS 證照',st:'live',p:'v0.1：淨零碳規劃管理師、AI 應用規劃師兩個分頁；考試科目與場次、官方資源、評估過的 GitHub 題庫（連出去練）；目標與備忘存 ui_state ipas。之後可把題庫接進來、進度存雲端、錯題連法規註記。',rel:['auth','ui_state','law']},
     tasks_page:{n:'tasks.html 待辦＆行事曆',st:'plan',p:'（月曆＋待辦已先做在首頁）之後要看板／清單的完整頁再做。',rel:['ops_tables','gcal','index','linebot']},
     auth:{n:'Auth 登入',st:'live',p:'Email + 密碼，唯一使用者，關閉自助註冊。RLS 以 authenticated 角色放行。之後地主／案件表改 MFA（aal2）。',rel:['index','law','finder','cases','catalog']},
     law_articles:{n:'law_articles 條文',st:'live',p:'568 條／17 部中央法規，一條一筆；my_note 永不被腳本覆蓋。',rel:['laws','law','push']},
