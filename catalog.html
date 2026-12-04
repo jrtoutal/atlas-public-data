@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATLAS 型錄 v1.54</title>
+<title>ATLAS 型錄 v1.55</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--indigo:#7b8cff;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -177,6 +177,8 @@ const serSort=(a,b)=>(isCJK(a)?1:0)-(isCJK(b)?1:0)||(isCJK(a)?serKey(a).localeCo
 // 系列標籤：整個系列都是期貨→（期貨）、全限量→（限量）、全停產→（停產）；零星品牌→（零星）
 const serTag=rows=>{ const ss=rows.filter(bnfRow).map(r=>rst(r)); if(!ss.length) return ''; if(ss.every(x=>x==='停產')) return '停產'; if(ss.every(x=>x==='限量'||x==='停產')) return '限量'; if(!ss.includes('入庫')&&!ss.includes('限量')) return '期貨'; return ''; };
 const th=x=>String(x||'').replace(/mm/ig,'').trim();   // 8 與 8mm 視為同一個
+const pairsOf=r=>r.pairs||(()=>{ const zs=noSize(r)?['']:(sizesOf(r).length?sizesOf(r):['']), ts=(th(r.thickness)||'').split('／'); return zs.flatMap(z=>ts.map(t=>[z,t])); })();   // 尺寸×厚度（原廠列各尺寸厚度不同，國產／入庫列通常一組）
+const pairHit=(r,sz,t)=>pairsOf(r).some(([z,x])=>(!sz||z===sz)&&(!t||x===t));
 const sizesOf=r=>String(r.size||'').split(/\s*[|｜,，／\/]\s*/).map(x=>x.trim()).filter(Boolean);   // 「150x150 | 75x150」拆成兩個尺寸
 const szKey=z=>{ const m=String(z).match(/([\d.]+)\s*[xX×*]\s*([\d.]+)/); return m?[+m[1],+m[2]]:[9e9,9e9]; }; const szSort=(a,b)=>{ const [a1,a2]=szKey(a),[b1,b2]=szKey(b); return a1-b1||a2-b2||String(a).localeCompare(String(b)); };
 const noSize=r=>/陶磚/.test(r.category||'')||r.brand==='Sannini';   // 外牆乾掛陶磚不列尺寸／厚度
@@ -294,7 +296,7 @@ function addFpRows(){ ROWS=ROWS.filter(r=>!r._fp); const NKx=x=>String(x||'').to
     const zs=[...new Set(rows.map(r=>{ const [a,b]=szKey(r.size); return a>1e9?String(r.size||''):Math.min(a,b)+'x'+Math.max(a,b); }).filter(Boolean))].sort(szSort); const ths=[...new Set(rows.map(r=>th(r.thickness)).filter(Boolean))].sort((a,b)=>parseFloat(a)-parseFloat(b));
     const fins=[...new Set(rows.map(r=>finBNF(r.finish)).filter(Boolean))].sort((a,b)=>finOrd(a)-finOrd(b));
     const title=String(x.name).toLowerCase().replace(/(^|[\s.\-\/])([a-z])/g,(m,p,c)=>p+c.toUpperCase());
-    ROWS.push({key:'fp|'+x.brand+'|'+x.series+'|'+x.name,_fp:true,source:'bnf',vendor:'新睦豐',brand:x.brand,brand0:x.brand0,series:x.series,model:title,factory_code:title,import_name:'',size:zs.join(' | '),thickness:ths.join('／'),fins,finish:fins.join('、'),status:'期貨',
+    ROWS.push({key:'fp|'+x.brand+'|'+x.series+'|'+x.name,_fp:true,source:'bnf',vendor:'新睦豐',brand:x.brand,brand0:x.brand0,series:x.series,model:title,factory_code:title,import_name:'',size:zs.join(' | '),thickness:ths.join('／'),pairs:[...new Set(rows.map(r=>{ const [a,b]=szKey(r.size); return (a>1e9?String(r.size||''):Math.min(a,b)+'x'+Math.max(a,b))+'@'+th(r.thickness); }))].map(x=>x.split('@')),fins,finish:fins.join('、'),status:'期貨',
       image_url:x.thumb_url||x.image_url||(x.textures||[])[0]||'',source_url:x.source_url,first_seen:x.first_seen,last_seen:x.last_seen,extra:{},hidden:false}); } }
 function fillSel(id,list,cur,lab){ $(id).innerHTML=list.map(x=>`<option value="${esc(x)}"${x===cur?' selected':''}>${esc(lab?lab(x):x)}</option>`).join(''); }
 function onVendor(){ const rs=ROWS.filter(r=>V===ALL||(r.vendor||r.source)===V); const bs=[...new Set(rs.map(r=>r.brand))].sort((a,b)=>(tier(V,a)==='常態'?0:1)-(tier(V,b)==='常態'?0:1)||a.localeCompare(b)); const brands=[ALL,...bs]; B=brands.includes(B)?B:brands[1]||ALL; fillSel('#selBrand',brands,B,x=>x===ALL?x:x+(tier(V,x)!=='常態'?'（'+tier(V,x)+'）':'')); vendorFilters(rs); onBrand(); }
@@ -308,9 +310,14 @@ function onBrand(keep){ const rs0=ROWS.filter(r=>(V===ALL||(r.vendor||r.source)=
   const ks=[...by.keys()].sort((a,b)=>{ if(B!==ALL) return serSort(a,b); const [ba,sa]=a.split(SEP),[bb,sb2]=b.split(SEP); return (tier(V,ba)==='常態'?0:1)-(tier(V,bb)==='常態'?0:1)||ba.localeCompare(bb)||serSort(sa,sb2); }); const ser=[ALL,...ks];
   if(B===ALL&&!keep) S=ALL; else if(!ser.includes(S)){ if(rs0.some(r=>sKey(r)===S)) ser.push(S); else S=(keep||B===ALL)?ALL:(ser[1]||ALL); }      /* 改狀態篩選時留在原本的系列；那個系列不在範圍裡也先留著 */
   fillSel('#selSeries',ser,S,x=>{ if(x===ALL) return x; const rows=by.get(x)||rs0.filter(r=>sKey(r)===x); const tags=[]; if(subB(rows[0])) tags.push(subB(rows[0])); const t=serTag(rows); if(t) tags.push(t); if(B===ALL){ const tz=tier(V,rows[0]?.brand); if(tz!=='常態') tags.push(tz); } return sLab(x)+(tags.length?'（'+tags.join('・')+'）':''); }); onSeries(); }
+let SZTH_RS=[];
+function fillSzTh(){ const rs=SZTH_RS, t=$('#fTh').value, z=$('#fSz').value, opt=(id,vals)=>{ const c=$(id).value; $(id).innerHTML='<option value="">全部</option>'+vals.map(v=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(v)}</option>`).join(''); };
+  const ok=r=>!/陶磚/.test(r.category||'')&&r.brand!=='Sannini';
+  opt('#fSz',[...new Set(rs.filter(r=>!noSize(r)).flatMap(r=>pairsOf(r).filter(([a,b])=>a&&(!t||b===t)).map(p=>p[0])))].sort(szSort));      /* 先選厚度：只列有這個厚度的尺寸 */
+  opt('#fTh',[...new Set(rs.filter(ok).flatMap(r=>pairsOf(r).filter(([a,b])=>b&&(!z||a===z)).map(p=>p[1])))].sort((a,b)=>parseFloat(a)-parseFloat(b)));      /* 先選尺寸：只列有這個尺寸的厚度 */ }
 function onSeries(){ const rs=scoped(cur()); const opt=(id,vals,lab)=>{ const c=$(id).value; $(id).innerHTML='<option value="">全部</option>'+vals.map(v=>Array.isArray(v)?v:[v,v]).map(([v,t])=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(t)}</option>`).join(''); };
-  opt('#fSz',[...new Set(rs.filter(r=>!noSize(r)).flatMap(sizesOf))].sort(szSort)); { const fs=[...new Set(rs.flatMap(r=>r.fins||[r.finish]).filter(Boolean))].sort((a,b)=>finOrd(a)-finOrd(b)), c=$('#fFin').value, o=a=>a.map(v=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(v)}</option>`).join(''), d=fs.filter(x=>FIN4.includes(x)), m=fs.filter(x=>!FIN4.includes(x));      /* 前面國產四類，後面新睦豐用語 */
-    $('#fFin').innerHTML='<option value="">全部</option>'+(d.length&&m.length?`<optgroup label="國產">${o(d)}</optgroup><optgroup label="進口（新睦豐）">${o(m)}</optgroup>`:o(fs)); } opt('#fTh',[...new Set(rs.filter(r=>!/陶磚/.test(r.category||'')&&r.brand!=='Sannini').flatMap(r=>th(r.thickness).split('／')).filter(Boolean))].sort((a,b)=>parseFloat(a)-parseFloat(b)));
+  SZTH_RS=rs; fillSzTh(); { const fs=[...new Set(rs.flatMap(r=>r.fins||[r.finish]).filter(Boolean))].sort((a,b)=>finOrd(a)-finOrd(b)), c=$('#fFin').value, o=a=>a.map(v=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(v)}</option>`).join(''), d=fs.filter(x=>FIN4.includes(x)), m=fs.filter(x=>!FIN4.includes(x));      /* 前面國產四類，後面新睦豐用語 */
+    $('#fFin').innerHTML='<option value="">全部</option>'+(d.length&&m.length?`<optgroup label="國產">${o(d)}</optgroup><optgroup label="進口（新睦豐）">${o(m)}</optgroup>`:o(fs)); }
   const rb=scoped(ROWS.filter(r=>(V===ALL||(r.vendor||r.source)===V)&&(B===ALL||r.brand===B))), dm=rb.filter(r=>!r._fp&&!bnfRow(r)), st=[...new Set(rb.flatMap(r=>r.sty||[]))].sort((a,b)=>(STY.indexOf(a)+99)%99-(STY.indexOf(b)+99)%99);
   opt('#fCat',[...st,...(dm.some(r=>!(r.sty||[]).length)?[['-','未分類']]:[]),...(dm.some(r=>!r.styOk)?[['?','預分類・待確認']]:[])]); SEL=null; render(); }
 $('#selVendor').addEventListener('change',e=>{ V=e.target.value; B=ALL; onVendor(); }); $('#selBrand').addEventListener('change',e=>{ B=e.target.value; S=ALL; onBrand(); });   // 換廠牌先看全部系列，再點縮圖下方的系列方塊進去
@@ -324,7 +331,7 @@ function groups(){ const q=$('#q').value.trim().toLowerCase(); const base=q?ROWS
   const ord=x=>(tier(x.vendor,x.brand)==='常態'?0:1);
   // 預設「入庫」＝只看常態庫存：帶限量／停產的型號一併剔除（整個品名都是限量就整格不顯示）
   if(q){ f.st=''; f.tier=''; f.only=''; }   // 有打搜尋字＝跨全部找，狀態／等級篩選不套用（期貨、限量、零星自己搜）
-  return Object.values(g).sort((a,b)=>ord(a)-ord(b)||a.brand.localeCompare(b.brand)||serSort(a.series,b.series)).map(x=>{ if(q) return x; const rows=x.rows.filter(r=>onlyOk(r,f)&&rowOk(r,f,x.dom)); return rows.length?{...x,rows,ltd:f.st==='限量'&&x.ltd}:null; }).filter(Boolean).filter(x=>{ const rs=x.rows; if(f.fin&&!rs.some(r=>r.finish===f.fin||(r.fins||[]).includes(f.fin))) return false; if(f.th&&!rs.some(r=>th(r.thickness).split('／').includes(f.th))) return false; if(f.sz&&!rs.some(r=>sizesOf(r).includes(f.sz))) return false; if(f.cat&&!rs.some(r=>catHit(r,f.cat))) return false; if(f.tier&&tier(x.vendor,x.brand)!==f.tier) return false; if(f.green&&!rs.some(r=>f.green==='any'?greenOf(r).length:greenOf(r).includes(f.green))) return false; if(f.slip&&!rs.some(r=>slipHit(r,f.slip))) return false; return true; }); }
+  return Object.values(g).sort((a,b)=>ord(a)-ord(b)||a.brand.localeCompare(b.brand)||serSort(a.series,b.series)).map(x=>{ if(q) return x; const rows=x.rows.filter(r=>onlyOk(r,f)&&rowOk(r,f,x.dom)); return rows.length?{...x,rows,ltd:f.st==='限量'&&x.ltd}:null; }).filter(Boolean).filter(x=>{ const rs=x.rows; if(f.fin&&!rs.some(r=>r.finish===f.fin||(r.fins||[]).includes(f.fin))) return false; if((f.th||f.sz)&&!rs.some(r=>pairHit(r,f.sz,f.th))) return false; if(f.cat&&!rs.some(r=>catHit(r,f.cat))) return false; if(f.tier&&tier(x.vendor,x.brand)!==f.tier) return false; if(f.green&&!rs.some(r=>f.green==='any'?greenOf(r).length:greenOf(r).includes(f.green))) return false; if(f.slip&&!rs.some(r=>slipHit(r,f.slip))) return false; return true; }); }
 // 原廠完整規格（factory_products）：同品牌＋原廠款名對上；每列標 入庫（我們有進）／停產（原廠 *）／未進
 const FIN_ZH={natural:'自然面',polished:'亮面','natural-plus':'自然面+','levigato-polished':'亮面（拋光）',flamed:'燒面',structured:'結構面',jewel:'晶鑽亮面','semi-polished':'半拋面',honed:'霧面',bushhammered:'荔枝面',cashmere:'絲絨面',silky:'絲滑面',antislip:'止滑面','top-lapped':'半拋面',glint:'微光面',feel:'觸感面',iridia:'虹彩面',active:'Active'};
 const szNorm=z=>{ const k=szKey(z); return k[0]===9e9?String(z):[...k].sort((a,b)=>b-a).join('x'); };
@@ -527,7 +534,7 @@ function bindSide(g,st){
     const {data,error}=await sb.from('product_docs').insert({vendor:g.vendor,brand:g.b0,series:g.series,factory_code:wholeSeries?null:g.en,kind:$('#docKind').value,title:f.name,path,noted_on:new Date().toISOString().slice(0,10)}).select().single(); if(error){ alert(error.message); return; } DOCS.unshift(bfix(data)); renderSide(); syncStopTasks(); });
   document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',async e=>{ e.preventDefault(); const {data,error}=await sb.storage.from('catalog-docs').createSignedUrl(a.dataset.doc,600); if(error){ alert(error.message); return; } window.open(data.signedUrl,'_blank'); }));
   document.querySelectorAll('[data-deldoc]').forEach(x=>x.addEventListener('click',async()=>{ if(!confirm('移除這份文件？')) return; const id=+x.dataset.deldoc; const d=DOCS.find(k=>k.id===id); await sb.storage.from('catalog-docs').remove([d.path]); await sb.from('product_docs').delete().eq('id',id); DOCS=DOCS.filter(k=>k.id!==id); renderSide(); })); }
-['q','fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).addEventListener('input',()=>{ SEL=null; render(); }));
+['q','fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).addEventListener('input',()=>{ if(id==='fTh'||id==='fSz') fillSzTh(); SEL=null; render(); }));
 ['fSt','fLtd','fFut'].forEach(id=>$('#'+id).addEventListener('input',()=>{ SEL=null; onBrand(true); }));   /* 狀態範圍變了，尺寸／厚度／面感／系列的選項跟著重列 */
 const DEF=()=>{ ['fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).value=''); $('#fSt').value='常態'; $('#fLtd').checked=false; $('#fFut').checked=false; };   // 預設只看「常態品牌 × 入庫」
 $('#fClear').addEventListener('click',()=>{ ['fSt','fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).value=''); if(![...$('#fSt').options].some(o=>o.value==='')) $('#fSt').value='常態';   /* 國產只有常態／停產兩項 */
