@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATLAS 型錄 v1.55</title>
+<title>ATLAS 型錄 v1.56</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--indigo:#7b8cff;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -101,7 +101,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:12px}.mx th{font-weight:5
   <span class="hint" style="margin-left:auto" id="meta"></span><button class="btn sm" id="logoutBtn">登出</button>
 </div>
 <div class="search">
-  <input type="search" id="q" placeholder="搜尋：中文名、原廠名、型號、系列（跨全部，不受狀態／等級篩選限制）">
+  <input type="search" id="q" placeholder="搜尋：中文名、原廠名、型號、原廠料號、系列（跨全部，不受狀態／等級篩選限制）">
   <span class="n" id="cnt"></span>
   <button class="btn sm" id="unmBtn" style="display:none" title="原廠型錄已抓、但入庫型號對不到原廠料號的清單（看公司系統後回報）">⚠ 未對應料號 <b id="unmN">0</b></button>
 </div>
@@ -323,7 +323,11 @@ function onSeries(){ const rs=scoped(cur()); const opt=(id,vals,lab)=>{ const c=
 $('#selVendor').addEventListener('change',e=>{ V=e.target.value; B=ALL; onVendor(); }); $('#selBrand').addEventListener('change',e=>{ B=e.target.value; S=ALL; onBrand(); });   // 換廠牌先看全部系列，再點縮圖下方的系列方塊進去
 $('#selSeries').addEventListener('change',e=>{ S=e.target.value; onSeries(); });
 const cur=()=>ROWS.filter(r=>(V===ALL||(r.vendor||r.source)===V)&&(B===ALL||r.brand===B)&&(S===ALL||sKey(r)===S));
-function groups(){ const q=$('#q').value.trim().toLowerCase(); const base=q?ROWS.filter(r=>[r.import_name,r.factory_code,r.model,r.series,r.series0,r.brand].join(' ').toLowerCase().includes(q)):cur();
+// 搜尋字串：自己的名稱＋原廠料號（入庫列含爬蟲對到的原廠款名與料號，例：白灰岩 ↔ Build White CE／765280）
+let QX=new WeakMap(), QXn=-1; const qText=r=>{ if(QXn!==FP.length){ QX=new WeakMap(); QXn=FP.length; } let t=QX.get(r); if(t!=null) return t;
+  const fp=(bnfRow(r)||r._fp)?fpFor(r.brand,r.series,r._fp?r.key.split('|').slice(3).join('|'):nm(r.factory_code||r.model)):[];
+  t=[r.import_name,r.factory_code,r.factory_item,r.model,r.name,r.series,r.series0,r.brand,...new Set(fp.flatMap(x=>[x.name,x.code]))].filter(Boolean).join(' ').toLowerCase(); QX.set(r,t); return t; };
+function groups(){ const q=$('#q').value.trim().toLowerCase(); const base=q?ROWS.filter(r=>qText(r).includes(q)):cur();
   const g={}; for(const r of base){ const dom=!bnfRow(r); const k=[r.vendor,r.brand,r.series,dom?(r.name||r.model):(r.factory_code||r.model)].join('|'); (g[k]??={k,dom,vendor:r.vendor||r.source,brand:r.brand,b0:r.brand0||r.brand,sub:subB(r),series:r.series,en:nm(dom?r.model:(r.factory_code||r.model)),ch:nm(dom?(r.name||''):r.import_name),ltd:isLtdName(r.import_name),isNew:/new/i.test((r.import_name||'')+(r.factory_code||'')),rows:[]}).rows.push(r); }
   Object.values(g).forEach(x=>{ if(x.dom) x.en=[...new Set(x.rows.map(r=>nm(r.model)))].join(' / '); });   // 國產：同一個色名的不同尺寸放一格，標題列型號
   const sv=$('#fSt').value; const f={...stMap(sv),ltd:$('#fLtd').checked,fq:$('#fFut').checked,fut:$('#fFut').checked,fin:$('#fFin').value,th:$('#fTh').value,sz:$('#fSz').value,cat:$('#fCat').value,green:$('#fGreen').value,slip:$('#fSlip').value};
