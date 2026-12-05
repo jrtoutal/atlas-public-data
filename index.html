@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0d0f14">
-<title>ATLAS 帷幄 v6.17 — 指揮中心</title>
+<title>ATLAS 帷幄 v6.19 — 指揮中心</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root[data-theme="dark"]{--bg:#0d0f14;--bg-2:#12151c;--panel:#161a22;--card:#1c2028;--card-2:#22262f;--border:#252c38;--border-2:#2e3648;--ink:#e4e8f2;--ink-2:#b2bacb;--muted:#6a7490;--dim:#434b60;--gold:#d4a843;--gold-2:#f0cc7a;--teal:#3aaa8c;--teal-2:#5dd4b0;--indigo:#5b7ec4;--red:#e07060;--amber:#e8b04a;--grid:rgba(255,255,255,.04)}
@@ -358,7 +358,7 @@ Vercel 盯著這個 repo，檔案一變就自動重新部署（約 30–60 秒�
   放 Mac ~/Downloads；密鑰讀 ~/Downloads/.atlas_env
   目前三支：atlas_law_push_sb_v2.py（中央法規季更）
            atlas_local_laws.py（地方法規登記＋PDF 上傳）
-           atlas_crawler.py（建材爬蟲 v2.50，公司 PC「1.磁磚」資料夾，每月 1 號；各家 run_*.bat）
+           atlas_crawler.py（建材爬蟲 v2.51，公司 PC「1.磁磚」資料夾，每月 1 號；各家 run_*.bat）
            ar_excel_sync.py／ar_sync.py／run_ar_sync.bat（帳款核對，公司 PC 桌面 atlas 資料夾，週一～五 20:00）
 
 資料庫結構（SQL）
@@ -422,8 +422,6 @@ const SCH = [
        w:'併到 F 段一起做：tasks 補欄位 → tasks.html → 首頁今日／本週面板'},
       {n:'每週檢視一次速記／註記，併進正式欄位', s:'any', h:0,
        w:'持續性任務'},
-      {n:'淨零碳規劃管理師：讀書筆記寫進各法規／標準的「我的註記」', s:'any', h:0,
-       w:'初級兩科：L11 基礎概論、L12 盤查規範（ISO 14064-1／14067）。決定要考再啟動'},
     ]},
   { id:'C', t:'階段 C · 雲端骨架＋案件中心', d:'10月中 → 11月中',
     goal:'<b>Vercel 前端 + Supabase 資料庫</b> 取代 NocoDB／Tailscale。完成後：手機、公司、家裡開同一個網址登入即可，不再有連不上的問題。',
@@ -480,7 +478,7 @@ const SCH = [
          {k:'champion', n:'冠軍／馬可貝里', u:'https://www.champion.com.tw', done:true, w:'✅ 11/26 冠軍＋馬可貝里（綠建材、防滑、厚度）'},
          {k:'stg', n:'三洋／聖瑪莉諾', u:'https://stg.com.tw', done:true, w:'✅ 11/28 v2.49（cm／mm 修正、同色號）'},
          {k:'whitehorse', n:'白馬／帝凡諾', u:'https://www.whitehorse.com.tw/overview/tw', done:true, w:'✅ 11/27'},
-         {k:'shengyuan', n:'昇元（昇鈨／新元石／金元石／皮爾卡登）', u:'https://www.shengyuan-ceramics.com.tw', done:true, w:'✅ 11/29 讀 Ted 另存的系列網頁（官網擋爬蟲；外牆不收）881 型號'},
+         {k:'shengyuan', n:'昇元（昇鈨／新元石／金元石／皮爾卡登）：每年 12 月建材展後另存一次系列頁再匯入', u:'https://www.shengyuan-ceramics.com.tw', done:true, w:'✅ 11/29 讀 Ted 另存的系列網頁（官網擋爬蟲；外牆不收）881 型號'},
          {k:'gwoshin', n:'國信（GWOSHIN／堅持／金字塔／真善美）', u:'https://www.gwo-shin.com', done:true, w:'✅ 11/27 四個品牌一次'},
          {k:'changda', n:'昌達', sub:[
            {k:'hiland', n:'黃山石', u:'https://www.hiland.com.tw/', done:true, w:'✅ 11/27'},
@@ -495,10 +493,6 @@ const SCH = [
        w:'不進法規樹；這是 L2 經驗層的料'},
       {n:'地方法規逐條解析進 law_articles（兩市法規系統結構不同）', s:'sun', h:4,
        w:'有 PDF 先夠用；等常翻的那幾部再做'},
-      {n:'淨零碳領域：面向用簡章主題 L111–L122；氣候變遷因應法搬過來、盤查登錄辦法／碳費辦法 --add、ISO／PAS／CBAM PDF 上傳', s:'sat', h:2,
-       w:'同一棵樹既是讀書資料也是之後接淨零案子的法規庫'},
-      {n:'都市更新作業手冊（109版）入庫', s:'sat', h:2,
-       w:'PDF 拆章節；可先只做目錄 + 關鍵表格'},
       {n:'★ Supabase 備份：每週 pg_dump → NAS（mini 到貨後排程）', s:'sat', h:2,
        w:'Free plan 沒有自動備份。mini 到貨前先每月手動 Dashboard → Database → Backups 看一次'},
       {n:'全站配色統一（第一層金、第二層青綠、待辦琥珀、過期紅；法規庫紫保留給中央／地方）', s:'any', h:2, done:true,
@@ -525,7 +519,7 @@ const SCH = [
        w:'✅ 2026-11-21 finder v7.4，SQL 48。主色藍→金'},
       {n:'未對應原廠料號：看公司系統後回報，一筆一筆記進對照', s:'any', h:0.5,
        w:'型錄右上「未對應」清單可複製；停產的型號不用對'},
-      {n:'公司 PC 工作排程器掛 run_crawler.bat（每月 1 號）', s:'any', h:0.5,
+      {n:'公司 PC 工作排程器掛 run_crawler.bat（每月 1 號）', s:'any', h:0.5, done:true,
        w:'mini 到貨前先掛公司 PC；--rename 只在改檔名規則時手動跑'},
       {n:'Fiandre 全系列（Marmi Maximum 確認沒問題後）＋其他國外品牌：只入庫指定系列', s:'sun', h:4, hide:true,
        w:'Sannini 先不做；每個品牌只挑會賣的幾個系列'},
@@ -545,10 +539,12 @@ const SCH = [
        w:'✅ 2026-11-28 catalog v1.46–1.52，SQL 63–65'},
       {n:'面感統一：國產四類（半拋／拋光／全釉拋／霧面，止滑磚併入霧面）＋新睦豐用語；原廠英文面感對應新睦豐', s:'sun', h:2, done:true,
        w:'✅ 2026-11-29 catalog v1.53。Grip／antislip 歸自然面或鑿面，Ted 對照後決定'},
-      {n:'型錄核對清單 Excel：Ted 逐筆核對（國產風格分類＋面感、新睦豐對不到原廠 143 筆）→ 傳回 Claude 複核', s:'any', h:4, now:true,
-       w:'檔案：1.磁磚\\_catalog\\型錄核對清單_20261128.xlsx。冠軍／馬可貝里同型號 59 筆要不要合併一起決定'},
-      {n:'「待確認」區：新爬到或有變動的資料先不進型錄預設畫面，集中一次確認', s:'sun', h:3, now:true,
-       w:'12/1 每月爬蟲前做好；每次跑完另出一份待確認 Excel'},
+      {n:'型錄 × 官網逐型號核對：國產 9 家（昇元除外）＋新睦豐進口；依結果修正 客訂狀態、DN 釉拋、色名去面感註記、原生石綠建材、分面防滑、三洋錯誤列', s:'sat', h:3, done:true,
+       w:'✅ 2026-12-05 catalog v1.57、爬蟲 v2.51、SQL 67。報告：Project「claude/型錄核對-國產三大品牌-2026-12-05.md」'},
+      {n:'停產歸檔：改停產後圖檔只留一張（其餘搬 圖檔\\_可刪\\<年份>）；停產滿 2 年型錄隱藏', s:'any', h:1, done:true,
+       w:'✅ 2026-12-05 爬蟲 v2.51，--upload／--tag 後自動跑。_可刪 每年整年份由 Ted 手動刪'},
+      {n:'「待確認」區：每月爬蟲跑完，新的或有變動的資料先不進型錄預設畫面；Claude 照 12/5 的方式對官網核對，沒問題才顯示', s:'sun', h:3, now:true,
+       w:'1/1 每月爬蟲前做好；核對結果一份報告給 Ted，有問題的才需要 Ted 決定'},
     ]},
   { id:'E', t:'階段 E · Mac mini 幕後上線', d:'12月底 → 1月',
     goal:'mini 到貨後把<b>所有幕後工作</b>搬上去：爬蟲、法規同步、備份、Claude 常駐工作站。NAS 退回純儲存。',
@@ -609,7 +605,7 @@ const SCH = [
        w:'✅ 2026-11-23 py ar_excel_sync.py 實跑：五個年度活頁列數與主檔全部一致，Power Query 重新整理、排序、存檔正常'},
       {n:'Notion 整合 token 填進 .atlas_env → py ar_sync.py --dry → 正式跑', s:'any', h:0.5, now:true,
        w:'token 自己貼，不進對話、不寫進程式'},
-      {n:'工作排程器掛 run_ar_sync.bat：週一～五 20:00，勾「錯過盡快執行」', s:'any', h:0.5,
+      {n:'工作排程器掛 run_ar_sync.bat：週一～五 20:00，勾「錯過盡快執行」', s:'any', h:0.5, done:true,
        w:'PC 要開機登入、Excel 檔關著；Excel 那段失敗就不會動 Notion'},
       {n:'連跑一週看 log，沒問題就刪桌面 src 的複製檔', s:'any', h:0.5,
        w:'ar_sync_run.log 每天一段'},
@@ -625,6 +621,9 @@ let UID=null, ST={schedule:{}, ops:{}};
 
 // ═══════════════════ 決策紀錄（新的在上）═══════════════════
 const DECISIONS=[
+  {id:'D44',d:'2026-12-05',t:'昇元一年更新一次：12 月建材展後他們改版，Ted 另存系列頁再匯入；官網、PDF 都不拿來核對',why:'官網擋程式、PDF 多為掃描檔；昇元多在建材展後一次改版，一年一次就夠。'},
+  {id:'D43',d:'2026-12-05',t:'停產歸檔：改停產後圖檔只留一張，其餘搬到 圖檔\\_可刪\\<年份>；資料保留 2 年後在型錄隱藏（不刪，舊案仍查得到）',why:'停產款不再需要全模面與情境照；依年份分資料夾，Ted 每年整年份刪除就好，不用一張張挑。'},
+  {id:'D42',d:'2026-12-05',t:'國產狀態加「客訂」（國產只有 常態／客訂／停產，沒有入庫）；型號後的「(客訂)」改用狀態表示',why:'官網把客訂寫在型號後面，混在型號裡不好篩也不好看；客訂仍可下單，所以預設畫面照列、加標籤。'},
   {id:'D41',d:'2026-11-29',t:'新爬到的資料先進「待確認」，確認後才出現在型錄預設畫面',why:'每月爬蟲會帶進新款或改到舊款；新資料通常不多，集中一次看完比事後發現錯誤好處理。'},
   {id:'D40',d:'2026-11-29',t:'面感統一：國產四類（半拋／拋光／全釉拋／霧面）＋新睦豐用語；原廠英文對應到新睦豐；國產與進口各自獨立不互帶',why:'工廠用詞想做區隔，本質是同樣的東西；減少篩選選項。止滑看 CSR／R 值篩選，不當面感。選霧面不帶出進口自然面，才能分開看公司產品和其他工廠。'},
   {id:'D39',d:'2026-11-29',t:'Google 行事曆改成帷幄直接寫入（OAuth、雙向），取代 ICS 訂閱',why:'訂閱只能單向、Google 更新慢；直接寫入可以手機拖日期回寫帷幄、自己設提醒（前一天 17:00）。授權只留在瀏覽器 1 小時，不存長期金鑰。'},
@@ -664,7 +663,7 @@ const ARCH={
     law:{n:'law.html 法規條文庫',st:'live',p:'v2.2：領域→面向→適用範圍→法規 四層樹、搜尋、註記、PDF 多版本、法規屬性編輯。',rel:['auth','law_articles','laws','storage']},
     finder:{n:'finder.html 選色表',st:'live',p:'v7.8：資料存 finder_state，圖片進 Storage/finder，產品搜尋讀 products（入庫／現行）；📋 從清單建立＋區域字典；原廠型號欄。',rel:['auth','finder_state','products','storage','jc']},
     cases:{n:'cases.html 案件中心',st:'live',p:'v3.28：都更案件（地號／持分／同意比例／謄本匯入）、建材專案（建照欄位）、聯絡人（綁案＋角色）。案件底下掛試燒／打樣、專案進度、待辦、容積獎勵、成本分析。',rel:['auth','ur','jc','ops_tables','far','cost','finder']},
-    catalog:{n:'catalog.html 型錄',st:'live',p:'v1.53：廠商▸品牌▸系列▸品名。新睦豐入庫＋國外 7 家原廠規格＋國產 6 家；狀態（入庫／常態／限量／停產＋期貨）、面感四類＋新睦豐用語、風格分類、防滑 CSR／R 值、綠建材、停產預告。',rel:['auth','products','factory','storage','crawler']},
+    catalog:{n:'catalog.html 型錄',st:'live',p:'v1.57：廠商▸品牌▸系列▸品名。新睦豐入庫＋國外 7 家原廠規格＋國產 6 家；狀態（入庫／常態／限量／停產＋期貨）、面感四類＋新睦豐用語、風格分類、防滑 CSR／R 值、綠建材、停產預告。',rel:['auth','products','factory','storage','crawler']},
     far:{n:'far.html 容積獎勵',st:'live',p:'v1.0：都更／危老獎勵 38 項一條一卡，允建容積吃案件地號，方案存 far_plans。',rel:['auth','ur','cost','cost_tables']},
     cost:{n:'cost.html 成本分析',st:'plan',p:'v0.1 測試：概算主線 41 項、合建／委建／自建、敏感度；參數集中在 cost_params。內部工具，不給業主看。待六張費用表逐項與現金流利息。',rel:['auth','ur','far','cost_tables']},
     tasks_page:{n:'tasks.html 待辦＆行事曆',st:'plan',p:'（月曆＋待辦已先做在首頁）之後要看板／清單的完整頁再做。',rel:['ops_tables','gcal','index','linebot']},
@@ -682,7 +681,7 @@ const ARCH={
     storage:{n:'Storage',st:'live',p:'law-pdf（私有，法規 PDF）· finder（公開，選色與型錄縮圖）· catalog-docs（私有，原廠通知）· samples（私有，打樣照片）。',rel:['law','finder','catalog','products','local','ops_tables']},
     push:{n:'atlas_law_push_sb_v2.py',st:'live',p:'全國法規資料庫 API zip → law_articles UPSERT；同步登記 laws；--add 強制納入；每季跑。',rel:['law_articles','laws']},
     local:{n:'atlas_local_laws.py',st:'live',p:'地方法規分類表 → laws 登記；PDF 手動下載後 --upload 進 law-pdf（國土署擋爬蟲）。',rel:['laws','storage']},
-    crawler:{n:'atlas_crawler.py 建材爬蟲',st:'live',p:'v2.50：新睦豐＋國產 6 家 → products；國外 7 家原廠 → factory_products；昇元讀 Ted 另存的網頁；--tag 依狀態標資料夾。公司 PC 每月 1 號跑。',rel:['products','factory','storage','catalog']},
+    crawler:{n:'atlas_crawler.py 建材爬蟲',st:'live',p:'v2.51：新睦豐＋國產 6 家 → products；國外 7 家原廠 → factory_products；昇元讀 Ted 另存的網頁；--tag 依狀態標資料夾。公司 PC 每月 1 號跑。',rel:['products','factory','storage','catalog']},
     pcjobs:{n:'公司 PC 帳款核對',st:'live',p:'ar_excel_sync.py 已實跑驗證（11/23）：公司主檔 → 桌面 Excel 五個年度活頁比對更新、重新整理、排序。後半段 ar_sync.py（→ Notion 帳款資料）待填 token。不走 Claude、不進帷幄資料庫；金鑰只在本機。',rel:[]},
     backup:{n:'pg_dump 週備份',st:'plan',p:'mini 排程：Supabase → NAS。到貨前每月看一次 Dashboard Backups。',rel:['nas']},
     linebot:{n:'LINE AI 機器人',st:'plan',p:'轉傳訊息／照片＋一句話 → 看懂哪個案、什麼事 → 自行建檔歸案；逾期追人、週一週報、一句話調閱。Claude API＋Edge Function。',rel:['ops_tables','tasks_page','storage']},
@@ -738,7 +737,7 @@ function saveState(key){
 function leaves(t){ const out=[]; (function w(a){ (a||[]).forEach(x=>x.sub?w(x.sub):out.push(x)); })(t.sub); return out; }
 function syncParents(){ SCH.forEach(S=>S.tasks.forEach((t,i)=>{ if(t.sub) ST.schedule[S.id+i]=leaves(t).every(l=>ST.schedule[S.id+i+'.'+l.k]); })); }
 // 注意：勾選鍵＝階段代號＋序號，所以任務只能加在每段「最後面」，不能插中間、不能調順序
-const SCH_SEED=3;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
+const SCH_SEED=4;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
 function seedDone(){ let n=0; ST.schedule=ST.schedule||{}; const force=(ST.schedule._seed||0)<SCH_SEED;
   SCH.forEach(S=>S.tasks.forEach((t,i)=>{ const k=S.id+i; if(t.sub){ leaves(t).forEach(l=>{ const lk=k+'.'+l.k; if(l.done&&(force?!ST.schedule[lk]:!(lk in ST.schedule))){ ST.schedule[lk]=true; n++; } }); return; }
     if(t.done&&(force?!ST.schedule[k]:!(k in ST.schedule))){ ST.schedule[k]=true; n++; } }));
