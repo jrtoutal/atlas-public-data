@@ -319,7 +319,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.2</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.4</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -632,8 +632,8 @@ function evAll(){
 }
 let EVS=[];
 function renderA(){
-  const ws=new Date(TODAY); ws.setDate(TODAY.getDate()-TODAY.getDay()+cWk*7);
-  const days=[...Array(cMode==='case'?14:7)].map((_,i)=>{ const d=new Date(ws); d.setDate(ws.getDate()+i); return d; });
+  const ws=new Date(TODAY); ws.setDate(TODAY.getDate()+cWk*7);
+  const days=[...Array(14)].map((_,i)=>{ const d=new Date(ws); d.setDate(ws.getDate()+i); return d; });
   EVS=evAll(); const ev=EVS, first=iso(days[0]), last=iso(days[days.length-1]);
   const inWk=x=>(x.e||x.d)>=first&&x.d<=last;
   const projs=['全部',...new Set(ITEMS.map(x=>x.p).filter(Boolean))].filter(p=>p==='全部'||!PSTAGE[p]||cCats.has(PSTAGE[p]));
@@ -643,19 +643,21 @@ function renderA(){
   const eid=x=>EVS.indexOf(x);
   let main='';
   if(cMode==='week'){
-    const ad=ev.filter(x=>!x.tm&&inWk(x));
-    const adHtml=ad.map(x=>{ const s=x.d<first?0:days.findIndex(d=>iso(d)===x.d); const eI=x.e?(x.e>last?6:days.findIndex(d=>iso(d)===x.e)):s;
-      return `<div class="${chipCls(x)}${x.over?' ov':''} mv" data-ev="${eid(x)}" style="grid-column:${s+1}/${eI+2}" title="拖曳換日期、點一下修改">${x.e?'⟷ ':''}${lab(x)}</div>`; }).join('');
-    const timed=ev.filter(x=>x.tm&&inWk(x));
-    const cols=days.map(d=>{ const ds=iso(d); const xs=timed.filter(x=>x.d===ds).map(x=>{ const [h,m]=x.tm.split(':').map(Number); const top=(h-H0+m/60)*HH;
-        return `<div class="${chipCls(x)} tb mv" data-ev="${eid(x)}" style="top:${top}px;height:${HH-4}px" title="拖曳換時間或日期、點一下修改">${lab(x)}</div>`; }).join('');
-      const nowL=ds===iso(TODAY)?`<span class="nowl" style="top:${(9.5-H0)*HH}px"></span>`:'';
-      return `<div class="dcol${ds===cSel?' sel':''}" data-dd="${ds}">${xs}${nowL}</div>`; }).join('');
-    main=`<div class="wk">
-      <div class="wkh"><span></span>${days.map(d=>{ const ds=iso(d); return `<button type="button" class="dh${ds===iso(TODAY)?' td':''}${ds===cSel?' sel':''}" data-day="${ds}"><span>${WK[d.getDay()]}</span><b class="num">${d.getDate()}</b></button>`; }).join('')}</div>
-      <div class="wka"><span class="gl">整天</span><div class="adg" data-first="${first}">${adHtml||'<span class="muted">—</span>'}</div></div>
-      <div class="wkb"><div class="hrs">${[...Array(H1-H0)].map((_,i)=>`<span style="height:${HH}px">${H0+i}:00</span>`).join('')}</div><div class="dcols" data-first="${first}" style="height:${(H1-H0)*HH}px">${cols}</div></div>
-    </div>`;
+    const blk=dd=>{ const f=iso(dd[0]), l=iso(dd[6]), inB=x=>(x.e||x.d)>=f&&x.d<=l;
+      const ad=ev.filter(x=>!x.tm&&inB(x));
+      const adHtml=ad.map(x=>{ const s=x.d<f?0:dd.findIndex(d=>iso(d)===x.d); const eI=x.e?(x.e>l?6:dd.findIndex(d=>iso(d)===x.e)):s;
+        return `<div class="${chipCls(x)}${x.over?' ov':''} mv" data-ev="${eid(x)}" style="grid-column:${s+1}/${eI+2}" title="拖曳換日期、點一下修改">${x.e?'⟷ ':''}${lab(x)}</div>`; }).join('');
+      const timed=ev.filter(x=>x.tm&&inB(x));
+      const cols=dd.map(d=>{ const ds=iso(d); const xs=timed.filter(x=>x.d===ds).map(x=>{ const [h,m]=x.tm.split(':').map(Number); const top=(h-H0+m/60)*HH;
+          return `<div class="${chipCls(x)} tb mv" data-ev="${eid(x)}" style="top:${top}px;height:${HH-4}px" title="拖曳換時間或日期、點一下修改">${lab(x)}</div>`; }).join('');
+        const nowL=ds===iso(TODAY)?`<span class="nowl" style="top:${Math.max(0,(new Date().getHours()+new Date().getMinutes()/60-H0))*HH}px"></span>`:'';
+        return `<div class="dcol${ds===cSel?' sel':''}" data-dd="${ds}">${xs}${nowL}</div>`; }).join('');
+      return `<div class="wk" style="margin-bottom:14px">
+        <div class="wkh"><span></span>${dd.map(d=>{ const ds=iso(d); return `<button type="button" class="dh${ds===iso(TODAY)?' td':''}${ds===cSel?' sel':''}" data-day="${ds}"><span>${WK[d.getDay()]}</span><b class="num">${d.getMonth()+1===TODAY.getMonth()+1||d.getDate()>1?d.getDate():(d.getMonth()+1)+'/'+d.getDate()}</b></button>`; }).join('')}</div>
+        <div class="wka"><span class="gl">整天</span><div class="adg" data-first="${f}">${adHtml||'<span class="muted">—</span>'}</div></div>
+        <div class="wkb"><div class="hrs">${[...Array(H1-H0)].map((_,i)=>`<span style="height:${HH}px">${H0+i}:00</span>`).join('')}</div><div class="dcols" data-first="${f}" style="height:${(H1-H0)*HH}px">${cols}</div></div>
+      </div>`; };
+    main=blk(days.slice(0,7))+blk(days.slice(7));
   } else {
     const rows=[...new Set(ev.filter(x=>x.p&&inWk(x)).map(x=>x.p))];
     const col=ds=>days.findIndex(d=>iso(d)===ds);
@@ -677,7 +679,7 @@ function renderA(){
   <div class="ph" style="margin-top:10px">
     <button class="btn" type="button" data-wk="-1" aria-label="上一週">‹</button><button class="btn" type="button" data-wk="0">今天</button><button class="btn" type="button" data-wk="1" aria-label="下一週">›</button>
     <b class="num" style="font-size:14px">${days[0].getMonth()+1}/${days[0].getDate()} – ${days[days.length-1].getMonth()+1}/${days[days.length-1].getDate()}</b>
-    <div class="seg" role="group" aria-label="檢視"><button type="button" data-cm="week" aria-pressed="${cMode==='week'}">週曆</button><button type="button" data-cm="case" aria-pressed="${cMode==='case'}">案件時間軸（兩週）</button></div>
+    <div class="seg" role="group" aria-label="檢視"><button type="button" data-cm="week" aria-pressed="${cMode==='week'}">雙週曆</button><button type="button" data-cm="case" aria-pressed="${cMode==='case'}">案件時間軸（兩週）</button></div>
     <div class="msel"><button type="button" class="btn" data-catbtn="1" aria-expanded="${cCatOpen}">${esc(catLab)} ▾</button>
       ${cCatOpen?`<div class="mpop">${GRPS.map(g=>`<label><input type="checkbox" data-cat="${g}"${cCats.has(g)?' checked':''}> ${g}</label>`).join('')}<div class="mrow"><button type="button" class="mini w" data-catall="1">全選</button><button type="button" class="mini w" data-catnone="1">清除</button></div></div>`:''}</div>
     <select id="cProj" class="btn" aria-label="案件">${projs.map(p=>`<option${p===cProj?' selected':''}>${esc(p)}</option>`).join('')}</select>
@@ -726,15 +728,16 @@ let drg=null;
 pa.addEventListener('pointerdown',e=>{ const el=e.target.closest('.mv'); if(!el||e.button) return; const x=EVS[+el.dataset.ev]; drg={el,x,sx:e.clientX,sy:e.clientY,moved:false,ox:el.style.transform}; el.setPointerCapture(e.pointerId); });
 pa.addEventListener('pointermove',e=>{ if(!drg) return; const dx=e.clientX-drg.sx, dy=e.clientY-drg.sy; if(!drg.moved&&Math.hypot(dx,dy)<5) return;
   if(drg.x.k==='g'||!drg.el.closest('.wk')) return; drg.moved=true; drg.el.classList.add('dragging');
-  drg.el.style.transform=drg.el.classList.contains('tb')?`translate(${dx}px,${dy}px)`:`translate(${dx}px,0)`; });
+  drg.el.style.transform=`translate(${dx}px,${dy}px)`; });
 pa.addEventListener('pointerup',e=>{ if(!drg) return; const {el,x,moved}=drg; drg=null;
   if(!moved){ cEdit=+el.dataset.ev; cDelAsk=false; renderA(); return; }
   const s=x.src;
-  if(el.classList.contains('tb')){ const g=pa.querySelector('.dcols'), r=g.getBoundingClientRect(); const ci=Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/(r.width/7))));
+  const pick=sel=>{ const gs=[...pa.querySelectorAll(sel)], b=el.getBoundingClientRect(), cy=(b.top+b.bottom)/2; return gs.find(g=>{ const r=g.getBoundingClientRect(); return cy>=r.top-30&&cy<=r.bottom+30; })||gs[0]; };
+  if(el.classList.contains('tb')){ const g=pick('.dcols'), r=g.getBoundingClientRect(); const ci=Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/(r.width/7))));
     let h=H0+Math.round(((e.clientY-r.top)-(drg?0:0))/HH*2)/2; const top=el.getBoundingClientRect().top-r.top; h=H0+Math.round(top/HH*2)/2; h=Math.max(H0,Math.min(H1-1,h));
     s.d=addD(g.dataset.first,ci); s.tm=`${String(Math.floor(h)).padStart(2,'0')}:${h%1?'30':'00'}`; }
-  else { const g=pa.querySelector('.adg'), r=g.getBoundingClientRect(); const ci=Math.max(0,Math.min(6,Math.floor((e.clientX-r.left)/(r.width/7))));
-    const startCol=Math.round((el.getBoundingClientRect().left-r.left)/(r.width/7)); const delta=startCol-(x.d<g.dataset.first?0:Math.round((pd(x.d)-pd(g.dataset.first))/864e5));
+  else { const g=pick('.adg'), r=g.getBoundingClientRect(), of=el.closest('.adg').dataset.first;
+    const startCol=Math.max(0,Math.min(6,Math.round((el.getBoundingClientRect().left-r.left)/(r.width/7)))); const delta=Math.round((pd(addD(g.dataset.first,startCol))-pd(x.d<of?of:x.d))/864e5);
     s.d=addD(s.d,delta); if(s.e) s.e=addD(s.e,delta); }
   if(s.d>=iso(TODAY)) s.over=false; cSel=s.d; renderA(); });
 
@@ -966,7 +969,7 @@ $('#thBtn').onclick=()=>{ const h=document.documentElement, dark=h.dataset.theme
 
 // ── 畫面重畫後：存檔、行事曆換月時重抓 Google ──
 const _rA=renderA, _rB=renderB, _rC=renderC;
-renderA=function(){ rA(); const ws=new Date(TODAY); ws.setDate(TODAY.getDate()-TODAY.getDay()+cWk*7); const m=new Date(ws.getFullYear(),ws.getMonth(),1);
+renderA=function(){ rA(); const ws=new Date(TODAY); ws.setDate(TODAY.getDate()+cWk*7); const m=new Date(ws.getFullYear(),ws.getMonth(),1);
   if(!CAL.month||CAL.month.getTime()!==m.getTime()){ CAL.month=m; gMonth(); } queueP(); };
 renderB=function(){ _rB(); queueP(); };
 renderC=function(){ _rC(); };
