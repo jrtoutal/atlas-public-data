@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Slash — 帷幄</title>
+<title>Slash</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
@@ -12,19 +12,19 @@
   --bg:#f4f3ef; --panel:#ffffff; --card:#fbfaf7; --line:#e2dfd6; --line2:#cfcabd;
   --fg:#1d2026; --sub:#646b78; --muted:#9aa0ab;
   --gold:#a77a14; --gold-bg:#f6ecd2; --teal:#1f8a6f; --teal-bg:#dcefe8;
-  --red:#c0473f; --red-bg:#f6dedb; --amber:#b9790f; --amber-bg:#f7ead0; --blue:#3b6fc2; --blue-bg:#dde7f6;
+  --red:#c0473f; --red-bg:#f6dedb; --amber:#b9790f; --amber-bg:#f7ead0; --blue:#3b6fc2; --blue-bg:#dde7f6; --purple:#7a52b3; --purple-bg:#ece4f6; --pink:#c2477a; --pink-bg:#f8e1ea;
   --sans:'Noto Sans TC',system-ui,-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif; --mono:'Space Mono',ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
   --bg:#0e1012; --panel:#15181b; --card:#1b1f23; --line:#2a2f36; --line2:#353b44;
   --fg:#dde2ee; --sub:#8a94a6; --muted:#566070;
   --gold:#d4a843; --gold-bg:#3a3016; --teal:#4dc9a8; --teal-bg:#133229;
-  --red:#e06c6c; --red-bg:#3b1d1d; --amber:#e8b04a; --amber-bg:#3a2c12; --blue:#7fa6ea; --blue-bg:#1b2840; color-scheme:dark } }
+  --red:#e06c6c; --red-bg:#3b1d1d; --amber:#e8b04a; --amber-bg:#3a2c12; --blue:#7fa6ea; --blue-bg:#1b2840; --purple:#b394e6; --purple-bg:#2c2240; --pink:#e889b0; --pink-bg:#3a1e2a; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0e1012; --panel:#15181b; --card:#1b1f23; --line:#2a2f36; --line2:#353b44;
   --fg:#dde2ee; --sub:#8a94a6; --muted:#566070;
   --gold:#d4a843; --gold-bg:#3a3016; --teal:#4dc9a8; --teal-bg:#133229;
-  --red:#e06c6c; --red-bg:#3b1d1d; --amber:#e8b04a; --amber-bg:#3a2c12; --blue:#7fa6ea; --blue-bg:#1b2840; color-scheme:dark }
+  --red:#e06c6c; --red-bg:#3b1d1d; --amber:#e8b04a; --amber-bg:#3a2c12; --blue:#7fa6ea; --blue-bg:#1b2840; --purple:#b394e6; --purple-bg:#2c2240; --pink:#e889b0; --pink-bg:#3a1e2a; color-scheme:dark }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.6;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
@@ -192,6 +192,13 @@ select.btn{color:var(--fg)}
 .ai:last-child{border-bottom:0}
 .at{font-size:12px;color:var(--sub)}
 .ad{width:8px;height:8px;border-radius:2px;margin-top:5px;background:var(--muted);display:inline-block}
+.ai:has(.sd){grid-template-columns:44px 10px minmax(0,1fr) auto} .ai .sd{width:28px;height:24px;font-size:12px;color:var(--teal);cursor:pointer} .ai .sd:hover{background:var(--teal-bg)} .sdb{display:flex;gap:2px}
+.dot.purple{background:var(--purple)} .dot.pink{background:var(--pink)} .dot.muted{background:var(--muted)}
+.ce.c-purple{border-color:var(--purple);background:var(--purple-bg)} .ce.c-pink{border-color:var(--pink);background:var(--pink-bg)} .ce.c-muted{border-color:var(--muted);background:var(--card)}
+.ad.c-purple{background:var(--purple)} .ad.c-pink{background:var(--pink)} .ad.c-muted{background:var(--muted)}
+.gcsel{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--line2);appearance:none;-webkit-appearance:none;cursor:pointer;color:transparent;font-size:0;flex:0 0 auto;margin-right:6px}
+.gcsel option{font-size:13px}
+.gcsel option{color:var(--fg);background:var(--panel)}
 .ad.c-teal{background:var(--teal)} .ad.c-blue{background:var(--blue)} .ad.c-amber{background:var(--amber)} .ad.c-gold{background:var(--gold)} .ad.c-red{background:var(--red)} .ad.trk{background:var(--blue)} .ad.g{background:transparent;border:1.5px solid var(--teal)} .ad.xo{background:var(--muted)}
 .ax small{color:var(--sub);font-size:11.5px}
 .muted{color:var(--muted);font-size:12.5px}
@@ -320,7 +327,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.5</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.6</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -428,7 +435,7 @@ function renderB4(){
 }
 function setPanel(){
   return `<div class="panel" style="margin-top:12px"><div class="ph"><h2>階段與標籤設定</h2><span style="font-size:12px;color:var(--sub)">按住左邊 ⠿ 上下拖曳；換群組會自動排到該群組；改完自動存</span></div>
-  <div class="tagset">${GALL.map(g=>`<div class="tg"><div class="tgh">${g==="各階段通用"?g:`<i class="dot ${GCOL[g]}"></i><input class="tname gname" data-grn="${esc(g)}" value="${esc(g)}" aria-label="階段名稱">${gAsk===g?`<span class="delq">${TAGS.some(t=>t.g===g)?`這個階段的標籤移到<select id="gTo">${GRPS.filter(x=>x!==g).map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:"確定刪除這個階段？"}<button type="button" class="mini w" data-gdel="${esc(g)}" data-ok="1">刪除</button><button type="button" class="mini w" data-gdelno="1">取消</button></span>`:`<button type="button" class="mini del" data-gdel="${esc(g)}" aria-label="刪除階段 ${esc(g)}">✕</button>`}`}</div>${TAGS.map((t,i)=>t.g!==g?'':`<div class="trow" data-i="${i}">
+  <div class="tagset">${GALL.map(g=>`<div class="tg"><div class="tgh">${g==="各階段通用"?`<select class="gcsel" data-gc="${esc(g)}" style="background:var(--${GCOL[g]})" title="換顏色">${CPAL.map(([k,n])=>`<option value="${k}"${k===GCOL[g]?' selected':''}>${n}</option>`).join('')}</select>${g}`:`<select class="gcsel" data-gc="${esc(g)}" style="background:var(--${GCOL[g]})" title="換顏色">${CPAL.map(([k,n])=>`<option value="${k}"${k===GCOL[g]?' selected':''}>${n}</option>`).join('')}</select><input class="tname gname" data-grn="${esc(g)}" value="${esc(g)}" aria-label="階段名稱">${gAsk===g?`<span class="delq">${TAGS.some(t=>t.g===g)?`這個階段的標籤移到<select id="gTo">${GRPS.filter(x=>x!==g).map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:"確定刪除這個階段？"}<button type="button" class="mini w" data-gdel="${esc(g)}" data-ok="1">刪除</button><button type="button" class="mini w" data-gdelno="1">取消</button></span>`:`<button type="button" class="mini del" data-gdel="${esc(g)}" aria-label="刪除階段 ${esc(g)}">✕</button>`}`}</div>${TAGS.map((t,i)=>t.g!==g?'':`<div class="trow" data-i="${i}">
     <span class="hdl" data-h="${i}" aria-label="拖曳排序">⠿</span><span class="tn"><i class="dot ${t.c}"></i><input class="tname" data-rn="${i}" value="${esc(t.n)}" aria-label="標籤名稱"></span>
     <select data-sg="${i}" aria-label="群組">${GALL.map(x=>`<option${x===t.g?' selected':''}>${x}</option>`).join('')}</select>
     <span class="lab">完成後</span><select data-sn="${i}" aria-label="下一步"><option value="">—</option>${TAGS.map(o=>`<option${o.n===t.next?' selected':''}>${esc(o.n)}</option>`).join('')}</select>
@@ -673,8 +680,8 @@ function renderA(){
   const side=`<div class="panel ag"><div class="ph"><h2>${sd.getMonth()+1}/${sd.getDate()}（${WK[sd.getDay()]}）${cSel===iso(TODAY)?'<span class="chip" style="margin-left:6px">今天</span>':''}</h2></div>
       ${dayEv.map(x=>`<div class="ai mv" data-ev="${eid(x)}"><span class="at num">${x.tm||(x.e?'區間':'整天')}</span><span class="ad ${x.k==='g'?'g':x.k==='t'?'trk':x.k==='x'?'xo':'c-'+x.c}"></span><div class="ax">${x.p?`<b>${esc(x.p)}</b>`:''}<div>${esc(x.t)}</div>${x.tag?`<small>${esc(x.tag)}</small>`:x.k==='g'?'<small>Google</small>':x.k==='t'?'<small>追蹤日</small>':''}</div></div>`).join('')||'<div class="muted">這天沒有安排</div>'}
     </div>
-    <div class="panel ag"><div class="ph"><h2 style="color:var(--red)">逾期 ${over.length}</h2></div>${over.map(x=>`<div class="ai"><span class="at num" style="color:var(--red)">${md(x.d)}</span><span class="ad c-red"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div></div></div>`).join('')||'<div class="muted">沒有</div>'}</div>
-    <div class="panel ag"><div class="ph"><h2 style="color:var(--blue)">等回覆 ${wait.length}</h2></div>${wait.map(x=>`<div class="ai"><span class="at num">${md(x.d)}</span><span class="ad trk"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div><small>等${esc(x.wait)}</small></div></div>`).join('')||'<div class="muted">沒有</div>'}</div>`;
+    <div class="panel ag"><div class="ph"><h2 style="color:var(--red)">逾期 ${over.length}</h2></div>${over.map(x=>`<div class="ai"><span class="at num" style="color:var(--red)">${md(x.d)}</span><span class="ad c-red"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div></div><button type="button" class="mini sd" data-sdone="${x.id}" title="打勾＝完成">✓</button></div>`).join('')||'<div class="muted">沒有</div>'}</div>
+    <div class="panel ag"><div class="ph"><h2 style="color:var(--blue)">等回覆 ${wait.length}</h2></div>${wait.map(x=>`<div class="ai"><span class="at num">${md(x.d)}</span><span class="ad trk"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div><small>等${esc(x.wait)}</small></div><span class="sdb"><button type="button" class="mini sd" data-swait="${x.id}" title="對方已回覆（拿掉等回覆，工作項目還在）">回</button><button type="button" class="mini sd" data-sdone="${x.id}" title="打勾＝完成">✓</button></span></div>`).join('')||'<div class="muted">沒有</div>'}</div>`;
   const catLab=cCats.size===GRPS.length?'全部類別':cCats.size?[...cCats].join('、'):'沒有選類別';
   pa.innerHTML=`
   <div class="ph" style="margin-top:10px">
@@ -797,15 +804,16 @@ const pnm=j=>(j.short_name||j.name||'').trim();
 const $s=t=>{ const el=$('#saveSt'); if(el) el.textContent=t||''; };
 let SNAP={}, SETSNAP='';
 
-const xtOf=x=>{ const o={}; if(x.tm) o.tm=x.tm; if(x.e) o.e=x.e; if(x.wait) o.wait=x.wait; if(x.who) o.who=x.who; if(x.s) o.s=x.s; return o; };
-const sigOf=x=>JSON.stringify([x.p||'',x.tag||'',x.t||'',x.d||'',!!x.done]);
+let TCOL=false;   // tasks 有 tm（時間）、end_on（區間結束日）欄位＝SQL 71 跑過；沒跑就照舊存在 ui_state
+const xtOf=x=>{ const o={}; if(!TCOL){ if(x.tm) o.tm=x.tm; if(x.e) o.e=x.e; } if(x.wait) o.wait=x.wait; if(x.who) o.who=x.who; if(x.s) o.s=x.s; return o; };
+const sigOf=x=>JSON.stringify([x.p||'',x.tag||'',x.t||'',x.d||'',!!x.done].concat(TCOL?[x.tm||'',x.e||'']:[]));
 function itemOf(t){ const ex=((ST.slash||{}).xt||{})[t.id]||{};
   const p=t.jc_project_id?(CAL.jc[t.jc_project_id]||''):t.ur_project_id?(CAL.ur[t.ur_project_id]||''):'';
   const tag=TAGS.some(x=>x.n===t.tag)?t.tag:(LEG[t.tag]&&TAGS.some(x=>x.n===LEG[t.tag])?LEG[t.tag]:(t.tag||'其他'));
   const d=tDate(t), done=t.status==='完成';
-  return {id:t.id,p,tag,t:t.title||'',d,tm:ex.tm||'',e:ex.e||'',wait:ex.wait||undefined,who:ex.who||undefined,s:ex.s||t.phase||undefined,done,over:!!d&&d<iso(TODAY)&&!done}; }
+  return {id:t.id,p,tag,t:t.title||'',d,tm:(t.tm||ex.tm||'').slice(0,5),e:t.end_on?String(t.end_on).slice(0,10):(ex.e||''),wait:ex.wait||undefined,who:ex.who||undefined,s:ex.s||t.phase||undefined,done,over:!!d&&d<iso(TODAY)&&!done}; }
 function rowOf(x){ const k=x.p?PKIND[x.p]:null, id=x.p?PID[x.p]:null;
-  return {title:x.t||x.tag, tag:x.tag, status:x.done?'完成':'待辦', due_at:x.d?x.d+'T00:00:00+00:00':null, jc_project_id:k==='jc'?id:null, ur_project_id:k==='ur'?id:null}; }
+  return {title:x.t||x.tag, tag:x.tag, status:x.done?'完成':'待辦', due_at:x.d?x.d+'T00:00:00+00:00':null, jc_project_id:k==='jc'?id:null, ur_project_id:k==='ur'?id:null, ...(TCOL?{tm:x.tm||null,end_on:x.e||null}:{})}; }
 
 function loadSettings(){ const s=ST.slash||(ST.slash={});
   if(Array.isArray(s.grps)&&s.grps.length){ GRPS=s.grps.slice(); }
@@ -827,6 +835,7 @@ async function loadAll(){
     sb.from('ur_projects').select('id,name,stage,created_at,updated_at').is('deleted_at',null),
     sb.from('ui_state').select('key,data').eq('user_id',UID)]);
   if(t.error){ $s('待辦讀取失敗：'+t.error.message); }
+  { const ck=await sb.from('tasks').select('tm,end_on').limit(1); TCOL=!ck.error; }
   for(const r of st.data||[]) ST[r.key]=r.data||{};
   loadSettings();
   JC=j.data||[]; UR=u.data||[];
@@ -834,7 +843,7 @@ async function loadAll(){
     if(!x.closed_on){ PACT[n]=1; if(!PMAIN[n]||!GRPS.includes(PMAIN[n])) PMAIN[n]=GRPS[0]; if(x.track_date) TRACK2.push({t:'追蹤',p:n,d:String(x.track_date).slice(0,10)}); } });
   UR.forEach(x=>{ const n=(x.name||'').trim(); CAL.ur[x.id]=n; PID[n]=x.id; PKIND[n]='ur'; PNAME[n]=1; });
   CAL.tasks=t.data||[];
-  ITEMS.length=0; CAL.tasks.forEach(r=>{ const x=itemOf(r); ITEMS.push(x); SNAP[x.id]=sigOf(x); });
+  ITEMS.length=0; CAL.tasks.forEach(r=>{ const x=itemOf(r); ITEMS.push(x); SNAP[x.id]=sigOf(x); if(TCOL&&((x.tm&&!r.tm)||(x.e&&!r.end_on))) SNAP[x.id]='搬到欄位'; });   // SQL 71 跑完後，舊的時間／區間從 ui_state 搬進 tasks 欄位
   saveSettings(); SETSNAP=JSON.stringify(ST.slash);
 }
 
@@ -950,18 +959,29 @@ function aExtras(){
   if(aNew) pa.insertAdjacentHTML('beforeend',newForm()); }
 function newForm(){ const ps=Object.keys(PNAME).filter(p=>PACT[p]||PKIND[p]==='ur');
   return `<div class="edw" role="dialog" aria-label="新增"><form class="ed" id="anF"><h3>新增</h3>
-    <label>案件<select id="aP"><option value="">不掛案件</option>${ps.map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
+    <label>案件<select id="aP"><option value="">不掛案件</option>${ps.map(p=>`<option>${esc(p)}</option>`).join('')}<option value="__new">＋ 新增案件…</option></select></label>
+    <div class="edr" id="aNewP" hidden><label>案名<input id="aPN" placeholder="耕青禾大樓新建工程" autocomplete="off"></label><label>簡稱<input id="aPS" placeholder="中山F" autocomplete="off"></label></div>
     <label>標籤<select id="aT">${tagOpts(OTHER[0]||'')}</select></label>
     <label>內容<input id="aN" placeholder="要做什麼" autocomplete="off"></label>
     <div class="edr"><label>日期<input id="aD" type="date" value="${cSel}"></label><label>時間<input id="aTm" type="time"></label></div>
+    <label>結束日（區間才填，例如打樣兩週）<input id="aE" type="date"></label>
     <div class="edb"><span style="flex:1"></span><button type="button" class="btn" data-anx="1">取消</button><button type="submit" class="btn pri">新增</button></div></form></div>`; }
 pa.addEventListener('click',e=>{ const b=e.target.closest('button');
   if(b&&b.dataset.cnew){ aNew=1; } else if(aNew&&((b&&b.dataset.anx)||e.target.classList.contains('edw'))){ aNew=null; } else return;
   e.stopImmediatePropagation(); renderA(); if(aNew) setTimeout(()=>{ const n=document.getElementById('aN'); if(n) n.focus(); },0); },true);
 pa.addEventListener('submit',e=>{ if(e.target.id!=='anF') return; e.preventDefault(); e.stopImmediatePropagation();
-  const v=id=>document.getElementById(id).value, tag=v('aT'), p=v('aP');
-  ITEMS.push({id:++nid,p,tag,t:v('aN').trim()||tag,d:v('aD'),tm:v('aTm'),s:(TAGS.find(t=>t.n===tag)||{}).g==='各階段通用'?(PMAIN[p]||GRPS[0]):undefined,over:false});
-  cSel=v('aD')||cSel; aNew=null; renderA(); },true);
+  const v=id=>document.getElementById(id).value, tag=v('aT'); let p=v('aP');
+  const go=()=>{ const e=v('aE')>v('aD')?v('aE'):''; ITEMS.push({id:++nid,p,tag,t:v('aN').trim()||tag,d:v('aD'),tm:e?'':v('aTm'),e,s:(TAGS.find(t=>t.n===tag)||{}).g==='各階段通用'?(PMAIN[p]||GRPS[0]):undefined,over:false});
+    cSel=v('aD')||cSel; aNew=null; renderA(); };
+  if(p!=='__new') return go();
+  const name=v('aPN').trim(), short=v('aPS').trim(); if(!name&&!short){ document.getElementById('aPN').focus(); return; }
+  if(PNAME[short||name]){ p=short||name; return go(); }
+  $s('建立案件中…');
+  sb.from('jc_projects').insert({name:name||short,short_name:short||null,status:'進行中'}).select().single().then(({data,error})=>{
+    if(error){ $s('⚠ 新增案件失敗：'+error.message); return; }
+    const n=pnm(data); JC.push(data); CAL.jc[data.id]=n; PID[n]=data.id; PKIND[n]='jc'; PNAME[n]=1; PACT[n]=1; PCLI[n]=''; PCRE[n]=iso(TODAY); PMAIN[n]=GRPS[0];
+    p=n; go(); $s('已新增案件「'+n+'」'); }); },true);
+pa.addEventListener('change',e=>{ if(e.target.id==='aP'){ const w=document.getElementById('aNewP'); if(w){ w.hidden=e.target.value!=='__new'; if(!w.hidden) document.getElementById('aPN').focus(); } } });
 function rA(){ _rA(); aExtras(); }
 
 // ── 深色／淺色：跟其他頁面共用同一個設定（atlas-theme）──
@@ -989,6 +1009,17 @@ function slashBoot(){ sb=supabase.createClient(SB_URL,SB_KEY);
   $('#logoutBtn').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
   sb.auth.onAuthStateChange(ev=>{ if(ev==='SIGNED_OUT') location.reload(); });
   start(); }
+
+// ── v1.6：右欄「逾期／等回覆」直接打勾完成、按「回」＝對方已回覆；階段顏色可換 ──
+const CPAL=[['teal','綠'],['amber','橘'],['blue','藍'],['gold','金'],['red','紅'],['purple','紫'],['pink','粉'],['muted','灰']];
+pa.addEventListener('click',e=>{ const b=e.target.closest('button[data-sdone],button[data-swait]'); if(!b) return; e.stopImmediatePropagation();
+  const d=b.dataset, x=ITEMS.find(i=>i.id==(d.sdone||d.swait)); if(!x) return;
+  if(d.swait){ x.wait=undefined; renderA(); return; }
+  const t=TAGS.find(t=>t.n===x.tag);
+  if(t&&t.next&&!t.auto&&!d.ok){ d.ok='1'; b.style.width='auto'; b.textContent=`完成並開「${t.next}」？再按一次`; return; }
+  x.done=true; x.over=false; x.wait=undefined; if(t&&t.next) ITEMS.push({id:++nid,p:x.p,tag:t.next,t:x.t,d:add7(iso(TODAY),3)});
+  renderA(); },true);
+pb.addEventListener('change',e=>{ const g=e.target.dataset&&e.target.dataset.gc; if(!g) return; e.stopImmediatePropagation(); GCOL[g]=e.target.value; renderB(); },true);
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js" onload="slashBoot()"></script>
