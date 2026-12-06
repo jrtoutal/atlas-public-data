@@ -159,7 +159,7 @@ select.btn{color:var(--fg)}
 .addrow .tname{border:1px dashed var(--line2)}
 .chipx{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:0 2px 0 4px}
 .cal5{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px;align-items:start;margin-top:10px}
-@media (max-width:900px){.cal5{grid-template-columns:1fr}.cal5 .cs{order:-1}}
+@media (max-width:900px){.cal5{grid-template-columns:minmax(0,1fr) 230px}} @media (max-width:600px){.cal5{grid-template-columns:1fr}}
 .cs{display:grid;gap:10px}
 .cm{overflow-x:auto}
 .wk{min-width:640px}
@@ -180,7 +180,13 @@ select.btn{color:var(--fg)}
 .ce.ov{box-shadow:inset 0 0 0 1px var(--red)}
 .wkb{position:relative}
 .hrs{display:flex;flex-direction:column}
-.wk14{min-width:720px}.wk14 .wkh,.wk14 .wka,.wk14 .wkb{grid-template-columns:44px repeat(14,minmax(0,1fr))}.wk14 .adg,.wk14 .dcols{grid-column:2/16!important;grid-template-columns:repeat(14,minmax(0,1fr))!important}.wk14 .dh b{font-size:15px}
+.wk14{width:calc(200% - 48px);min-width:980px}
+.wk14 .hrs,.wk14 .wkh>span:first-child,.wk14 .wka .gl{position:sticky;left:0;z-index:3;background:var(--panel)}
+.dh.we>span,.dh.we>b{color:var(--red)} .dh.td.we>b{color:var(--panel)} .dcol.we{background:color-mix(in srgb,var(--red) 6%,transparent)}
+.dh .hn{display:block;font-size:10px;line-height:1.2;color:var(--sub);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px} .dh .hn.off{color:var(--red)}
+.setw{place-items:start center;overflow:auto} .ed.setd{width:min(1000px,100%);max-height:none;margin:24px 0;padding:6px 10px 14px;position:relative} .setd>.panel{margin-top:0!important;border:0;box-shadow:none} .setx{position:absolute;right:12px;top:12px;z-index:2}
+.tname.tst{width:190px;font-size:12px}
+.gcsel{text-indent:-999px;overflow:hidden}.wk14 .wkh,.wk14 .wka,.wk14 .wkb{grid-template-columns:44px repeat(14,minmax(0,1fr))}.wk14 .adg,.wk14 .dcols{grid-column:2/16!important;grid-template-columns:repeat(14,minmax(0,1fr))!important}.wk14 .dh b{font-size:15px}
 .dcols{grid-column:2/9;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 42px)}
 .dcol{position:relative;border-left:1px solid var(--line)}
 .dcol.sel{background:color-mix(in srgb,var(--gold-bg) 40%,transparent)}
@@ -252,7 +258,11 @@ select.btn{color:var(--fg)}
 .ed input,.ed select{font:inherit;font-size:13.5px;background:var(--card);color:var(--fg);border:1px solid var(--line2);border-radius:7px;padding:6px 8px}
 .edr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .edb{display:flex;gap:8px;align-items:center;margin-top:4px}
-.stp i.main{background:var(--gold)}
+.stp i.main{background:var(--gold);height:7px} .stp i.on{opacity:.45}
+.lrh{cursor:pointer} .lrh:hover b{color:var(--gold)}
+.vbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;margin:0 0 8px}
+.vt input{width:100%;min-width:90px;font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--fg)}
+.vt input.dm,.vbar input.dm{width:104px;min-width:104px;font-variant-numeric:tabular-nums} .vt td.nw{white-space:nowrap} .vt td.nw .mini{margin-left:3px}
 .lcell.mainc{background:color-mix(in srgb,var(--gold-bg) 35%,transparent)}
 .msg2{display:flex;gap:6px;align-items:center;font-size:11.5px;color:var(--sub)}
 .msg2 select{font:inherit;font-size:12px;background:var(--card);color:var(--fg);border:1px solid var(--line2);border-radius:6px;padding:1px 4px}
@@ -277,12 +287,13 @@ th{font-size:12px;color:var(--sub);font-weight:500}
 td.wrapc{white-space:normal;min-width:180px}
 .light{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
 .light.g{background:var(--teal)} .light.y{background:var(--amber)} .light.r{background:var(--red)}
-.tl{display:grid;grid-template-columns:150px minmax(720px,1fr);font-size:12px}
+.tl{display:grid;grid-template-columns:150px minmax(0,1fr);font-size:12px;min-width:100%}
+.tl .rl{position:sticky;left:0;z-index:2;background:var(--panel)} .tl .grid.m1{background:var(--line2)}
 .tl .rl{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tl .rl small{display:block;color:var(--sub)}
 .tl .tr{position:relative;border-bottom:1px solid var(--line);min-height:44px}
 .tl .mh{position:relative;height:24px;border-bottom:1px solid var(--line2)}
-.tl .mh span{position:absolute;top:2px;font-family:var(--mono);font-size:11px;color:var(--sub);transform:translateX(-50%)}
+.tl .mh span{position:absolute;top:4px;font-family:var(--mono);font-size:11px;color:var(--sub);transform:translateX(3px);white-space:nowrap}
 .tl .grid{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
 .tl .now{position:absolute;top:0;bottom:0;width:2px;background:var(--gold)}
 .span{position:absolute;top:13px;height:16px;border-radius:4px;background:var(--teal-bg);border:1px solid var(--teal)}
@@ -327,7 +338,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.6</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.7</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -364,7 +375,7 @@ const FEED=[];
 let GRPS=['指定規劃','詢價發包','選色打樣','訂單','結案'];
 let GALL=[...GRPS,'各階段通用'];
 const GCOL={'指定規劃':'teal','詢價發包':'amber','選色打樣':'blue','訂單':'gold','結案':'muted','各階段通用':'red'}; // 顏色跟著階段
-const mkT=t=>Object.defineProperty(t,'c',{get(){ return GCOL[this.g]; },enumerable:true,configurable:true});
+const mkT=t=>Object.defineProperty(t,'c',{get(){ return this.col||GCOL[this.g]; },enumerable:true,configurable:true});
 let TAGS=[
   {n:'指定',g:'指定規劃'},{n:'規劃',g:'指定規劃'},{n:'產品設定',g:'指定規劃'},{n:'預算',g:'指定規劃'},
   {n:'詢價報備',g:'詢價發包',next:'報價',auto:true},{n:'報價',g:'詢價發包',next:'議價',auto:false},{n:'議價',g:'詢價發包',next:'合約製作',auto:false},{n:'合約製作',g:'詢價發包',gate:true},
@@ -397,7 +408,7 @@ function renderB4(){
   const card=x=>{ const t=TAGS.find(t=>t.n===x.tag)||{};
     return `<div class="kc ${x.over?'red':x.wait?'amber':'ok'}${flash===x.id?' new':''}" draggable="true" data-id="${x.id}">
       <b>${esc(x.p)}</b><div class="nx">${esc(x.t)}</div>
-      ${x.wait?`<span class="why" style="color:var(--blue)">⏳ 等${esc(x.wait)}回覆</span>`:''}${x.over?'<span class="why" style="color:var(--red)">⚠ 逾期</span>':''}
+      ${x.wait?`<span class="why" style="color:var(--blue)">⏳ ${esc(wl(x.wait))}</span>`:''}${x.over?'<span class="why" style="color:var(--red)">⚠ 逾期</span>':''}
       <div class="ft"><span>${x.e?'區間':'執行'}</span><span class="num">${esc(when(x))}</span></div>
       <div class="acts"><button type="button" data-done="${x.id}">✓ 完成${t.next?'→'+esc(t.next):''}</button>
       <select data-mv="${x.id}" aria-label="移到">${tagOpts(x.tag)}</select></div></div>`; };
@@ -408,9 +419,9 @@ function renderB4(){
       <label>案件<select id="fP">${projs.slice(1).map(p=>`<option>${esc(p)}</option>`).join('')}</select></label>
       <label>標籤<select id="fT">${tagOpts('詢價')}</select></label>
       <label class="w2">內容<input id="fN" value="新磚款詢價" autocomplete="off"></label>
-      <label>執行日<span class="dt"><input id="fD" type="date" value="${iso(TODAY)}"><input id="fTm" type="time" value=""></span></label>
+      <label>執行日<span class="dt"><input id="fD" type="date" max="9999-12-31" value="${iso(TODAY)}"><input id="fTm" type="time" value=""></span></label>
       <label class="ck2"><input id="fE" type="checkbox"${fEnd?' checked':''}> 結束日期</label>
-      <label id="fEW"${fEnd?'':' hidden'}>結束日<input id="fEd" type="date" value="${add7(iso(TODAY),7)}"></label>
+      <label id="fEW"${fEnd?'':' hidden'}>結束日<input id="fEd" type="date" max="9999-12-31" value="${add7(iso(TODAY),7)}"></label>
       <button class="btn pri" type="submit">新增</button>
     </form></div>
   <div class="panel" style="margin-top:12px"><div class="ph"><h2>建材看板</h2>
@@ -423,12 +434,12 @@ function renderB4(){
     </div></div>
     <div class="note">只上行事曆、不上看板：${OTHER.join('、')}</div>
   </div>
-  ${bSet?setPanel():''}
+  ${bSet?`<div class="edw setw" role="dialog" aria-label="階段與標籤設定"><div class="ed setd"><button type="button" class="btn setx" data-setclose="1">✕ 關閉</button>${setPanel()}</div></div>`:''}
   <div class="panel" style="margin-top:12px"><div class="ph"><h2>合約後：用料與下單提醒</h2>
     <label class="tm">合約期程 <select id="uTerm">${[['短期','半年'],['中期','一年～一年半'],['長期','一年半以上']].map(([k,l])=>`<option value="${k}"${TERM===k?' selected':''}>${k}（${l}）</option>`).join('')}</select></label>
     <span style="font-size:12px;color:var(--sub)">不自動提醒；每項自己設下單提醒日，設了才會進待辦和行事曆</span></div>
     <div class="tw"><table><thead><tr><th>區域</th><th>材料</th><th>類別</th><th>使用時間</th><th>下單提醒日</th><th>檢查</th></tr></thead><tbody>
-    ${USE.map((r,i)=>`<tr><td>${r.z}</td><td>${r.m}</td><td>${r.k}</td><td><input type="month" data-uu="${i}" value="${r.use}"></td><td><input type="date" data-ur="${i}" value="${r.rem}">${r.rem?'':' <span style="color:var(--muted);font-size:12px">未設</span>'}</td>
+    ${USE.map((r,i)=>`<tr><td>${r.z}</td><td>${r.m}</td><td>${r.k}</td><td><input type="month" data-uu="${i}" value="${r.use}"></td><td><input type="date" max="9999-12-31" data-ur="${i}" value="${r.rem}">${r.rem?'':' <span style="color:var(--muted);font-size:12px">未設</span>'}</td>
       <td>${r.eol&&(!r.rem||r.rem.slice(0,7)>=r.eol)?`<span style="color:var(--red)">⚠ ${r.eol.replace('-','/')} 停產${r.rem?'，提醒日太晚':'，記得設提醒'}</span>`:r.eol?`<span style="color:var(--amber)">停產 ${r.eol.replace('-','/')}，提醒日在停產前 ✓</span>`:'<span style="color:var(--teal)">✓</span>'}</td></tr>`).join('')}
     </tbody></table></div>
     <div class="note">期程只是讓你看這案子要提早多久規劃；短、中、長期之後可以各自存一組常用的提前天數當「建議值」，要用時按一下帶入，還是不會自己提醒。</div></div>`;
@@ -436,10 +447,11 @@ function renderB4(){
 function setPanel(){
   return `<div class="panel" style="margin-top:12px"><div class="ph"><h2>階段與標籤設定</h2><span style="font-size:12px;color:var(--sub)">按住左邊 ⠿ 上下拖曳；換群組會自動排到該群組；改完自動存</span></div>
   <div class="tagset">${GALL.map(g=>`<div class="tg"><div class="tgh">${g==="各階段通用"?`<select class="gcsel" data-gc="${esc(g)}" style="background:var(--${GCOL[g]})" title="換顏色">${CPAL.map(([k,n])=>`<option value="${k}"${k===GCOL[g]?' selected':''}>${n}</option>`).join('')}</select>${g}`:`<select class="gcsel" data-gc="${esc(g)}" style="background:var(--${GCOL[g]})" title="換顏色">${CPAL.map(([k,n])=>`<option value="${k}"${k===GCOL[g]?' selected':''}>${n}</option>`).join('')}</select><input class="tname gname" data-grn="${esc(g)}" value="${esc(g)}" aria-label="階段名稱">${gAsk===g?`<span class="delq">${TAGS.some(t=>t.g===g)?`這個階段的標籤移到<select id="gTo">${GRPS.filter(x=>x!==g).map(x=>`<option>${esc(x)}</option>`).join("")}</select>`:"確定刪除這個階段？"}<button type="button" class="mini w" data-gdel="${esc(g)}" data-ok="1">刪除</button><button type="button" class="mini w" data-gdelno="1">取消</button></span>`:`<button type="button" class="mini del" data-gdel="${esc(g)}" aria-label="刪除階段 ${esc(g)}">✕</button>`}`}</div>${TAGS.map((t,i)=>t.g!==g?'':`<div class="trow" data-i="${i}">
-    <span class="hdl" data-h="${i}" aria-label="拖曳排序">⠿</span><span class="tn"><i class="dot ${t.c}"></i><input class="tname" data-rn="${i}" value="${esc(t.n)}" aria-label="標籤名稱"></span>
+    <span class="hdl" data-h="${i}" aria-label="拖曳排序">⠿</span><span class="tn"><select class="gcsel" data-tc="${i}" style="background:var(--${t.col||GCOL[t.g]})" title="標籤顏色（預設跟階段）"><option value="">跟階段</option>${CPAL.map(([k,n])=>`<option value="${k}"${k===t.col?' selected':''}>${n}</option>`).join('')}</select><input class="tname" data-rn="${i}" value="${esc(t.n)}" aria-label="標籤名稱"></span>
     <select data-sg="${i}" aria-label="群組">${GALL.map(x=>`<option${x===t.g?' selected':''}>${x}</option>`).join('')}</select>
     <span class="lab">完成後</span><select data-sn="${i}" aria-label="下一步"><option value="">—</option>${TAGS.map(o=>`<option${o.n===t.next?' selected':''}>${esc(o.n)}</option>`).join('')}</select>
     ${t.next?`<select data-sa="${i}" aria-label="方式"><option value="1"${t.auto?' selected':''}>自動開</option><option value="0"${t.auto?'':' selected'}>問我</option></select>`:''}
+    <input class="tname s tst" data-ts="${i}" value="${esc((t.st||[]).join('、'))}" placeholder="狀態：用共用的" title="這個標籤可選的狀態，用、分隔；空白＝用共用狀態">
     ${delAsk===i?`<span class="delq">${(()=>{ const n=ITEMS.filter(x=>!x.done&&x.tag===t.n).length; return n?`還有 ${n} 張卡在這欄，刪掉後移到`:'確定刪除？'; })()}
       ${ITEMS.some(x=>!x.done&&x.tag===t.n)?`<select id="delTo">${TAGS.filter(o=>o.n!==t.n).map(o=>`<option>${esc(o.n)}</option>`).join('')}</select>`:''}
       <button type="button" class="mini w" data-delok="${i}">刪除</button><button type="button" class="mini w" data-delno="1">取消</button></span>`
@@ -450,6 +462,8 @@ function setPanel(){
   <div class="trow addrow"><input class="tname" id="newStage" placeholder="＋ 新增階段" aria-label="新增階段"><button type="button" class="mini w" data-gadd="1">加入</button></div>
   <div class="note">階段和標籤的名稱都直接點文字改，改完按 Enter 或點別處；看板、卡片、下一步規則會一起改名。開會、訪廠、值班、其他這類只上行事曆的，另外在下面管理。</div>
   <div class="tg"><div class="tgh">只上行事曆</div><div class="trow">${OTHER.map((o,j)=>`<span class="chipx"><input class="tname s" data-orn="${j}" value="${esc(o)}" aria-label="行事曆標籤名稱"><button type="button" class="mini del" data-odel="${j}" aria-label="刪除 ${esc(o)}">✕</button></span>`).join('')}<input class="tname s" id="newOther" placeholder="＋ 新增" aria-label="新增行事曆標籤"><button type="button" class="mini w" data-addo="1">加入</button></div></div>
+  <div class="tg"><div class="tgh">狀態（共用）</div><div class="trow"><span class="chipx" style="padding:3px 10px;color:var(--sub)">進行中</span>${STATS.map((o,j)=>`<span class="chipx"><input class="tname s" data-strn="${j}" value="${esc(o)}" aria-label="狀態名稱"><button type="button" class="mini del" data-stdel="${j}" aria-label="刪除 ${esc(o)}">✕</button></span>`).join('')}<input class="tname s" id="newStat" placeholder="＋ 新增狀態" aria-label="新增狀態"><button type="button" class="mini w" data-addst="1">加入</button></div>
+  <div class="note">「進行中」固定第一個；其他狀態都算「等回覆」，會出現在右邊。標籤右邊那格可以給這個標籤自己的狀態（用、分隔），新增／修改時選了那個標籤就只列它的狀態。新增時也可以直接選「＋ 新增狀態…」。</div></div>
   </div></div>`;
 }
 let dragId=null;
@@ -509,28 +523,35 @@ function renderB8(){
   const projs=Object.keys(PMAIN).filter(p=>PACT[p]);
   const chip=x=>{ const t=TAGS.find(t=>t.n===x.tag)||{}; const noCon=t.afterCon&&!PCON[x.p];
     return `<div class="lc ${x.over?'red':x.wait?'amber':''}${flash===x.id?' new':''}" draggable="true" data-lid="${x.id}" title="點一下修改">
-    <div class="lt"><i class="dot ${GCOL[stageOf(x)]}"></i>${esc(x.tag)}${x.who?`・${esc(x.who)}`:''}<span class="num">${esc(when(x))}</span></div><div>${esc(x.t)}</div>
-    ${x.over?'<span class="why" style="color:var(--red)">⚠ 逾期</span>':''}${x.wait?`<span class="why" style="color:var(--blue)">⏳ 等${esc(x.wait)}</span>`:''}${noCon?'<span class="why">⚠ 合約還沒確認</span>':''}
+    <div class="lt"><i class="dot ${tagCol(x.tag,x)}"></i>${esc(x.tag)}${x.who?`・${esc(x.who)}`:''}<span class="num">${esc(when(x))}</span></div><div>${esc(x.t)}</div>
+    ${x.over?'<span class="why" style="color:var(--red)">⚠ 逾期</span>':''}${x.wait?`<span class="why" style="color:var(--blue)">⏳ ${esc(wl(x.wait))}</span>`:''}${noCon?'<span class="why">⚠ 合約還沒確認</span>':''}
     <div class="acts"><button type="button" data-ldone="${x.id}">✓ 完成${t.gate?'→合約確認':t.next?'→'+esc(t.next):''}</button>${x.tag==='工地拜訪表'?`<button type="button" data-vopen="${esc(x.p)}">開啟拜訪表</button>`:''}</div></div>`; };
   const rows=projs.map(p=>{ const xs=items.filter(x=>x.p===p); const act=new Set(xs.map(stageOf)); const c=PCON[p];
     return `<div class="lrh"><b>${esc(p)}</b><small>${esc(PCLI[p]||'')}${PCRE[p]?`・建立 ${md(PCRE[p])}`:''}</small>
       <a href="cases.html?t=jc&id=${PID[p]||''}" style="font-size:11px;color:var(--sub)">案件中心 →</a><label class="msg2">主階段<select data-pm="${esc(p)}">${GRPS.map(g=>`<option${PMAIN[p]===g?' selected':''}>${g}</option>`).join('')}</select></label>
-      <div class="stp">${GRPS.map(g=>`<i class="${PMAIN[p]===g?'main':act.has(g)?'on':''}" title="${g}${PMAIN[p]===g?'（主階段）':act.has(g)?'（有進行中）':''}"></i>`).join('')}</div>
+      <div class="stp">${GRPS.map(g=>`<i class="${PMAIN[p]===g?'main c-'+GCOL[g]:act.has(g)?'on c-'+GCOL[g]:''}" title="${g}${PMAIN[p]===g?'（主階段）':act.has(g)?'（有進行中）':''}"></i>`).join('')}</div>
       <small>${xs.length} 件進行中・${act.size} 條線${c?`<br><span style="color:var(--teal)">✓ 已簽約 ${md(c.d)}・${c.term}</span>`:''}</small></div>
       ${GRPS.map(g=>`<div class="lcell${PMAIN[p]===g?' mainc':''}" data-lp="${esc(p)}" data-lg="${esc(g)}">${xs.filter(x=>stageOf(x)===g).map(chip).join('')}<button type="button" class="cadd" data-cadd="${esc(p)}|${esc(g)}" aria-label="在 ${esc(p)} ${esc(g)} 新增">＋</button></div>`).join('')}`; }).join('');
   const kp=[[projs.length,'建材專案','teal'],[items.length,'進行中的工作項目','teal'],[items.filter(x=>x.over).length,'逾期','red'],[items.filter(x=>x.wait).length,'等回覆','blue'],[items.filter(x=>(TAGS.find(t=>t.n===x.tag)||{}).afterCon&&!PCON[x.p]).length,'合約未確認就開工','amber'],[Object.keys(PCON).filter(p=>PMAIN[p]).length,'已簽約','zero']];
   const nc=newCase||{name:'',cli:'',st:GRPS[0],d:iso(TODAY)};
   pb.innerHTML=`
   <div class="kpis">${kp.map(([n,l,c])=>`<div class="kpi ${n?c:'zero'}"><div class="n num">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
-  
+  <div class="panel"><div class="ph"><h2>＋ 新增案件</h2><span style="font-size:12px;color:var(--sub)">只建案件，工作項目再到看板格子裡按「＋」一件件加</span></div>
+    <form id="ncF" class="addf">
+      <label class="w2">案件名稱<input id="ncN" value="${esc(nc.name)}" placeholder="例：信義聯勤 C 基地"></label>
+      <label>業主／客戶<input id="ncC" value="${esc(nc.cli)}" placeholder="例：○○建設"></label>
+      <label>主階段<select id="ncS">${GRPS.map(g=>`<option${g===nc.st?' selected':''}>${g}</option>`).join('')}</select></label>
+      <label>建立日期<input id="ncD" type="date" max="9999-12-31" value="${nc.d}"></label>
+      <button class="btn pri" type="submit">新增案件</button>
+    </form></div>
   <div class="panel" style="margin-top:12px"><div class="ph"><h2>建材專案</h2><span style="font-size:12px;color:var(--sub)">拖卡片到同一列別的階段；「拜訪」是各階段通用，拖到哪就算哪個階段</span>
-    <a class="btn" href="cases.html" style="margin-left:auto;text-decoration:none">＋ 新增案件（案件中心）</a><button type="button" class="btn" id="bSetBtn">⚙ 階段與標籤設定</button></div>
+    <button type="button" class="btn" id="bSetBtn" style="margin-left:auto">⚙ 階段與標籤設定</button></div>
     <div class="tw"><div class="lane" style="grid-template-columns:190px repeat(${GRPS.length},minmax(160px,1fr))">
       <span></span>${GRPS.map(g=>`<div class="lgh"><i class="dot ${GCOL[g]}"></i>${esc(g)}<small>${TAGS.filter(t=>t.g===g).map(t=>esc(t.n)).join('・')}</small></div>`).join('')}
       ${rows}
     </div></div>
     <div class="note">各階段通用：拜訪（工地、建築師事務所、建設公司…）。只上行事曆：${OTHER.join('、')}。</div></div>
-  ${bSet?setPanel():''}
+  ${bSet?`<div class="edw setw" role="dialog" aria-label="階段與標籤設定"><div class="ed setd"><button type="button" class="btn setx" data-setclose="1">✕ 關閉</button>${setPanel()}</div></div>`:''}
   ${vOpen?visitPanel(vOpen):''}
   ${gateP?gateModal(gateP):''}
   ${bEdit?bEditor():''}`;
@@ -541,10 +562,10 @@ function bEditor(){
     <label>標籤<select id="bT">${tagOpts(x.tag)}</select></label>
     <label id="bWW"${x.tag==='拜訪'?'':' hidden'}>拜訪對象<select id="bW">${WHO.map(w=>`<option${w===x.who?' selected':''}>${w}</option>`).join('')}</select></label>
     <label>內容<input id="bN" value="${esc(x.t||'')}" placeholder="要做什麼"></label>
-    <div class="edr"><label>執行日<input id="bD" type="date" value="${x.d}"></label><label>時間<input id="bTm" type="time" value="${x.tm||''}"></label></div>
+    <div class="edr"><label>執行日<input id="bD" type="date" max="9999-12-31" value="${x.d}"></label><label>時間<input id="bTm" type="time" value="${x.tm||''}"></label></div>
     <label class="ck2"><input id="bE" type="checkbox"${x.e?' checked':''}> 結束日期</label>
-    <label id="bEW"${x.e?'':' hidden'}>結束日<input id="bEd" type="date" value="${x.e||add7(x.d,3)}"></label>
-    <label>狀態<select id="bS"><option value="">進行中</option><option value="客人"${x.wait==='客人'?' selected':''}>等客人回覆</option><option value="工廠"${x.wait==='工廠'?' selected':''}>等工廠回覆</option></select></label>
+    <label id="bEW"${x.e?'':' hidden'}>結束日<input id="bEd" type="date" max="9999-12-31" value="${x.e||add7(x.d,3)}"></label>
+    <label>狀態${stSel('bS',x.tag,x.wait)}</label>
     <div class="edb">${bDel?`<span style="color:var(--red);font-size:12.5px">確定刪除？</span><button type="button" class="btn" data-bdel2="1" style="color:var(--red)">刪除</button><button type="button" class="btn" data-bdelno="1">取消</button>`
       :`${isNew?'':'<button type="button" class="btn" data-bdel="1" style="color:var(--red)">刪除</button>'}<span style="flex:1"></span><button type="button" class="btn" data-bx="1">取消</button><button type="submit" class="btn pri">${isNew?'新增':'儲存'}</button>`}</div>
   </form></div>`;
@@ -555,8 +576,8 @@ function visitPanel(p){
     <div class="tw"><table><thead><tr><th>工地</th><th>區域</th><th>材料</th><th>拜訪日</th><th>預計使用時間</th><th>下單提醒日</th><th>停產</th></tr></thead><tbody>
     ${rows.map((r,i)=>{ const late=r.eol&&r.rem&&r.rem.slice(0,7)>=r.eol;
       return `<tr><td><select data-vw="${i}">${sites.map(s=>`<option${s===r.w?' selected':''}>${esc(s)}</option>`).join('')}</select></td><td>${esc(r.z)}</td><td>${esc(r.m)}</td>
-      <td><input type="date" data-vd="${i}" value="${r.vd}"></td><td><input type="date" data-vu="${i}" value="${r.use}"></td>
-      <td><input type="date" data-vr="${i}" value="${r.rem}">${r.rem?'<small style="color:var(--teal)"> ✓ 已上行事曆</small>':''}</td>
+      <td><input type="date" max="9999-12-31" data-vd="${i}" value="${r.vd}"></td><td><input type="date" max="9999-12-31" data-vu="${i}" value="${r.use}"></td>
+      <td><input type="date" max="9999-12-31" data-vr="${i}" value="${r.rem}">${r.rem?'<small style="color:var(--teal)"> ✓ 已上行事曆</small>':''}</td>
       <td>${r.eol?`<span style="color:${late?'var(--red)':'var(--amber)'}">${r.eol.replace('-','/')}${late?' ⚠ 提醒日太晚':r.rem?'':' ・記得設提醒'}</span>`:'—'}</td></tr>`; }).join('')}
     </tbody></table></div>
     <div class="vadd" style="margin-top:8px"><input id="vZ" placeholder="區域（例：1F 大廳地坪）"> <input id="vM" placeholder="材料"> <button type="button" class="btn" data-vadd="1">＋ 加一列</button></div><div class="note">工地選項之後從案件中心帶入（一個案子可以有好幾個工地或棟別）。不同工廠、產品的交期不同，所以不自動推算，下單提醒日由你判斷填寫。</div></div>`;
@@ -564,7 +585,7 @@ function visitPanel(p){
 function gateModal(p){
   return `<div class="edw" role="dialog" aria-label="合約確認"><form class="ed" id="gateF"><h3>合約確認・${esc(p)}</h3>
     <p class="muted">確認後主階段進到「${esc(conStage())}」，工地拜訪表、送審、訂購才不會再跳「合約還沒確認」。</p>
-    <div class="edr"><label>簽約日<input id="gD" type="date" value="${iso(TODAY)}"></label>
+    <div class="edr"><label>簽約日<input id="gD" type="date" max="9999-12-31" value="${iso(TODAY)}"></label>
     <label>合約期程<select id="gT"><option>短期</option><option>中期</option><option selected>長期</option></select></label></div>
     <small class="muted">短期＝半年、中期＝一年～一年半、長期＝一年半以上</small>
     <div class="edb"><span style="flex:1"></span><button type="button" class="btn" data-gx="1">先不要</button><button type="submit" class="btn pri">確認合約</button></div></form></div>`;
@@ -575,7 +596,7 @@ function syncRem(p,r){ // 下單提醒日 ↔ 行事曆（訂購卡）
   if(!it){ it={id:++nid,p,tag:'訂購',t:`${r.z}：${r.m}`}; ITEMS.push(it); r.iid=it.id; }
   it.d=r.rem; flash=it.id;
 }
-function recolor(){ const pal=['teal','amber','blue','gold','muted','red']; GRPS.forEach((g,i)=>{ if(!GCOL[g]) GCOL[g]=pal[i%pal.length]; }); GALL=[...GRPS,'各階段通用']; }
+function recolor(){ const pal=['g2','g6','g7','g5','g8','g11']; GRPS.forEach((g,i)=>{ if(!GCOL[g]) GCOL[g]=pal[i%pal.length]; }); GALL=[...GRPS,'各階段通用']; }
 pb.addEventListener('click',e=>{ const b=e.target.closest('button'); const d=b?b.dataset:{};
   if(!b){ const c=e.target.closest('.lc'); if(c&&bView==='lane'){ bEdit={id:+c.dataset.lid}; bDel=false; renderB(); } else if(e.target.classList.contains('edw')){ bEdit=null; gateP=null; renderB(); } return; }
   if(d.bv){ bView=d.bv; }
@@ -632,7 +653,7 @@ const H0=8, H1=20, HH=42;
 const projOk=p=>(!p||!PSTAGE[p]||cCats.has(PSTAGE[p]))&&(cProj==='全部'||p===cProj);
 function evAll(){
   const out=[];
-  if(cShow.w){ ITEMS.filter(x=>!x.done&&projOk(x.p)).forEach(x=>{ const t=TAGS.find(t=>t.n===x.tag)||{}; out.push({k:'w',src:x,t:x.t+(x.who?'・'+x.who:''),p:x.p,tag:x.tag,c:t.g==='各階段通用'?GCOL[x.s||PMAIN[x.p]]:(t.c||'teal'),d:x.d,e:x.e,tm:x.tm,over:x.over||x.d<iso(TODAY),wait:x.wait}); });
+  if(cShow.w){ ITEMS.filter(x=>!x.done&&projOk(x.p)).forEach(x=>{ const t=TAGS.find(t=>t.n===x.tag)||{}; out.push({k:'w',src:x,t:x.t+(x.who?'・'+x.who:''),p:x.p,tag:x.tag,c:tagCol(x.tag,x),d:x.d,e:x.e,tm:x.tm,over:x.over||x.d<iso(TODAY),wait:x.wait}); });
     if(cProj==='全部') CALX.filter(x=>!x.done).forEach(x=>out.push({k:'x',src:x,t:x.t,tag:x.tag,c:'muted',d:x.d,tm:x.tm})); }
   if(cShow.t) TRACK2.filter(x=>projOk(x.p)).forEach(x=>out.push({k:'t',src:x,t:x.t,p:x.p,c:'blue',d:x.d}));
   if(cShow.g) GEV2.forEach(x=>out.push({k:'g',src:x,t:x.t,c:'g',d:x.d,tm:x.tm}));
@@ -645,7 +666,7 @@ function renderA(){
   EVS=evAll(); const ev=EVS, first=iso(days[0]), last=iso(days[days.length-1]);
   const inWk=x=>(x.e||x.d)>=first&&x.d<=last;
   const projs=['全部',...new Set(ITEMS.map(x=>x.p).filter(Boolean))].filter(p=>p==='全部'||!PSTAGE[p]||cCats.has(PSTAGE[p]));
-  const over=ITEMS.filter(x=>!x.done&&projOk(x.p)&&x.d&&x.d<iso(TODAY)), wait=ITEMS.filter(x=>!x.done&&projOk(x.p)&&x.wait);
+  const over=ITEMS.filter(x=>!x.done&&projOk(x.p)&&x.over), wait=ITEMS.filter(x=>!x.done&&projOk(x.p)&&x.wait);
   const chipCls=x=>x.k==='g'?'ce g':x.k==='t'?'ce trk':x.k==='x'?'ce xo':`ce c-${x.c}`;
   const lab=x=>`${x.tm?`<span class="num">${x.tm}</span> `:''}${x.p?`<b>${esc(x.p)}</b> `:''}${esc(x.t)}`;
   const eid=x=>EVS.indexOf(x);
@@ -681,7 +702,7 @@ function renderA(){
       ${dayEv.map(x=>`<div class="ai mv" data-ev="${eid(x)}"><span class="at num">${x.tm||(x.e?'區間':'整天')}</span><span class="ad ${x.k==='g'?'g':x.k==='t'?'trk':x.k==='x'?'xo':'c-'+x.c}"></span><div class="ax">${x.p?`<b>${esc(x.p)}</b>`:''}<div>${esc(x.t)}</div>${x.tag?`<small>${esc(x.tag)}</small>`:x.k==='g'?'<small>Google</small>':x.k==='t'?'<small>追蹤日</small>':''}</div></div>`).join('')||'<div class="muted">這天沒有安排</div>'}
     </div>
     <div class="panel ag"><div class="ph"><h2 style="color:var(--red)">逾期 ${over.length}</h2></div>${over.map(x=>`<div class="ai"><span class="at num" style="color:var(--red)">${md(x.d)}</span><span class="ad c-red"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div></div><button type="button" class="mini sd" data-sdone="${x.id}" title="打勾＝完成">✓</button></div>`).join('')||'<div class="muted">沒有</div>'}</div>
-    <div class="panel ag"><div class="ph"><h2 style="color:var(--blue)">等回覆 ${wait.length}</h2></div>${wait.map(x=>`<div class="ai"><span class="at num">${md(x.d)}</span><span class="ad trk"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div><small>等${esc(x.wait)}</small></div><span class="sdb"><button type="button" class="mini sd" data-swait="${x.id}" title="對方已回覆（拿掉等回覆，工作項目還在）">回</button><button type="button" class="mini sd" data-sdone="${x.id}" title="打勾＝完成">✓</button></span></div>`).join('')||'<div class="muted">沒有</div>'}</div>`;
+    <div class="panel ag"><div class="ph"><h2 style="color:var(--blue)">等回覆 ${wait.length}</h2></div>${wait.map(x=>`<div class="ai"><span class="at num">${md(x.d)}</span><span class="ad trk"></span><div class="ax"><b>${esc(x.p)}</b><div>${esc(x.t)}</div><small>${esc(wl(x.wait))}</small></div><span class="sdb"><button type="button" class="mini sd" data-swait="${x.id}" title="對方已回覆（拿掉等回覆，工作項目還在）">回</button><button type="button" class="mini sd" data-sdone="${x.id}" title="打勾＝完成">✓</button></span></div>`).join('')||'<div class="muted">沒有</div>'}</div>`;
   const catLab=cCats.size===GRPS.length?'全部類別':cCats.size?[...cCats].join('、'):'沒有選類別';
   pa.innerHTML=`
   <div class="ph" style="margin-top:10px">
@@ -704,9 +725,9 @@ function editor(){
     ${isW?`<label>案件<select id="eP">${[...new Set([...Object.keys(PNAME),...ITEMS.map(i=>i.p)].filter(Boolean))].map(p=>`<option${p===s.p?' selected':''}>${esc(p)}</option>`).join('')}</select></label>
     <label>標籤<select id="eT">${tagOpts(s.tag)}</select></label>`:''}
     <label>內容<input id="eN" value="${esc(s.t)}"></label>
-    <div class="edr"><label>${s.e?'開始':'執行日'}<input id="eD" type="date" value="${s.d}"></label>${isT?'':`<label>時間<input id="eTm" type="time" value="${s.tm||''}"></label>`}</div>
-    ${isT?'':`<label class="ck2"><input id="eE" type="checkbox"${s.e?' checked':''}> 結束日期</label><label id="eEW"${s.e?'':' hidden'}>結束日<input id="eEd" type="date" value="${s.e||addD(s.d,3)}"></label>`}
-    ${isW?`<label>狀態<select id="eS"><option value="">進行中</option><option value="客人"${s.wait==='客人'?' selected':''}>等客人回覆</option><option value="工廠"${s.wait==='工廠'?' selected':''}>等工廠回覆</option></select></label>`:''}
+    <div class="edr"><label>${s.e?'開始':'執行日'}<input id="eD" type="date" max="9999-12-31" value="${s.d}"></label>${isT?'':`<label>時間<input id="eTm" type="time" value="${s.tm||''}"></label>`}</div>
+    ${isT?'':`<label class="ck2"><input id="eE" type="checkbox"${s.e?' checked':''}> 結束日期</label><label id="eEW"${s.e?'':' hidden'}>結束日<input id="eEd" type="date" max="9999-12-31" value="${s.e||addD(s.d,3)}"></label>`}
+    ${isW?`<label>狀態${stSel('eS',s.tag,s.wait)}</label>`:''}
     <div class="edb">${cDelAsk?`<span style="color:var(--red);font-size:12.5px">確定刪除？</span><button type="button" class="btn" data-eddel2="1" style="color:var(--red)">刪除</button><button type="button" class="btn" data-eddelno="1">取消</button>`:`<button type="button" class="btn" data-eddel="1" style="color:var(--red)">刪除</button><span style="flex:1"></span>${isW?`<button type="button" class="btn" data-eddone="1">✓ 完成</button>`:''}<button type="button" class="btn" data-edx="1">取消</button><button type="submit" class="btn pri">儲存</button>`}</div>
   </form></div>`;
 }
@@ -752,14 +773,16 @@ pa.addEventListener('pointerup',e=>{ if(!drg) return; const {el,x,moved}=drg; dr
 // ── C 全覽 ──
 const PF=[];
 // 時間軸：2026/12 ~ 2027/12（13 個月）
-const T0=new Date(TODAY.getFullYear(),TODAY.getMonth(),1), T1=new Date(TODAY.getFullYear()+1,TODAY.getMonth()+1,1), span=T1-T0;
+const T0=new Date(TODAY.getFullYear(),TODAY.getMonth(),1), T1=new Date(TODAY.getFullYear()+2,TODAY.getMonth(),1), span=T1-T0; let cZoom=6;   // 全覽時間軸：一次看 3／6／12 個月
 const pos=d=>Math.max(0,Math.min(100,(d-T0)/span*100));
 function lightOf(p){ const xs=ITEMS.filter(x=>x.p===p&&!x.done); if(!xs.length) return null; const t=iso(TODAY), soon=addD(t,2);
-  if(xs.some(x=>x.d&&x.d<t)) return 'r'; if(xs.some(x=>x.wait)||xs.some(x=>x.d<=soon)) return 'y'; return 'g'; }
+  if(xs.some(x=>x.over)) return 'r'; if(xs.some(x=>x.wait)||xs.some(x=>x.d<=soon)) return 'y'; return 'g'; }
 function renderC(){ buildPF();
-  const months=[]; for(let i=0;i<13;i++) months.push(new Date(T0.getFullYear(),T0.getMonth()+i,1));
-  const head=`<div class="rl"></div><div class="mh">${months.map(m=>`<span style="left:${pos(m)+3.85/2}%">${m.getMonth()===0?m.getFullYear()+'/':''}${m.getMonth()+1}</span>`).join('')}</div>`;
-  const grid=months.map(m=>`<span class="grid" style="left:${pos(m)}%"></span>`).join('')+`<span class="now" style="left:${pos(TODAY)}%"></span>`;
+  const tk=[]; if(cZoom===3){ const d=new Date(T0); d.setDate(d.getDate()-((d.getDay()+6)%7)); for(;d<T1;d.setDate(d.getDate()+7)) if(d>=T0) tk.push(new Date(d)); }
+    else for(let i=0;i<24;i++){ tk.push(new Date(T0.getFullYear(),T0.getMonth()+i,1)); if(cZoom===6) tk.push(new Date(T0.getFullYear(),T0.getMonth()+i,16)); }
+  const lb=d=>cZoom===12?(d.getMonth()===0||+d===+T0?d.getFullYear()+'/':'')+(d.getMonth()+1)+'月':((d.getMonth()===0&&d.getDate()<8)||+d===+tk[0]?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate();
+  const head=`<div class="rl"></div><div class="mh">${tk.map(m=>`<span style="left:${pos(m)}%">${lb(m)}</span>`).join('')}</div>`;
+  const grid=tk.map(m=>`<span class="grid${m.getDate()===1?' m1':''}" style="left:${pos(m)}%"></span>`).join('')+`<span class="now" style="left:${pos(TODAY)}%"></span>`;
   const row=(lab,sub,inner)=>`<div class="rl">${esc(lab)}<small>${esc(sub)}</small></div><div class="tr">${grid}${inner}</div>`;
   const ms=(d,l,cls='')=>`<span class="ms ${cls}" style="left:${pos(d)}%"></span><span class="mslab" style="left:${pos(d)}%">${esc(l)}</span>`;
   const bar=(a,b)=>`<span class="span" style="left:${pos(a)}%;width:${Math.max(0,pos(b)-pos(a))}%"></span>`;
@@ -773,8 +796,9 @@ function renderC(){ buildPF();
     ${PF.map(r=>`<tr><td><span class="light ${r.l}" aria-hidden="true"></span>${{r:'卡住',y:'注意',g:'正常',n:'—'}[r.l]}</td><td><a href="cases.html?t=${r.k}&id=${r.id}" style="color:inherit">${esc(r.p)}</a></td><td>${esc(r.type)}</td><td>${esc(r.stage)}</td><td class="wrapc">${esc(r.next)}</td><td class="num">${esc(r.trk)}</td><td class="num">${esc(r.use?r.use.replace('-','/'):'—')}</td><td class="num">${esc(r.upd)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">還沒有案件</td></tr>'}
     </tbody></table></div>
     <div class="note">燈號：<span class="light r"></span>卡住＝有逾期項目；<span class="light y"></span>注意＝有等回覆的，或 2 天內有截止；<span class="light g"></span>正常＝其他；—＝沒有進行中的工作項目。</div></div>
-  <div class="panel"><div class="ph"><h2>時間軸</h2><span style="font-size:12px;color:var(--sub)"><span style="color:var(--red)">◆</span> 預告停產（工地拜訪表）　金線＝今天</span></div>
-    <div class="tw"><div class="tl">${head}${tl||`<div class="rl"></div><div class="muted" style="padding:10px">案件中心填「預計用料年月」的案子會畫在這裡</div>`}</div></div>
+  <div class="panel"><div class="ph"><h2>時間軸</h2><span style="font-size:12px;color:var(--sub)"><span style="color:var(--red)">◆</span> 預告停產（工地拜訪表）　金線＝今天</span>
+      <div class="seg" role="group" aria-label="一次看幾個月" style="margin-left:auto">${[3,6,12].map(n=>`<button type="button" data-zoom="${n}" aria-pressed="${cZoom===n}">${n} 個月</button>`).join('')}</div></div>
+    <div class="tw tlw"><div class="tl" style="width:calc(150px + (100% - 150px) * ${24/cZoom})">${head}${tl||`<div class="rl"></div><div class="muted" style="padding:10px">案件中心填「預計用料年月」的案子會畫在這裡</div>`}</div></div>
     <div class="note">綠條＝從現在到預計用料；紅菱形落在綠條裡＝這個案子會撞到停產。</div></div>
   </div>`;
 }
@@ -817,15 +841,16 @@ function rowOf(x){ const k=x.p?PKIND[x.p]:null, id=x.p?PID[x.p]:null;
 
 function loadSettings(){ const s=ST.slash||(ST.slash={});
   if(Array.isArray(s.grps)&&s.grps.length){ GRPS=s.grps.slice(); }
-  if(s.gcol) Object.assign(GCOL,s.gcol);
+  if(s.gcol) Object.assign(GCOL,s.gcol); Object.keys(GCOL).forEach(g=>{ if(OLDC[GCOL[g]]) GCOL[g]=OLDC[GCOL[g]]; });
+  if(Array.isArray(s.stats)) STATS=s.stats.slice();
   recolor();
-  if(Array.isArray(s.tags)&&s.tags.length) TAGS=s.tags.map(t=>mkT({...t}));
+  if(Array.isArray(s.tags)&&s.tags.length) TAGS=s.tags.map(t=>{ const o={...t}; delete o.c; if(OLDC[o.col]) o.col=OLDC[o.col]; return mkT(o); });
   if(Array.isArray(s.other)) OTHER=s.other.slice();
   Object.assign(PMAIN,s.pmain||{}); Object.assign(PCON,s.pcon||{}); Object.assign(VISIT,s.visit||{}); Object.assign(SITES,s.sites||{});
   cCats=new Set(GRPS); }
 function saveSettings(){ const s=ST.slash||(ST.slash={});
-  s.grps=GRPS.slice(); s.gcol={...GCOL}; s.other=OTHER.slice();
-  s.tags=TAGS.map(t=>{ const o={n:t.n,g:t.g}; if(t.next) o.next=t.next; if(t.auto) o.auto=true; if(t.gate) o.gate=true; if(t.afterCon) o.afterCon=true; return o; });
+  s.grps=GRPS.slice(); s.gcol={...GCOL}; s.other=OTHER.slice(); s.stats=STATS.slice();
+  s.tags=TAGS.map(t=>{ const o={n:t.n,g:t.g}; if(t.col) o.col=t.col; if(Array.isArray(t.st)&&t.st.length) o.st=t.st.slice(); if(t.next) o.next=t.next; if(t.auto) o.auto=true; if(t.gate) o.gate=true; if(t.afterCon) o.afterCon=true; return o; });
   s.pmain={...PMAIN}; s.pcon={...PCON}; s.visit=JSON.parse(JSON.stringify(VISIT)); s.sites={...SITES}; s.xt=s.xt||{}; }
 
 async function loadAll(){
@@ -836,6 +861,7 @@ async function loadAll(){
     sb.from('ui_state').select('key,data').eq('user_id',UID)]);
   if(t.error){ $s('待辦讀取失敗：'+t.error.message); }
   { const ck=await sb.from('tasks').select('tm,end_on').limit(1); TCOL=!ck.error; }
+  { const fs=await sb.from('finder_state').select('data').eq('user_id',UID).maybeSingle(); FIND=fs&&fs.data&&fs.data.data||null; }   // 選色表：拜訪表的材料從這裡帶
   for(const r of st.data||[]) ST[r.key]=r.data||{};
   loadSettings();
   JC=j.data||[]; UR=u.data||[];
@@ -922,7 +948,7 @@ const GREM='r420';
 const gSig=t=>[tDate(t),t.title,t.status,GREM].join('｜');
 function gBody(t){ const p=projOf(t), d=tDate(t), done=t.status==='完成';
   return {summary:(done?'✓ ':'')+t.title+(p&&p.n?'｜'+p.n:''), description:'帷幄待辦'+(p?'\n'+SITE+'cases.html?t='+p.k+'&id='+p.id:'\n'+SITE),
-    start:{date:d}, end:{date:addDay(d,1)}, colorId:done?'8':'5', transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
+    start:{date:d}, end:{date:addDay(d,1)}, colorId:done?'8':gcid(tagCol(t.tag)), transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
 const tup=async(id,o)=>{ const {error}=await sb.from('tasks').update(o).eq('id',id); if(error) throw new Error(error.message); };
 async function gSync(quiet){ if(!gOk()||CAL.busy) return; CAL.busy=true; if(!quiet) gStat('同步中…',true);
   let add=0,upd=0,back=0,del=0,err=0;
@@ -963,15 +989,16 @@ function newForm(){ const ps=Object.keys(PNAME).filter(p=>PACT[p]||PKIND[p]==='u
     <div class="edr" id="aNewP" hidden><label>案名<input id="aPN" placeholder="耕青禾大樓新建工程" autocomplete="off"></label><label>簡稱<input id="aPS" placeholder="中山F" autocomplete="off"></label></div>
     <label>標籤<select id="aT">${tagOpts(OTHER[0]||'')}</select></label>
     <label>內容<input id="aN" placeholder="要做什麼" autocomplete="off"></label>
-    <div class="edr"><label>日期<input id="aD" type="date" value="${cSel}"></label><label>時間<input id="aTm" type="time"></label></div>
-    <label>結束日（區間才填，例如打樣兩週）<input id="aE" type="date"></label>
+    <div class="edr"><label>日期<input id="aD" type="date" max="9999-12-31" value="${cSel}"></label><label>時間<input id="aTm" type="time"></label></div>
+    <label>狀態${stSel('aS',OTHER[0]||'','')}</label>
+    <label>結束日（區間才填，例如打樣兩週）<input id="aE" type="date" max="9999-12-31"></label>
     <div class="edb"><span style="flex:1"></span><button type="button" class="btn" data-anx="1">取消</button><button type="submit" class="btn pri">新增</button></div></form></div>`; }
 pa.addEventListener('click',e=>{ const b=e.target.closest('button');
   if(b&&b.dataset.cnew){ aNew=1; } else if(aNew&&((b&&b.dataset.anx)||e.target.classList.contains('edw'))){ aNew=null; } else return;
   e.stopImmediatePropagation(); renderA(); if(aNew) setTimeout(()=>{ const n=document.getElementById('aN'); if(n) n.focus(); },0); },true);
 pa.addEventListener('submit',e=>{ if(e.target.id!=='anF') return; e.preventDefault(); e.stopImmediatePropagation();
   const v=id=>document.getElementById(id).value, tag=v('aT'); let p=v('aP');
-  const go=()=>{ const e=v('aE')>v('aD')?v('aE'):''; ITEMS.push({id:++nid,p,tag,t:v('aN').trim()||tag,d:v('aD'),tm:e?'':v('aTm'),e,s:(TAGS.find(t=>t.n===tag)||{}).g==='各階段通用'?(PMAIN[p]||GRPS[0]):undefined,over:false});
+  const go=()=>{ const e=v('aE')>v('aD')?v('aE'):''; ITEMS.push({id:++nid,p,tag,t:v('aN').trim()||tag,d:v('aD'),tm:e?'':v('aTm'),e,wait:v('aS')||undefined,s:(TAGS.find(t=>t.n===tag)||{}).g==='各階段通用'?(PMAIN[p]||GRPS[0]):undefined,over:false});
     cSel=v('aD')||cSel; aNew=null; renderA(); };
   if(p!=='__new') return go();
   const name=v('aPN').trim(), short=v('aPS').trim(); if(!name&&!short){ document.getElementById('aPN').focus(); return; }
@@ -982,7 +1009,7 @@ pa.addEventListener('submit',e=>{ if(e.target.id!=='anF') return; e.preventDefau
     const n=pnm(data); JC.push(data); CAL.jc[data.id]=n; PID[n]=data.id; PKIND[n]='jc'; PNAME[n]=1; PACT[n]=1; PCLI[n]=''; PCRE[n]=iso(TODAY); PMAIN[n]=GRPS[0];
     p=n; go(); $s('已新增案件「'+n+'」'); }); },true);
 pa.addEventListener('change',e=>{ if(e.target.id==='aP'){ const w=document.getElementById('aNewP'); if(w){ w.hidden=e.target.value!=='__new'; if(!w.hidden) document.getElementById('aPN').focus(); } } });
-function rA(){ _rA(); aExtras(); }
+function rA(){ reOver(); _rA(); aExtras(); holMark(); }
 
 // ── 深色／淺色：跟其他頁面共用同一個設定（atlas-theme）──
 try{ const th=localStorage.getItem('atlas-theme'); if(th) document.documentElement.dataset.theme=th; }catch(e){}
@@ -992,8 +1019,8 @@ $('#thBtn').onclick=()=>{ const h=document.documentElement, dark=h.dataset.theme
 const _rA=renderA, _rB=renderB, _rC=renderC;
 renderA=function(){ rA(); const ws=new Date(TODAY); ws.setDate(TODAY.getDate()+cWk*7); const m=new Date(ws.getFullYear(),ws.getMonth(),1);
   if(!CAL.month||CAL.month.getTime()!==m.getTime()){ CAL.month=m; gMonth(); } queueP(); };
-renderB=function(){ _rB(); queueP(); };
-renderC=function(){ _rC(); };
+renderB=function(){ reOver(); _rB(); queueP(); };
+renderC=function(){ reOver(); _rC(); };
 R.a=renderA; R.b=renderB; R.c=renderC;
 
 // ── 登入／啟動 ──
@@ -1011,7 +1038,12 @@ function slashBoot(){ sb=supabase.createClient(SB_URL,SB_KEY);
   start(); }
 
 // ── v1.6：右欄「逾期／等回覆」直接打勾完成、按「回」＝對方已回覆；階段顏色可換 ──
-const CPAL=[['teal','綠'],['amber','橘'],['blue','藍'],['gold','金'],['red','紅'],['purple','紫'],['pink','粉'],['muted','灰']];
+// Google 日曆的 11 種活動顏色（同步到 Google 時用同一個 colorId，兩邊顏色一樣）
+const GPAL=[['g7','孔雀藍','#039be5'],['g9','藍莓藍','#3f51b5'],['g1','薰衣草紫','#7986cb'],['g3','葡萄紫','#8e24aa'],['g4','火鶴紅','#e67c73'],['g11','番茄紅','#d50000'],['g6','橘子橘','#f4511e'],['g5','香蕉黃','#f6bf26'],['g2','鼠尾草綠','#33b679'],['g10','羅勒綠','#0b8043'],['g8','石墨黑','#616161']];
+const CPAL=GPAL.map(([k,n])=>[k,n]);
+const OLDC={teal:'g2',amber:'g6',blue:'g7',gold:'g5',red:'g11',purple:'g3',pink:'g4',muted:'g8'};
+const gcid=k=>String(k||'').replace(/^g/,'')||'5';
+(()=>{ const st=document.createElement('style'); st.textContent=GPAL.map(([k,,h])=>`:root{--${k}:${h}} .dot.${k},.ad.c-${k}{background:${h}} .ce.c-${k}{border-color:${h};background:color-mix(in srgb,${h} 16%,var(--panel))} .stp i.c-${k}{background:${h}}`).join('\n'); document.head.appendChild(st); })();
 pa.addEventListener('click',e=>{ const b=e.target.closest('button[data-sdone],button[data-swait]'); if(!b) return; e.stopImmediatePropagation();
   const d=b.dataset, x=ITEMS.find(i=>i.id==(d.sdone||d.swait)); if(!x) return;
   if(d.swait){ x.wait=undefined; renderA(); return; }
@@ -1020,6 +1052,115 @@ pa.addEventListener('click',e=>{ const b=e.target.closest('button[data-sdone],bu
   x.done=true; x.over=false; x.wait=undefined; if(t&&t.next) ITEMS.push({id:++nid,p:x.p,tag:t.next,t:x.t,d:add7(iso(TODAY),3)});
   renderA(); },true);
 pb.addEventListener('change',e=>{ const g=e.target.dataset&&e.target.dataset.gc; if(!g) return; e.stopImmediatePropagation(); GCOL[g]=e.target.value; renderB(); },true);
+
+// 看板的事件要比草稿原本的（掛在 pb 的 capture）先跑，所以掛在 document 的 capture，只處理 pb 裡面的
+const onPB=(type,fn)=>document.addEventListener(type,e=>{ if(pb.contains(e.target)) fn(e); },true);
+// ── v1.7：狀態可自訂（共用＋各標籤自己的）、標籤顏色、逾期看結束日、台灣假日 ──
+let STATS=['等客人回覆','等工廠回覆'];
+const LEGW={'客人':'等客人回覆','工廠':'等工廠回覆'};
+const wl=w=>LEGW[w]||w||'';
+const stList=tag=>{ const t=TAGS.find(t=>t.n===tag); return t&&Array.isArray(t.st)&&t.st.length?t.st:STATS; };
+function stOptsH(tag,cur){ cur=wl(cur); const L=stList(tag); const all=cur&&!L.includes(cur)?[...L,cur]:L;
+  return `<option value="">進行中</option>${all.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('')}<option value="__new">＋ 新增狀態…</option>`; }
+function stSel(id,tag,cur){ return `<select id="${id}" data-stfor="1">${stOptsH(tag,cur)}</select><input id="${id}N" placeholder="新狀態，例如：等建築師簽認" hidden autocomplete="off" style="margin-top:4px">`; }
+function tagCol(tag,x){ const t=TAGS.find(t=>t.n===tag); if(!t) return 'g8'; if(t.col) return t.col; if(t.g==='各階段通用') return GCOL[(x&&x.s)||(x&&PMAIN[x.p])||GRPS[0]]||'g8'; return GCOL[t.g]||'g8'; }
+function reOver(){ const t=iso(TODAY); ITEMS.forEach(x=>{ x.over=!x.done&&!!x.d&&(x.e||x.d)<t; if(x.wait) x.wait=wl(x.wait); }); }
+// 標籤換了 → 狀態選單跟著換；選「＋ 新增狀態」→ 出現輸入格
+document.addEventListener('change',e=>{ const el=e.target; if(!el||!el.id) return;
+  const map={aT:'aS',bT:'bS',eT:'eS'}; if(map[el.id]){ const s=document.getElementById(map[el.id]); if(s){ const cur=s.value==='__new'?'':s.value; s.innerHTML=stOptsH(el.value,cur); } return; }
+  if(el.dataset&&el.dataset.stfor){ const n=document.getElementById(el.id+'N'); if(n){ n.hidden=el.value!=='__new'; if(!n.hidden) n.focus(); } } },true);
+document.addEventListener('submit',e=>{ e.target.querySelectorAll('select[data-stfor]').forEach(s=>{ if(s.value!=='__new') return;
+  const n=document.getElementById(s.id+'N'), txt=(n&&n.value||'').trim(); if(!txt){ s.value=''; return; }
+  const tg=e.target.querySelector('#aT,#bT,#eT'), t=tg&&TAGS.find(t=>t.n===tg.value);
+  const L=t&&Array.isArray(t.st)&&t.st.length?t.st:STATS; if(!L.includes(txt)) L.push(txt);
+  s.insertAdjacentHTML('afterbegin',`<option>${esc(txt)}</option>`); s.value=txt; }); },true);
+
+// 設定（跳出視窗）：標籤顏色、標籤自己的狀態、共用狀態
+onPB('click',e=>{ const b=e.target.closest('button'), d=b?b.dataset:{};
+  if(e.target.classList.contains('setw')||d.setclose){ e.stopImmediatePropagation(); bSet=false; renderB(); return; }
+  if(d.stdel!==undefined){ e.stopImmediatePropagation(); STATS.splice(+d.stdel,1); renderB(); return; }
+  if(d.addst){ e.stopImmediatePropagation(); const v=(document.getElementById('newStat').value||'').trim(); if(v&&!STATS.includes(v)) STATS.push(v); renderB(); return; } },true);
+onPB('change',e=>{ const el=e.target, d=el.dataset||{};
+  if(d.tc!==undefined){ e.stopImmediatePropagation(); const t=TAGS[+d.tc]; if(el.value) t.col=el.value; else delete t.col; renderB(); return; }
+  if(d.ts!==undefined){ e.stopImmediatePropagation(); const L=el.value.split(/[、,，]/).map(x=>x.trim()).filter(Boolean); if(L.length) TAGS[+d.ts].st=L; else delete TAGS[+d.ts].st; renderB(); return; }
+  if(d.strn!==undefined){ e.stopImmediatePropagation(); const v=el.value.trim(), o=STATS[+d.strn]; if(!v){ el.value=o; return; } STATS[+d.strn]=v; ITEMS.forEach(x=>{ if(x.wait===o) x.wait=v; }); renderB(); return; } },true);
+onPB('keydown',e=>{ if(e.key==='Enter'&&e.target.id==='newStat'){ e.preventDefault(); pb.querySelector('[data-addst]').click(); } });
+
+// 台灣假日：先用內建（2026/12～2027），連上 Google 後自動從「台灣的節慶假日」更新，存在 ui_state.hol
+const HCAL='zh-tw.taiwan#holiday@group.v.calendar.google.com';
+const HSEED={'2026-12-22':['冬至',0],'2026-12-25':['行憲紀念日',1],'2027-01-01':['元旦',1],'2027-02-04':['春節假日／農民節',1],'2027-02-05':['除夕',1],'2027-02-06':['春節',1],'2027-02-07':['春節假日',1],'2027-02-08':['春節假日',1],'2027-02-09':['春節補假',1],'2027-02-10':['春節補假',1],'2027-02-20':['元宵節',0],'2027-02-28':['和平紀念日',1],'2027-03-01':['和平紀念日補假',1],'2027-03-08':['婦女節',0],'2027-03-29':['青年節',0],'2027-04-04':['兒童節',1],'2027-04-05':['清明節',1],'2027-04-06':['兒童節補假',1],'2027-04-30':['勞動節補假',1],'2027-05-01':['勞動節',1],'2027-06-09':['端午節',1],'2027-08-16':['中元節',0],'2027-09-03':['軍人節',0],'2027-09-15':['中秋節',1],'2027-09-28':['教師節',0],'2027-10-08':['重陽節',0],'2027-10-10':['國慶日',1],'2027-10-11':['國慶日補假',1],'2027-10-25':['台灣光復節',1],'2027-12-22':['冬至',0],'2027-12-24':['行憲紀念日補假',1],'2027-12-25':['行憲紀念日',1],'2027-12-31':['元旦補假',1]};
+const holGet=ds=>{ const h=ST.hol&&ST.hol.d&&ST.hol.d[ds]; if(h) return h; const s=HSEED[ds]; return s?{n:s[0],off:!!s[1],work:false}:null; };
+const isOff=ds=>{ const h=holGet(ds); if(h&&h.work) return false; if(h&&h.off) return true; const g=new Date(ds+'T00:00:00').getDay(); return g===0||g===6; };
+function holMark(){ pa.querySelectorAll('[data-day]').forEach(el=>{ const ds=el.dataset.day, h=holGet(ds); if(isOff(ds)) el.classList.add('we'); if(h&&!el.querySelector('.hn')) el.insertAdjacentHTML('beforeend',`<small class="hn${h.off?' off':''}" title="${esc(h.n)}">${esc(h.n)}</small>`); });
+  pa.querySelectorAll('.dcol[data-dd]').forEach(el=>{ if(isOff(el.dataset.dd)) el.classList.add('we'); }); }
+async function holFetch(){ if(!gOk()) return; const h=ST.hol; if(h&&h.at&&Date.now()-h.at<7*864e5) return;
+  const a=new Date(TODAY.getFullYear(),TODAY.getMonth()-1,1), b=new Date(TODAY.getFullYear()+2,0,1);
+  const r=await gapi(`calendars/${encodeURIComponent(HCAL)}/events?singleEvents=true&maxResults=500&timeMin=${a.toISOString()}&timeMax=${b.toISOString()}`); if(!r) return; const d={};
+  (r.items||[]).forEach(ev=>{ const s=ev.start&&ev.start.date; if(!s) return; const o=d[s]||{n:'',off:false,work:false};
+    o.n=o.n?o.n+'／'+ev.summary:ev.summary; o.off=o.off||/國定假日/.test(ev.description||'')||/補假/.test(ev.summary||''); o.work=o.work||/補行上班|補班/.test(ev.summary||''); d[s]=o; });
+  ST.hol={at:Date.now(),d}; await sb.from('ui_state').upsert({user_id:UID,key:'hol',data:ST.hol},{onConflict:'user_id,key'}); if(!pa.hidden) renderA(); }
+{ const _gm=gMonth; gMonth=async function(){ await _gm(); holFetch().catch(()=>{}); }; }
+
+// ── v1.7 看板：新增案件輸入框（直接建到案件中心的資料）、點左邊案件開拜訪表、主階段色條 ──
+let FIND=null;
+onPB('submit',e=>{ if(e.target.id!=='ncF') return; e.preventDefault(); e.stopImmediatePropagation(); 
+  const v=id=>document.getElementById(id).value, name=v('ncN').trim(), cli=v('ncC').trim(), st=v('ncS'), d=v('ncD')||iso(TODAY);
+  if(!name){ document.getElementById('ncN').focus(); return; } if(PNAME[name]){ $s('已經有「'+name+'」這個案件'); return; }
+  $s('建立案件中…');
+  sb.from('jc_projects').insert({name,client_name:cli||null,status:'進行中',created_at:d+'T09:00:00+08:00'}).select().single().then(({data,error})=>{
+    if(error){ $s('⚠ 新增案件失敗：'+error.message); return; }
+    const n=pnm(data); JC.push(data); CAL.jc[data.id]=n; PID[n]=data.id; PKIND[n]='jc'; PNAME[n]=1; PACT[n]=1; PCLI[n]=cli; PCRE[n]=d; PMAIN[n]=st; cCats.add(st);
+    newCase=null; $s('已新增案件「'+n+'」（案件中心也看得到）'); renderB(); }); },true);
+onPB('click',e=>{ const h=e.target.closest('.lrh'); if(!h||e.target.closest('select,a,button,input,label')) return;
+  const s=h.querySelector('[data-pm]'); if(!s) return; const p=s.dataset.pm; e.stopImmediatePropagation();
+  vOpen=vOpen===p?null:((VISIT[p]||[]).length?p:null); if(!vOpen&&!(VISIT[p]||[]).length) $s('「'+p+'」還沒有工地拜訪表（看板上「工地拜訪表」卡片按「開啟拜訪表」建立）');
+  renderB(); if(vOpen) setTimeout(()=>{ const v=pb.querySelector('.vpan'); if(v) v.scrollIntoView({behavior:'smooth',block:'start'}); },50); },true);
+
+// ── v1.7 工地拜訪表：材料接選色表、日期一格打（2026/12/08）、本次拜訪日一次套用、往下填、提醒日＋要做什麼→行事曆 ──
+const ymdS=s=>s?String(s).replace(/-/g,'/'):'';
+const pIso=v=>{ const d=String(v||'').replace(/\D/g,''); if(d.length!==8) return ''; const x=`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`; return isNaN(Date.parse(x))?'':x; };
+function finderItems(p){ const f=FIND; if(!f) return []; const id=PID[p];
+  const prj=(f.projects||[]).filter(x=>(id&&x.jcId===id)||x.name===p); const vs=(f.versions||[]).filter(v=>prj.some(x=>x.id===v.projectId)&&(v.items||[]).length);
+  const v=vs[vs.length-1]; return v?v.items.map(it=>({z:it.area||'',m:[it.code||it.num||it.factory,it.name,it.size].filter(Boolean).join(' '),ver:v.name})):[]; }
+const dmIn=(k,i,v,ph)=>`<input class="dm" data-${k}="${i}" value="${ymdS(v)}" placeholder="${ph||'2026/12/08'}" inputmode="numeric" maxlength="10">`;
+visitPanel=function(p){ const rows=VISIT[p]||[], sites=SITES[p]||['','（案件中心的工地）'], fi=finderItems(p);
+  return `<div class="panel vpan" style="margin-top:12px"><div class="ph"><h2>工地拜訪表・${esc(p)}</h2><span style="font-size:12px;color:var(--sub)">日期直接打 8 個數字（20261208）；提醒日填了就上行事曆，「要做什麼」會變成行事曆的標題</span><button type="button" class="btn" data-vclose="1" style="margin-left:auto">收起</button></div>
+    <div class="vbar">本次拜訪日 ${dmIn('vall0','x',iso(TODAY))} <button type="button" class="btn" data-vall="empty">套用到空白列</button><button type="button" class="btn" data-vall="all">套用到全部</button>
+      ${fi.length?`<button type="button" class="btn" data-vfind="1" title="選色表「${esc(fi[0].ver)}」">從選色表帶入（${fi.length} 項）</button>`:`<span class="muted" style="font-size:12px">選色表還沒有這個案子的材料</span>`}</div>
+    <div class="tw"><table class="vt"><thead><tr><th>工地</th><th>區域</th><th>材料</th><th>拜訪日</th><th>預計使用</th><th>下單提醒日</th><th>提醒要做什麼</th><th>停產</th><th></th></tr></thead><tbody>
+    ${rows.map((r,i)=>{ const late=r.eol&&r.rem&&r.rem.slice(0,7)>=r.eol;
+      return `<tr><td><select data-vw="${i}">${sites.map(s=>`<option${s===r.w?' selected':''}>${esc(s)}</option>`).join('')}</select></td>
+      <td><input data-vz="${i}" value="${esc(r.z)}" placeholder="區域"></td><td><input data-vm="${i}" value="${esc(r.m)}" list="vml" placeholder="打字找選色表的材料"></td>
+      <td class="nw">${dmIn('vd',i,r.vd)}<button type="button" class="mini" data-vdown="${i}" title="把這一列的拜訪日往下填到空白列">↓</button></td>
+      <td>${dmIn('vu',i,r.use)}</td>
+      <td class="nw">${dmIn('vr',i,r.rem)}${r.rem?'<small style="color:var(--teal)" title="已上行事曆"> ✓</small>':''}</td>
+      <td><input data-vn="${i}" value="${esc(r.rn||'')}" placeholder="例：跟工地確認數量後下單"></td>
+      <td>${r.eol?`<span style="color:${late?'var(--red)':'var(--amber)'}">${r.eol.replace('-','/')}${late?' ⚠ 提醒日太晚':r.rem?'':' ・記得設提醒'}</span>`:'—'}</td>
+      <td><button type="button" class="mini del" data-vdel="${i}" title="刪除這一列">✕</button></td></tr>`; }).join('')||'<tr><td colspan="9" class="muted">還沒有材料；按上面「從選色表帶入」或下面加一列</td></tr>'}
+    </tbody></table></div><datalist id="vml">${fi.map(x=>`<option value="${esc(x.m)}">${esc(x.z)}</option>`).join('')}</datalist>
+    <div class="vadd" style="margin-top:8px"><input id="vZ" placeholder="區域（例：1F 大廳地坪）"> <input id="vM" placeholder="材料" list="vml"> <button type="button" class="btn" data-vadd="1">＋ 加一列</button></div>
+    <div class="note">不同工廠、產品交期不同，所以不自動推算，下單提醒日由你判斷。工地選項之後從案件中心帶入（一個案子可以有好幾個工地或棟別）。</div></div>`; };
+syncRem=function(p,r){ let it=r.iid&&ITEMS.find(x=>x.id===r.iid);
+  if(!r.rem){ if(it) ITEMS.splice(ITEMS.indexOf(it),1); r.iid=null; return; }
+  if(!it){ it={id:++nid,p,tag:'訂購'}; ITEMS.push(it); r.iid=it.id; }
+  it.t=`${r.rn||'下單提醒'}：${[r.z,r.m].filter(Boolean).join(' ')}`; it.d=r.rem; it.done=false; flash=it.id; };
+onPB('input',e=>{ const el=e.target; if(!el.classList||!el.classList.contains('dm')) return; const d=el.value.replace(/\D/g,'').slice(0,8);
+  el.value=d.length>6?`${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6)}`:d.length>4?`${d.slice(0,4)}/${d.slice(4)}`:d; });
+onPB('change',e=>{ const el=e.target, d=el.dataset||{}; const R=vOpen&&VISIT[vOpen]; if(!R) return;
+  const k=['vz','vm','vd','vu','vr','vn'].find(k=>d[k]!==undefined); if(!k) return; e.stopImmediatePropagation(); const r=R[+d[k]];
+  if(k==='vz') r.z=el.value.trim(); else if(k==='vm') r.m=el.value.trim(); else if(k==='vn') r.rn=el.value.trim();
+  else { const v=pIso(el.value); if(el.value&&!v){ el.style.borderColor='var(--red)'; return; } el.style.borderColor=''; r[{vd:'vd',vu:'use',vr:'rem'}[k]]=v; }
+  if(r.rem||k==='vr') syncRem(vOpen,r); renderB(); },true);
+onPB('click',e=>{ const b=e.target.closest('button'); if(!b||!vOpen) return; const d=b.dataset, R=(VISIT[vOpen]??=[]);
+  if(d.vall){ const v=pIso((pb.querySelector('[data-vall0]')||{}).value); if(!v){ $s('先填本次拜訪日'); return; } R.forEach(r=>{ if(d.vall==='all'||!r.vd) r.vd=v; }); }
+  else if(d.vdown!==undefined){ const i=+d.vdown, v=R[i]&&R[i].vd; if(!v) return; for(let j=i+1;j<R.length;j++) if(!R[j].vd) R[j].vd=v; }
+  else if(d.vdel!==undefined){ const r=R[+d.vdel]; if(r.iid){ const it=ITEMS.find(x=>x.id===r.iid); if(it) ITEMS.splice(ITEMS.indexOf(it),1); } R.splice(+d.vdel,1); }
+  else if(d.vfind){ const have=new Set(R.map(r=>r.z+'|'+r.m)); let n=0; finderItems(vOpen).forEach(x=>{ if(!have.has(x.z+'|'+x.m)){ R.push({w:'',z:x.z,m:x.m,vd:'',use:'',rem:''}); n++; } }); $s(n?`從選色表帶入 ${n} 項`:'選色表的材料都已經在表裡了'); }
+  else return;
+  e.stopImmediatePropagation(); renderB(); },true);
+
+// ── v1.7 全覽：3／6／12 個月 ──
+document.addEventListener('click',e=>{ const b=e.target.closest('button[data-zoom]'); if(!b) return; e.stopImmediatePropagation(); cZoom=+b.dataset.zoom; renderC(); },true);
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js" onload="slashBoot()"></script>
