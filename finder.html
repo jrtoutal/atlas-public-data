@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ATLAS 選色表">
 <meta name="theme-color" content="#141618">
-<title>ATLAS 選色表 v7.8</title>
+<title>ATLAS 選色表 v7.9</title>
 <style>
 /* 大螢幕自動放大（外接螢幕）：1600px 以上 110%、2200px 以上 125% */
 @media (min-width:1600px){html{zoom:1.1}}
@@ -1047,7 +1047,9 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text
   <div class="modal" style="width:380px">
     <h2 id="proj-modal-h">📁 新增專案</h2>
     <input type="hidden" id="proj-edit-id">
-    <label>專案名稱</label><input id="proj-name" placeholder="e.g. 單元二、板橋A案">
+    <label>案件中心的案子</label><select id="proj-jc" onchange="projJcPick()"><option value="">（新案子：案件中心也新建一筆）</option></select>
+    <div style="font-size:11.5px;color:var(--t3);margin:-2px 0 6px">案件中心已經有的案子請直接選，才不會重複建；選了之後案件中心的案名不會被改。</div>
+    <label>專案名稱（選色表上顯示的）</label><input id="proj-name" placeholder="e.g. 單元二、板橋A案">
     <label>備注（選填）</label><input id="proj-note" placeholder="建材選色">
     <div class="m-actions">
       <button class="btn-cancel" onclick="closeModal('project-modal')">取消</button>
@@ -1765,9 +1767,17 @@ function addProject(){
   document.getElementById('proj-name').value='';
   document.getElementById('proj-note').value='';
   document.getElementById('proj-modal-h').textContent='📁 新增專案';
+  projJcFill();
   document.getElementById('project-modal').classList.add('open');
   setTimeout(()=>document.getElementById('proj-name').focus(),80);
 }
+// 新增專案時列出案件中心還沒接選色表的建材專案，選了就接到那一筆（不新建、不改它的案名）
+let _jcList=[];
+async function projJcFill(){ const sel=document.getElementById('proj-jc'); sel.innerHTML='<option value="">（新案子：案件中心也新建一筆）</option>';
+  const {data}=await sb.from('jc_projects').select('id,name,short_name,builder_name,status').is('deleted_at',null).order('updated_at',{ascending:false}); _jcList=data||[];
+  const used=new Set(db.projects.map(p=>p.jcId).filter(Boolean));
+  sel.innerHTML+=_jcList.filter(r=>!used.has(r.id)&&r.status!=='結案').map(r=>`<option value="${r.id}">${esc((r.short_name?r.short_name+'｜':'')+r.name)}</option>`).join(''); }
+function projJcPick(){ const id=+(document.getElementById('proj-jc').value||0), r=_jcList.find(x=>x.id===id), n=document.getElementById('proj-name'); if(r&&!n.value.trim()) n.value=r.short_name||r.name; }
 function saveProjectModal(){
   const name=document.getElementById('proj-name').value.trim();
   if(!name)return;
@@ -1779,7 +1789,8 @@ function saveProjectModal(){
   }else{
     saveActiveProject();
     const id='p'+Date.now();
-    db.projects.push({id,clientId:activeClientId,name,note,items:[],proRows:[],meta:{}});
+    const jcPick=+(document.getElementById('proj-jc').value||0);
+    db.projects.push({id,clientId:activeClientId,name,note,items:[],proRows:[],meta:{},...(jcPick?{jcId:jcPick,jcLink:true}:{})});
     activeProjectId=id;
     items=[]; proRows=[];
     document.getElementById('project-f').value=name;
@@ -3058,15 +3069,17 @@ let _jcBusy=false;
 async function syncJc(){
   if(!SB_UID||_jcBusy) return; _jcBusy=true;
   try{
-    const {data:rows,error}=await sb.from('jc_projects').select('id,name,builder_name'); if(error){ console.warn('jc_projects 讀取失敗',error.message); return; }
+    const {data:rows,error}=await sb.from('jc_projects').select('id,name,short_name,builder_name').is('deleted_at',null); if(error){ console.warn('jc_projects 讀取失敗',error.message); return; }
     let changed=false;
     for(const p of db.projects){
       const client=db.clients.find(c=>c.id===p.clientId); const bn=client?.name||null;
       let row=p.jcId?rows.find(r=>r.id===p.jcId):null;
       if(!row){ row=rows.find(r=>r.name===p.name&&(r.builder_name||null)===bn)||rows.find(r=>r.name===p.name&&!r.builder_name); }
+      if(!row){ row=rows.find(r=>r.short_name&&r.short_name===p.name); if(row) p.jcLink=true; }   // 專案名＝案件中心的簡稱 → 接那一筆
       if(!row){ const {data,error:e2}=await sb.from('jc_projects').insert({name:p.name,builder_name:bn,categories:['指定']}).select('id,name,builder_name').single(); if(e2){ console.warn('jc_projects 新增失敗',e2.message); continue; } row=data; rows.push(row); }
       if(p.jcId!==row.id){ p.jcId=row.id; changed=true; }
-      if(row.name!==p.name||(row.builder_name||null)!==bn){ const {error:e3}=await sb.from('jc_projects').update({name:p.name,builder_name:bn}).eq('id',row.id); if(!e3){ row.name=p.name; row.builder_name=bn; } }
+      if(p.jcLink){ if(!row.builder_name&&bn){ const {error:e3}=await sb.from('jc_projects').update({builder_name:bn}).eq('id',row.id); if(!e3) row.builder_name=bn; } }   // 手動接到案件中心既有的案子：不改它的案名
+      else if(row.name!==p.name||(row.builder_name||null)!==bn){ const {error:e3}=await sb.from('jc_projects').update({name:p.name,builder_name:bn}).eq('id',row.id); if(!e3){ row.name=p.name; row.builder_name=bn; } }
     }
     if(changed){ try{ localStorage.setItem('atlas-db-v1',JSON.stringify(db)); }catch{} cloudSave(); }
   } finally { _jcBusy=false; }
