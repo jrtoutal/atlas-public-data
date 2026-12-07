@@ -694,8 +694,11 @@ function renderA(){
       const adHtml=ad.map(x=>{ const s=x.d<f?0:dd.findIndex(d=>iso(d)===x.d); const eI=x.e?(x.e>l?N-1:dd.findIndex(d=>iso(d)===x.e)):s;
         return `<div class="${chipCls(x)}${x.over?' ov':''} mv" data-ev="${eid(x)}" style="grid-column:${s+1}/${eI+2}" title="拖曳換日期、點一下修改">${x.e?'⟷ ':''}${lab(x)}</div>`; }).join('');
       const timed=ev.filter(x=>x.tm&&inB(x));
-      const cols=dd.map(d=>{ const ds=iso(d); const xs=timed.filter(x=>x.d===ds).map(x=>{ const [h,m]=x.tm.split(':').map(Number); const top=(h-H0+m/60)*HH;
-          return `<div class="${chipCls(x)} tb mv" data-ev="${eid(x)}" style="top:${top}px;height:${HH-4}px" title="拖曳換時間或日期、點一下修改">${lab(x)}</div>`; }).join('');
+      const cols=dd.map(d=>{ const ds=iso(d); const tl=timed.filter(x=>x.d===ds).map(x=>{ const [h,m]=x.tm.split(':').map(Number); return {x,s:h*60+m}; }).sort((a,b)=>a.s-b.s);
+        { let grp=[], ends=[]; const flush=()=>{ const n=Math.max(1,ends.length); grp.forEach(o=>o.n=n); grp=[]; ends=[]; };   // 同時段重疊的並排（每筆當一小時算）
+          tl.forEach(o=>{ if(ends.length&&ends.every(e=>e<=o.s)) flush(); let c=ends.findIndex(e=>e<=o.s); if(c<0){ c=ends.length; ends.push(0); } ends[c]=o.s+60; o.c=c; grp.push(o); }); flush(); }
+        const xs=tl.map(({x,s,c,n})=>{ const top=(s/60-H0)*HH;
+          return `<div class="${chipCls(x)} tb mv" data-ev="${eid(x)}" style="top:${top}px;height:${HH-4}px;left:calc(${c*100/n}% + 1px);width:calc(${100/n}% - 3px);right:auto" title="拖曳換時間或日期、點一下修改">${lab(x)}</div>`; }).join('');
         const nowL=ds===iso(TODAY)?`<span class="nowl" style="top:${Math.max(0,(new Date().getHours()+new Date().getMinutes()/60-H0))*HH}px"></span>`:'';
         return `<div class="dcol${ds===cSel?' sel':''}" data-dd="${ds}">${xs}${nowL}</div>`; }).join('');
       return `<div style="overflow-x:auto"><div class="wk wk14">
@@ -1261,7 +1264,7 @@ function ltFacts(p,upd){ const xs=ITEMS.filter(x=>x.p===p&&!x.done), t=iso(TODAY
     due:n=>xs.some(x=>x.d&&x.d>=t&&x.d<=addD(t,n)), stale:n=>!!upd&&String(upd).slice(0,10)<addD(t,-n) }; }
 function ltOf(p,upd){ const f=ltFacts(p,upd); const i=LT.findIndex(r=>(r.c||[]).some(c=>{ const [k,n]=c.split(':'); const v=f[k]; return typeof v==='function'?v(+n||3):!!v; })); return i<0?LT.length:i; }
 function kdDates(p,k){ const out=[]; const rows=VISIT[p]||[];
-  if(k.src==='use_ym'){ const j=JC.find(j=>pnm(j)===p); if(j&&j.use_ym) out.push({d:String(j.use_ym).slice(0,7)+'-01',lab:'預計用料'}); return out; }
+  if(k.src==='use_ym'){ const j=JC.find(j=>pnm(j)===p); if(j&&j.use_ym) out.push({d:String(j.use_ym).slice(0,7).replace('/','-')+'-01',lab:'預計用料'}); return out; }
   if(k.src.startsWith('tag:')){ const tg=k.src.slice(4); ITEMS.filter(x=>x.p===p&&x.tag===tg&&x.d).forEach(x=>out.push({d:x.d,lab:x.t})); return out; }
   rows.forEach(r=>{ const v=r[k.src]; if(v) out.push({d:k.src==='eol'?String(v).slice(0,7)+'-01':v,lab:[r.z,r.m].filter(Boolean).join(' ')}); }); return out; }
 function rC2(){ buildPF();
@@ -1269,14 +1272,15 @@ function rC2(){ buildPF();
   const tk=[]; if(cZoom===3){ const d=new Date(T0); d.setDate(d.getDate()-((d.getDay()+6)%7)); if(d<T0) d.setDate(d.getDate()+7); for(;d<T1;d.setDate(d.getDate()+7)) tk.push(new Date(d)); }
     else for(let i=0;i<cZoom;i++){ tk.push(new Date(T0.getFullYear(),T0.getMonth()+i,1)); if(cZoom===6) tk.push(new Date(T0.getFullYear(),T0.getMonth()+i,16)); }
   const inW=d=>d>=T0&&d<T1;
-  const lb=d=>cZoom===12?(d.getMonth()===0||+d===+tk[0]?d.getFullYear()+'/':'')+(d.getMonth()+1)+'月':(+d===+tk[0]||(d.getMonth()===0&&d.getDate()<8)?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate();
-  const head=`<div class="rl"></div><div class="mh">${tk.map(m=>`<span style="left:${pos(m)}%">${lb(m)}</span>`).join('')}</div>`;
+  const yr=d=>+d===+tk[0]||(d.getMonth()===0&&(cZoom!==3||d.getDate()<8));
+  const lb=d=>cZoom===3?(yr(d)?d.getFullYear()+'/':'')+(d.getMonth()+1)+'/'+d.getDate():d.getDate()!==1?'':(yr(d)?d.getFullYear()+'年':'')+(d.getMonth()+1)+'月';
+  const head=`<div class="rl"></div><div class="mh">${tk.filter(m=>lb(m)).map(m=>`<span style="left:${pos(m)}%">${lb(m)}</span>`).join('')}</div>`;
   const grid=tk.map(m=>`<span class="grid${m.getDate()===1?' m1':''}" style="left:${pos(m)}%"></span>`).join('')+(inW(TODAY)?`<span class="now" style="left:${pos(TODAY)}%"></span>`:'');
-  const ymEnd=ym=>{ const [y,m]=String(ym).split('-').map(Number); return new Date(y,m,0); };
+  const ymEnd=ym=>{ const [y,m]=String(ym).split(/[-\/]/).map(Number); return new Date(y,m,0); };
   const rows=PF.map(r=>{ const marks=KD.map(k=>kdDates(r.p,k).map(o=>({k,...o}))).flat().filter(o=>inW(pd(o.d)));
       const bar=r.use&&ymEnd(r.use)>=T0&&TODAY<T1?`<span class="span" style="left:${pos(TODAY<T0?T0:TODAY)}%;width:${Math.max(0,pos(ymEnd(r.use))-pos(TODAY<T0?T0:TODAY))}%"></span>`:'';
       if(!bar&&!marks.length) return '';
-      return `<div class="rl">${esc(r.p)}<small>${r.use?'用料 '+r.use.replace('-','/'):''}</small></div><div class="tr">${grid}${bar}${marks.map(o=>`<span class="kdm" style="left:${pos(pd(o.d))}%;color:${hexOf(o.k.col)}" title="${esc(o.k.n)}：${esc(o.lab)}（${md(o.d)}）">${esc(o.k.sym)}</span>`).join('')}</div>`; }).join('');
+      return `<div class="rl">${esc(r.p)}<small>${r.use?'用料 '+String(r.use).replace('-','/'):''}</small></div><div class="tr">${grid}${bar}${marks.map(o=>`<span class="kdm" style="left:${pos(pd(o.d))}%;color:${hexOf(o.k.col)}" title="${esc(o.k.n)}：${esc(o.lab)}（${md(o.d)}）">${esc(o.k.sym)}</span>`).join('')}</div>`; }).join('');
   const lt=i=>LT[i]||{n:'—',col:'x616161'};
   const step={3:1,6:2,12:6}[cZoom];
   pc.innerHTML=`
