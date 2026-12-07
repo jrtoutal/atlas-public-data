@@ -357,7 +357,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.12</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.13</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -866,7 +866,7 @@ function rowOf(x){ const k=x.p?PKIND[x.p]:null, id=x.p?PID[x.p]:null;
 function loadSettings(){ const s=ST.slash||(ST.slash={});
   if(Array.isArray(s.grps)&&s.grps.length){ GRPS=s.grps.slice(); }
   if(s.gcol) Object.assign(GCOL,s.gcol); Object.keys(GCOL).forEach(g=>{ GCOL[g]=normC(GCOL[g]); });
-  if(Array.isArray(s.stats)) STATS=s.stats.slice();
+  if(Array.isArray(s.stats)) STATS=s.stats.slice(); if(s.fmap) FMAP={...s.fmap};
   if(Array.isArray(s.kd)) KD=s.kd; if(Array.isArray(s.lt)&&s.lt.length) LT=s.lt;
   recolor();
   if(Array.isArray(s.tags)&&s.tags.length) TAGS=s.tags.map(t=>{ const o={...t}; delete o.c; if(o.col) o.col=normC(o.col); return mkT(o); });
@@ -874,7 +874,7 @@ function loadSettings(){ const s=ST.slash||(ST.slash={});
   Object.assign(PMAIN,s.pmain||{}); Object.assign(PCON,s.pcon||{}); Object.assign(VISIT,s.visit||{}); Object.assign(SITES,s.sites||{});
   cCats=new Set(GRPS); }
 function saveSettings(){ const s=ST.slash||(ST.slash={});
-  s.grps=GRPS.slice(); s.gcol={...GCOL}; s.other=OTHER.slice(); s.stats=STATS.slice(); s.kd=JSON.parse(JSON.stringify(KD)); s.lt=JSON.parse(JSON.stringify(LT));
+  s.grps=GRPS.slice(); s.gcol={...GCOL}; s.other=OTHER.slice(); s.stats=STATS.slice(); s.fmap={...FMAP}; s.kd=JSON.parse(JSON.stringify(KD)); s.lt=JSON.parse(JSON.stringify(LT));
   s.tags=TAGS.map(t=>{ const o={n:t.n,g:t.g}; if(t.col) o.col=t.col; if(Array.isArray(t.st)&&t.st.length) o.st=t.st.slice(); if(t.next) o.next=t.next; if(t.auto) o.auto=true; if(t.gate) o.gate=true; if(t.afterCon) o.afterCon=true; return o; });
   s.pmain={...PMAIN}; s.pcon={...PCON}; s.visit=JSON.parse(JSON.stringify(VISIT)); s.sites={...SITES}; s.xt=s.xt||{}; }
 
@@ -1185,14 +1185,22 @@ onPB('click',e=>{ const h=e.target.closest('.lrh'); if(!h||e.target.closest('sel
 // ── v1.7 工地拜訪表：材料接選色表、日期一格打（2026/12/08）、本次拜訪日一次套用、往下填、提醒日＋要做什麼→行事曆 ──
 const ymdS=s=>s?String(s).replace(/-/g,'/'):'';
 const pIso=v=>{ const d=String(v||'').replace(/\D/g,''); if(d.length!==8) return ''; const x=`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`; return isNaN(Date.parse(x))?'':x; };
-function finderItems(p){ const f=FIND; if(!f) return []; const id=PID[p];
-  const prj=(f.projects||[]).filter(x=>(id&&x.jcId===id)||x.name===p); const vs=(f.versions||[]).filter(v=>prj.some(x=>x.id===v.projectId)&&(v.items||[]).length);
-  const v=vs[vs.length-1]; return v?v.items.map(it=>({z:it.area||'',m:[it.code||it.num||it.factory,it.name,it.size].filter(Boolean).join(' '),ver:v.name})):[]; }
+// 這個案子對到選色表的哪個專案：①你手動指定的 ②選色表記的案件編號或同名 ③案名互相包含（例：耕青禾 ⊂ 耕青禾大樓新建工程）
+let FMAP={};
+function finderProj(p){ const f=FIND; if(!f) return null; const ps=f.projects||[]; if(FMAP[p]){ const x=ps.find(x=>x.id===FMAP[p]); if(x) return x; }
+  const id=PID[p], j=JC.find(j=>pnm(j)===p), full=(j&&j.name)||p, has=x=>(f.versions||[]).some(v=>v.projectId===x.id&&(v.items||[]).length);
+  const c=ps.filter(x=>(id&&x.jcId===id)||x.name===p||x.name===full); const g=ps.filter(x=>x.name&&x.name.length>=2&&(full.includes(x.name)||x.name.includes(full)));
+  return c.find(has)||g.find(has)||c[0]||g[0]||null; }
+function finderItems(p){ const f=FIND, prj=finderProj(p); if(!prj) return [];
+  const vs=(f.versions||[]).filter(v=>v.projectId===prj.id&&(v.items||[]).length), v=vs[vs.length-1]; if(!v) return [];
+  const cus=((f.ui&&f.ui.cols)||[]).filter(c=>/^c\d+$/.test(c.key)).map(c=>c.key);   // 自訂欄（例：試燒編號）
+  return v.items.map(it=>({z:it.area||'',m:[it.code||it.factory||it.num,...cus.map(k=>it[k]),it.name,it.color,it.size,it.producer].filter(Boolean).join(' '),ver:v.name})).filter(x=>x.m||x.z); }
 const dmIn=(k,i,v,ph)=>`<input class="dm" data-${k}="${i}" value="${ymdS(v)}" placeholder="${ph||'打 8 碼'}" inputmode="numeric" maxlength="10">`;
 visitPanel=function(p){ const rows=VISIT[p]||[], sites=SITES[p]||['','（案件中心的工地）'], fi=finderItems(p);
   return `<div class="panel vpan" style="margin-top:12px"><div class="ph"><h2>工地拜訪表・${esc(p)}</h2><span style="font-size:12px;color:var(--sub)">日期直接打 8 個數字（20261208）；提醒日填了就上行事曆，「要做什麼」會變成行事曆的標題</span><button type="button" class="btn" data-vclose="1" style="margin-left:auto">收起</button></div>
     <div class="vbar">本次拜訪日 ${dmIn('vall0','x',iso(TODAY))} <button type="button" class="btn" data-vall="empty">套用到空白列</button><button type="button" class="btn" data-vall="all">套用到全部</button>
-      ${fi.length?`<button type="button" class="btn" data-vfind="1" title="選色表「${esc(fi[0].ver)}」">從選色表帶入（${fi.length} 項）</button>`:`<span class="muted" style="font-size:12px">選色表還沒有這個案子的材料</span>`}</div>
+      ${fi.length?`<button type="button" class="btn" data-vfind="1" title="選色表「${esc(fi[0].ver)}」">從選色表帶入（${fi.length} 項）</button>`:`<span class="muted" style="font-size:12px">選色表還沒有這個案子的材料</span>`}
+      ${FIND&&(FIND.projects||[]).length?`<label style="display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--sub)">選色表專案 <select data-vfp="1" style="font-size:12px;max-width:200px"><option value="">自動${(()=>{ const a=(FMAP[p]?null:finderProj(p)); return a?'（'+esc(a.name)+'）':''; })()}</option>${FIND.projects.map(x=>{ const c=(FIND.clients||[]).find(c=>c.id===x.clientId); return `<option value="${esc(x.id)}"${FMAP[p]===x.id?' selected':''}>${esc((c?c.name+'／':'')+x.name)}</option>`; }).join('')}</select></label>`:''}</div>
     <div class="tw"><table class="vt"><thead><tr><th>工地</th><th>區域</th><th>材料</th><th>拜訪日</th><th>預計使用</th><th>下單提醒日</th><th>提醒要做什麼</th><th>停產年月</th><th></th></tr></thead><tbody>
     ${rows.map((r,i)=>{ const late=r.eol&&r.rem&&r.rem.slice(0,7)>=r.eol;
       return `<tr><td><select data-vw="${i}">${sites.map(s=>`<option${s===r.w?' selected':''}>${esc(s)}</option>`).join('')}</select></td>
@@ -1213,7 +1221,8 @@ syncRem=function(p,r){ let it=r.iid&&ITEMS.find(x=>x.id===r.iid);
 onPB('input',e=>{ const el=e.target; if(el.classList&&el.classList.contains('ym')){ const d=el.value.replace(/\D/g,'').slice(0,6); el.value=d.length>4?d.slice(0,4)+'/'+d.slice(4):d; return; }
   if(!el.classList||!el.classList.contains('dm')) return; const d=el.value.replace(/\D/g,'').slice(0,8);
   el.value=d.length>6?`${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6)}`:d.length>4?`${d.slice(0,4)}/${d.slice(4)}`:d; });
-onPB('change',e=>{ const el=e.target, d=el.dataset||{}; const R=vOpen&&VISIT[vOpen]; if(!R) return;
+onPB('change',e=>{ const el=e.target, d=el.dataset||{}; if(!vOpen) return; const R=(VISIT[vOpen]??=[]);
+  if(d.vfp!==undefined){ e.stopImmediatePropagation(); if(el.value) FMAP[vOpen]=el.value; else delete FMAP[vOpen]; renderB(); return; }
   if(d.ve!==undefined){ e.stopImmediatePropagation(); const r=R[+d.ve], v=el.value.trim(); if(v&&!/^\d{4}\/(0[1-9]|1[0-2])$/.test(v)){ el.style.borderColor='var(--red)'; return; } r.eol=v?v.replace('/','-'):''; renderB(); return; }
   const k=['vz','vm','vd','vu','vr','vn'].find(k=>d[k]!==undefined); if(!k) return; e.stopImmediatePropagation(); const r=R[+d[k]];
   if(k==='vz') r.z=el.value.trim(); else if(k==='vm') r.m=el.value.trim(); else if(k==='vn') r.rn=el.value.trim();
