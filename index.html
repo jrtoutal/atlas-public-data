@@ -192,6 +192,7 @@ select.btn{color:var(--fg)}
 .wph{display:block;color:var(--sub);font-size:11.5px;margin-top:3px}
 .clipb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:var(--card);border:1px dashed var(--line2);border-radius:999px;padding:2px 4px 2px 10px;max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .edb{flex-wrap:wrap}
+[hidden]{display:none!important}
 .kdm{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:14px;line-height:1;cursor:default;text-shadow:0 0 2px var(--panel)}
 .ltrow{flex-wrap:wrap;align-items:center} .ltc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;flex:1 1 420px} .ltc label.chk{display:inline-flex!important;flex-direction:row;gap:4px;align-items:center;white-space:nowrap;margin:0;font-size:12px;color:var(--fg)} .ltc label.chk input[type=checkbox]{width:auto;margin:0}
 .ltc input.nday{width:36px!important;min-width:0;height:22px;padding:1px 4px!important;font:inherit;font-size:12px;border:1px solid var(--line2);border-radius:4px;background:var(--bg);color:var(--fg);text-align:center}
@@ -354,7 +355,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.8</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.10</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -970,10 +971,17 @@ function renderCal(){ GEV2.length=0;
   if(!pa.hidden) rA(); }
 function renderTodo(){ CAL.tasks.forEach(t=>{ const x=ITEMS.find(i=>i.id===t.id); if(!x) return; const d=tDate(t); if(x.d!==d){ x.d=d; x.over=!!d&&d<iso(TODAY)&&!x.done; SNAP[x.id]=sigOf(x); } }); const v=location.hash.slice(1)||'a'; (R[v]||R.a)(); }
 const GREM='r420';
-const gSig=t=>[tDate(t),t.title,t.status,GREM].join('｜');
+// 有時間的→Google 用那個時段（1 小時）；有區間的→Google 用整段整天；簽章加時間、區間、顏色，改了就重送
+const gTm=t=>String(t.tm||'').slice(0,5), gEnd=t=>t.end_on?String(t.end_on).slice(0,10):'';
+const gSig=t=>[tDate(t),gTm(t),gEnd(t),t.title,t.status,tagCol(t.tag),GREM,'v2'].join('｜');
+function gWhen(t,d){ const e=gEnd(t), tm=gTm(t);
+  if(e&&e>d) return {start:{date:d},end:{date:addDay(e,1)}};
+  if(tm){ const [h,m]=tm.split(':').map(Number), eh=Math.min(23,h+1), em=h>=23?59:m; const pad=n=>String(n).padStart(2,'0');
+    return {start:{dateTime:`${d}T${pad(h)}:${pad(m)}:00`,timeZone:'Asia/Taipei'},end:{dateTime:`${d}T${pad(eh)}:${pad(em)}:00`,timeZone:'Asia/Taipei'}}; }
+  return {start:{date:d},end:{date:addDay(d,1)}}; }
 function gBody(t){ const p=projOf(t), d=tDate(t), done=t.status==='完成';
   return {summary:(done?'✓ ':'')+t.title+(p&&p.n?'｜'+p.n:''), description:'帷幄待辦'+(p?'\n'+SITE+'cases.html?t='+p.k+'&id='+p.id:'\n'+SITE),
-    start:{date:d}, end:{date:addDay(d,1)}, colorId:done?'8':gcid(tagCol(t.tag)), transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
+    ...gWhen(t,d), colorId:done?'8':gcid(tagCol(t.tag)), transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:gTm(t)&&!(gEnd(t)>d)?60:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
 const tup=async(id,o)=>{ const {error}=await sb.from('tasks').update(o).eq('id',id); if(error) throw new Error(error.message); };
 async function gSync(quiet){ if(!gOk()||CAL.busy) return; CAL.busy=true; if(!quiet) gStat('同步中…',true);
   let add=0,upd=0,back=0,del=0,err=0;
@@ -983,9 +991,12 @@ async function gSync(quiet){ if(!gOk()||CAL.busy) return; CAL.busy=true; if(!qui
     for(const t of CAL.tasks){ if(t.gcal_id==='-') continue; const d=tDate(t), ev=t.gcal_id?evs[t.gcal_id]:null, sig=gSig(t);
       try{
         if(ev&&ev.status==='cancelled'){ await tup(t.id,{gcal_id:'-'}); t.gcal_id='-'; del++; continue; }
-        if(ev){ const gChanged=ev.updated!==t.gcal_at, aChanged=sig!==t.gcal_sig, gd=ev.start&&ev.start.date;
-          if(gChanged&&!aChanged&&gd&&gd!==d){ const due=gd+'T00:00:00+00:00'; t.due_at=due; const s2=gSig(t);
-            await tup(t.id,{due_at:due,gcal_sig:s2,gcal_at:ev.updated}); t.gcal_sig=s2; t.gcal_at=ev.updated; back++; continue; }
+        if(ev){ const gChanged=ev.updated!==t.gcal_at, aChanged=sig!==t.gcal_sig, st=ev.start||{}, en=ev.end||{};
+          // 在 Google 上改了日期／時間／區間 → 帶回帷幄
+          const gd=st.date||(st.dateTime?dIso(st.dateTime):''), gt=st.dateTime?new Date(st.dateTime).toTimeString().slice(0,5):'', ge=en.date&&addDay(en.date,-1)>gd?addDay(en.date,-1):'';
+          if(gChanged&&!aChanged&&gd&&(gd!==d||(TCOL&&(gt!==gTm(t)||ge!==gEnd(t))))){ const o={due_at:gd+'T00:00:00+00:00'}; if(TCOL){ o.tm=gt||null; o.end_on=ge||null; }
+            Object.assign(t,o); const s2=gSig(t); o.gcal_sig=s2; o.gcal_at=ev.updated;
+            await tup(t.id,o); t.gcal_sig=s2; t.gcal_at=ev.updated; const x=ITEMS.find(i=>i.id===t.id); if(x){ x.d=gd; if(TCOL){ x.tm=gt; x.e=ge; } SNAP[x.id]=sigOf(x); } back++; continue; }
           if(aChanged){ if(!d){ await gapi('calendars/primary/events/'+ev.id,{method:'DELETE'}); await tup(t.id,{gcal_id:null,gcal_sig:null,gcal_at:null}); t.gcal_id=null; del++; continue; }
             const r=await gapi('calendars/primary/events/'+ev.id,{method:'PATCH',body:JSON.stringify(gBody(t))}); await tup(t.id,{gcal_sig:sig,gcal_at:r.updated}); t.gcal_sig=sig; t.gcal_at=r.updated; upd++; }
           continue; }
@@ -1011,7 +1022,7 @@ function aExtras(){
 function newForm(){ const ps=Object.keys(PNAME).filter(p=>PACT[p]||PKIND[p]==='ur');
   return `<div class="edw" role="dialog" aria-label="新增"><form class="ed" id="anF"><h3>新增</h3>
     <label>案件<select id="aP"><option value="">不掛案件</option>${ps.map(p=>`<option>${esc(p)}</option>`).join('')}<option value="__new">＋ 新增案件…</option></select></label>
-    <div class="edr" id="aNewP" hidden><label>案名<input id="aPN" placeholder="耕青禾大樓新建工程" autocomplete="off"></label><label>簡稱<input id="aPS" placeholder="中山F" autocomplete="off"></label></div>
+    <div id="aNewP" hidden><div class="edr"><label>新案件案名<input id="aPN" placeholder="耕青禾大樓新建工程" autocomplete="off"></label><label>簡稱<input id="aPS" placeholder="中山F" autocomplete="off"></label></div><small class="muted">清單裡沒有的案子才要填；建好之後案件中心也會有這個案子</small></div>
     <label>標籤<select id="aT">${tagOpts(OTHER[0]||'')}</select></label>
     <label>內容<input id="aN" placeholder="要做什麼" autocomplete="off"></label>
     <label>窗口${whoBox('aW',null)}</label>
@@ -1214,9 +1225,19 @@ onPB('click',e=>{ const b=e.target.closest('button'); if(!b||!vOpen) return; con
 document.addEventListener('click',e=>{ const b=e.target.closest('button[data-zoom]'); if(!b) return; e.stopImmediatePropagation(); cZoom=+b.dataset.zoom; renderC(); },true);
 
 // ── v1.8：日期一律直接打 8 碼（20261208），打滿自動變 2026-12-08 ──
-document.addEventListener('input',e=>{ const el=e.target; if(!el.dataset||!el.dataset.d8) return; const v=el.value.trim();
-  if(/^\d{8}$/.test(v)){ const x=`${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6)}`; if(isNaN(Date.parse(x))){ el.style.borderColor='var(--red)'; return; } el.value=x; el.style.borderColor=''; }
-  else el.style.borderColor=/^\d{4}-\d{2}-\d{2}$/.test(v)||v===''?'':'var(--amber)'; },true);
+// 日期規則（全站統一）：存檔一律 2026-12-08，畫面一律顯示 2026/12/08，輸入直接打 8 碼
+// 日期格的 .value 讀出來永遠是 2026-12-08（程式照舊用），畫面上看到的是 2026/12/08
+const _iv=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+const d8Iso=r=>{ const d=String(r||'').replace(/\D/g,''); return d.length===8?`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6)}`:String(r||''); };
+const d8Sl=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)?v.replace(/-/g,'/'):v;
+function d8patch(el){ if(el._d8) return; el._d8=1; Object.defineProperty(el,'value',{configurable:true,
+  get(){ const r=_iv.get.call(this).trim(); return /^\d{4}[\/-]\d{2}[\/-]\d{2}$/.test(r)||/^\d{8}$/.test(r)?d8Iso(r):r; },
+  set(v){ _iv.set.call(this,d8Sl(String(v??''))); }}); _iv.set.call(el,d8Sl(_iv.get.call(el))); }
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.nodeType!==1) return; if(n.matches&&n.matches('input[data-d8]')) d8patch(n); n.querySelectorAll&&n.querySelectorAll('input[data-d8]').forEach(d8patch); }))).observe(document.documentElement,{childList:true,subtree:true});
+document.querySelectorAll('input[data-d8]').forEach(d8patch);
+document.addEventListener('input',e=>{ const el=e.target; if(!el.dataset||!el.dataset.d8) return; d8patch(el); const v=_iv.get.call(el).trim();
+  if(/^\d{8}$/.test(v)){ const x=d8Iso(v); if(isNaN(Date.parse(x))){ el.style.borderColor='var(--red)'; return; } _iv.set.call(el,d8Sl(x)); el.style.borderColor=''; }
+  else el.style.borderColor=/^\d{4}\/\d{2}\/\d{2}$/.test(v)||v===''?'':'var(--amber)'; },true);
 document.addEventListener('focusin',e=>{ const el=e.target; if(el.dataset&&el.dataset.d8&&el.value) setTimeout(()=>{ try{ el.select(); }catch(_){} },0); });
 
 
