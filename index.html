@@ -355,7 +355,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.10</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.11</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -975,10 +975,12 @@ const GREM='r420';
 const gTm=t=>String(t.tm||'').slice(0,5), gEnd=t=>t.end_on?String(t.end_on).slice(0,10):'';
 const gSig=t=>[tDate(t),gTm(t),gEnd(t),t.title,t.status,tagCol(t.tag),GREM,'v2'].join('｜');
 function gWhen(t,d){ const e=gEnd(t), tm=gTm(t);
-  if(e&&e>d) return {start:{date:d},end:{date:addDay(e,1)}};
+  // PATCH 是合併：整天↔有時間切換時，要把另一種明確設成 null，不然 Google 會拒絕（兩種同時存在）
+  const AD=(a,b)=>({start:{date:a,dateTime:null,timeZone:null},end:{date:b,dateTime:null,timeZone:null}});
+  if(e&&e>d) return AD(d,addDay(e,1));
   if(tm){ const [h,m]=tm.split(':').map(Number), eh=Math.min(23,h+1), em=h>=23?59:m; const pad=n=>String(n).padStart(2,'0');
-    return {start:{dateTime:`${d}T${pad(h)}:${pad(m)}:00`,timeZone:'Asia/Taipei'},end:{dateTime:`${d}T${pad(eh)}:${pad(em)}:00`,timeZone:'Asia/Taipei'}}; }
-  return {start:{date:d},end:{date:addDay(d,1)}}; }
+    return {start:{date:null,dateTime:`${d}T${pad(h)}:${pad(m)}:00`,timeZone:'Asia/Taipei'},end:{date:null,dateTime:`${d}T${pad(eh)}:${pad(em)}:00`,timeZone:'Asia/Taipei'}}; }
+  return AD(d,addDay(d,1)); }
 function gBody(t){ const p=projOf(t), d=tDate(t), done=t.status==='完成';
   return {summary:(done?'✓ ':'')+t.title+(p&&p.n?'｜'+p.n:''), description:'帷幄待辦'+(p?'\n'+SITE+'cases.html?t='+p.k+'&id='+p.id:'\n'+SITE),
     ...gWhen(t,d), colorId:done?'8':gcid(tagCol(t.tag)), transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:gTm(t)&&!(gEnd(t)>d)?60:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
