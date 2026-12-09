@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ATLAS 型錄 v1.59</title>
+<title>ATLAS 型錄 v1.60</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Mono&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--indigo:#7b8cff;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -115,7 +115,7 @@ table.mx{width:100%;border-collapse:collapse;font-size:12px}.mx th{font-weight:5
     <div class="fg"><label>面感</label><select id="fFin"><option value="">全部</option></select></div>
     <div class="fg"><label>厚度 /mm</label><select id="fTh"><option value="">全部</option></select></div>
     <div class="fg"><label>風格分類</label><select id="fCat"><option value="">全部</option></select></div>
-    <div class="fg" id="fgSt"><label>狀態</label><div class="strow"><select id="fSt"></select><span id="fStCk"><label class="ck" title="出完不補"><input type="checkbox" id="fLtd"> ＋限量</label><label class="ck" title="原廠有、我們沒進（含系統建過編號、要等貨的款）"><input type="checkbox" id="fFut"> ＋期貨</label></span></div></div>
+    <div class="fg" id="fgSt"><label>狀態</label><div class="strow"><select id="fSt"></select><span id="fStCk"><label class="ck" title="出完不補"><input type="checkbox" id="fLtd"> ＋限量</label><label class="ck" title="原廠有、我們沒進（含系統建過編號、要等貨的款）"><input type="checkbox" id="fFut"> ＋期貨</label><label class="ck" title="新睦豐進口品：面積比 60×60 小的尺寸（30×60、20×120、馬賽克…）預設不顯示；用搜尋找料號時不受影響"><input type="checkbox" id="fSmall"> ＋小尺寸</label></span></div></div>
     <div class="fg" id="fgGreen"><label>綠建材</label><select id="fGreen"><option value="">全部</option><option value="any">綠建材標章</option><option value="再生">再生綠建材</option><option value="高性能">高性能綠建材</option></select></div>
     <div class="fg"><label id="fSlipLab">防滑性</label><select id="fSlip"></select></div>
     <div class="fg"><label>&nbsp;</label><button class="btn sm" id="fDef">回預設</button> <button class="btn sm" id="fClear">全部顯示</button> <button class="btn sm" id="revAll" hidden>全部通過</button></div>
@@ -178,7 +178,14 @@ const serSort=(a,b)=>(isCJK(a)?1:0)-(isCJK(b)?1:0)||(isCJK(a)?serKey(a).localeCo
 const serTag=rows=>{ const ss=rows.filter(bnfRow).map(r=>rst(r)); if(!ss.length) return ''; if(ss.every(x=>x==='停產')) return '停產'; if(ss.every(x=>x==='限量'||x==='停產')) return '限量'; if(!ss.includes('入庫')&&!ss.includes('限量')) return '期貨'; return ''; };
 const th=x=>String(x||'').replace(/mm/ig,'').trim();   // 8 與 8mm 視為同一個
 const pairsOf=r=>r.pairs||(()=>{ const zs=noSize(r)?['']:(sizesOf(r).length?sizesOf(r):['']), ts=(th(r.thickness)||'').split('／'); return zs.flatMap(z=>ts.map(t=>[z,t])); })();   // 尺寸×厚度（原廠列各尺寸厚度不同，國產／入庫列通常一組）
-const pairHit=(r,sz,t)=>pairsOf(r).some(([z,x])=>(!sz||z===sz)&&(!t||x===t));
+// 小尺寸（2026-12-08 與國貿討論）：新睦豐進口品面積比 60×60 小的，進口成本太高、國內沒人買 → 預設不顯示，勾「＋小尺寸」才出現；資料不刪
+const szCm=z=>{ const k=szKey(z); if(k[0]===9e9) return null; const f=Math.max(k[0],k[1])>400?0.1:1; return [k[0]*f,k[1]*f]; };   // 超過 400 當 mm
+const isSmallSz=z=>{ const c=szCm(z); return !!c&&c[0]*c[1]<58*58; };   // 59.5×59.5 這種名目 60×60 的算 60×60
+const SM=()=>!($('#fSmall')&&$('#fSmall').checked);
+const bnfImp=r=>!!r&&(r._fp||bnfRow(r));
+const smallRow=r=>{ if(!bnfImp(r)||noSize(r)) return false; const zs=sizesOf(r).filter(z=>szCm(z)); return zs.length>0&&zs.every(isSmallSz); };
+const pairsV=r=>SM()&&bnfImp(r)?pairsOf(r).filter(([z])=>!isSmallSz(z)):pairsOf(r);
+const pairHit=(r,sz,t)=>pairsV(r).some(([z,x])=>(!sz||z===sz)&&(!t||x===t));
 const sizesOf=r=>String(r.size||'').split(/\s*[|｜,，／\/]\s*/).map(x=>x.trim()).filter(Boolean);   // 「150x150 | 75x150」拆成兩個尺寸
 const szKey=z=>{ const m=String(z).match(/([\d.]+)\s*[xX×*]\s*([\d.]+)/); return m?[+m[1],+m[2]]:[9e9,9e9]; }; const szSort=(a,b)=>{ const [a1,a2]=szKey(a),[b1,b2]=szKey(b); return a1-b1||a2-b2||String(a).localeCompare(String(b)); };
 const noSize=r=>/陶磚/.test(r.category||'')||r.brand==='Sannini';   // 外牆乾掛陶磚不列尺寸／厚度
@@ -279,7 +286,7 @@ async function revApprove(rows){ const pk=rows.filter(r=>!r._fp&&r.review==='待
 const revBox=g=>{ const ps=g.rows.filter(isPend); if(!ps.length) return ''; return `<div class="hint" style="color:var(--amber);border:1px solid var(--amber);border-radius:8px;padding:6px 10px;margin:6px 0">待確認：${ps.map(r=>esc((r._fp?'':(r.model+' '+(r.size||'')+'：'))+(r.review_why||'新型號'))).join('；')} <button class="btn sm" id="revOk">通過</button> <span class="st" id="revMsg"></span></div>`; };
 const onlyOk=(r,f)=>!f.only||(f.only==='dom')===(!r._fp&&!bnfRow(r));
 const fScope=()=>({...stMap($('#fSt').value),ltd:$('#fLtd').checked,fq:$('#fFut').checked,fut:$('#fFut').checked});
-const rowOk=(r,f,dom)=>{ if(f.st==='待確認') return isPend(r); if(isPend(r)) return false; if(r._fp) return f.fut&&(!f.st||f.st==='入庫'); const z=rst(r);
+const rowOk=(r,f,dom)=>{ if(f.st==='待確認') return isPend(r); if(isPend(r)) return false; if(SM()&&smallRow(r)) return false; if(r._fp) return f.fut&&(!f.st||f.st==='入庫'); const z=rst(r);
   if(z==='期貨') return f.fq&&(!f.st||f.st==='入庫');      /* 期貨（我們有、要等貨）、原廠期貨：沒勾就不出現，連「全部」也一樣 */
   if(!f.st) return true; if(dom) return f.st==='停產'?z==='停產':f.st==='客訂'?z==='客訂':z!=='停產';
   return z===f.st||(f.ltd&&f.st==='入庫'&&z==='限量')||(f.st==='入庫'&&(z==='限量'||z==='停產')&&openUse(r).length>0); };
@@ -319,8 +326,8 @@ function onBrand(keep){ const rs0=ROWS.filter(r=>(V===ALL||(r.vendor||r.source)=
 let SZTH_RS=[];
 function fillSzTh(){ const rs=SZTH_RS, t=$('#fTh').value, z=$('#fSz').value, opt=(id,vals)=>{ const c=$(id).value; $(id).innerHTML='<option value="">全部</option>'+vals.map(v=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(v)}</option>`).join(''); };
   const ok=r=>!/陶磚/.test(r.category||'')&&r.brand!=='Sannini';
-  opt('#fSz',[...new Set(rs.filter(r=>!noSize(r)).flatMap(r=>pairsOf(r).filter(([a,b])=>a&&(!t||b===t)).map(p=>p[0])))].sort(szSort));      /* 先選厚度：只列有這個厚度的尺寸 */
-  opt('#fTh',[...new Set(rs.filter(ok).flatMap(r=>pairsOf(r).filter(([a,b])=>b&&(!z||a===z)).map(p=>p[1])))].sort((a,b)=>parseFloat(a)-parseFloat(b)));      /* 先選尺寸：只列有這個尺寸的厚度 */ }
+  opt('#fSz',[...new Set(rs.filter(r=>!noSize(r)).flatMap(r=>pairsV(r).filter(([a,b])=>a&&(!t||b===t)).map(p=>p[0])))].sort(szSort));      /* 先選厚度：只列有這個厚度的尺寸 */
+  opt('#fTh',[...new Set(rs.filter(ok).flatMap(r=>pairsV(r).filter(([a,b])=>b&&(!z||a===z)).map(p=>p[1])))].sort((a,b)=>parseFloat(a)-parseFloat(b)));      /* 先選尺寸：只列有這個尺寸的厚度 */ }
 function onSeries(){ const rs=scoped(cur()); const opt=(id,vals,lab)=>{ const c=$(id).value; $(id).innerHTML='<option value="">全部</option>'+vals.map(v=>Array.isArray(v)?v:[v,v]).map(([v,t])=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(t)}</option>`).join(''); };
   SZTH_RS=rs; fillSzTh(); { const fs=[...new Set(rs.flatMap(r=>r.fins||[r.finish]).filter(Boolean))].sort((a,b)=>finOrd(a)-finOrd(b)), c=$('#fFin').value, o=a=>a.map(v=>`<option value="${esc(v)}"${v===c?' selected':''}>${esc(v)}</option>`).join(''), d=fs.filter(x=>FIN4.includes(x)), m=fs.filter(x=>!FIN4.includes(x));      /* 前面國產四類，後面新睦豐用語 */
     $('#fFin').innerHTML='<option value="">全部</option>'+(d.length&&m.length?`<optgroup label="國產">${o(d)}</optgroup><optgroup label="進口（新睦豐）">${o(m)}</optgroup>`:o(fs)); }
@@ -382,11 +389,12 @@ function fpTex(g){ const fpo=g.rows.every(x=>x._fp); return texOf(fpOf(g).filter
 function factoryBox(g){ if(g.dom){ const ms=g.rows.filter(r=>!r.hidden&&((r.extra||{}).faces||[]).length); if(!ms.length) return '';   // 國產：全模面比照 BNF 的原廠紋理，放在入庫型號表格下面橫排
     return ms.map(r=>`${ms.length>1?`<div class="hint" style="margin:8px 0 0">${esc(nm(r.model))} ${esc(r.size||'')} · ${r.extra.faces.length} 張</div>`:''}<div class="thumbs" style="margin-top:6px">${r.extra.faces.map((u,i)=>`<div class="t" style="background-image:url('${esc(faceThumb(u))}')" data-lb="${esc(u)}" data-cap="${esc(nm(r.model))} 紋理 ${i+1}"><i>紋理 ${i+1}</i></div>`).join('')}</div>`).join(''); } const fp=fpOf(g); if(!fp.length) return '<div class="hint" style="margin-top:8px">原廠其他規格：尚無原廠資料（'+(g.brand==='Graniti Fiandre'?'原廠官網沒有這一款，或還沒跑 <code>py atlas_crawler.py fiandre --upload</code>':'此品牌轉接器尚未做')+'）</div>';
   const fpo=g.rows.every(x=>x._fp); const have=r=>!fpo&&g.rows.some(p=>fpMatch(p,[r]));
-  const rows=fp.filter(r=>!isAcc(r)).sort((a,b)=>szSort(b.size,a.size)||String(a.finish).localeCompare(String(b.finish))); if(!rows.length) return '';   // 踢腳、階梯等配件不列
+  const all0=fp.filter(r=>!isAcc(r)), rows=all0.filter(r=>!(SM()&&isSmallSz(r.size))).sort((a,b)=>szSort(b.size,a.size)||String(a.finish).localeCompare(String(b.finish))), nSmall=all0.length-rows.length; if(!rows.length) return '';   // 踢腳、階梯等配件不列
   const n={have:rows.filter(have).length,disc:rows.filter(r=>r.discontinued).length}; const rest=rows.length-n.have;
   const tr=r=>{ const h=have(r); return `<tr class="${h?'':'fxr'}" style="${h?'':'opacity:.7'}"><td>${esc(r.size||'')}</td><td>${esc(r.thickness||'')}</td><td>${esc(finBNF(r.finish)||FIN_ZH[r.finish]||r.finish||'')}<small style="color:var(--muted)"> ${(finBNF(r.finish)||FIN_ZH[r.finish])?esc(r.finish):''}${r.article_type?' · '+esc(r.article_type):''}</small></td><td class="mono">${esc(r.code)||'<span style="color:var(--muted)">官網無料號</span>'}</td><td>${esc(r.variant||'')}</td><td>${r.gone_on?`<span class="tag ltd" title="最後出現 ${esc(r.last_seen||'')}">官網已下架</span>`:r.discontinued?'<span class="tag ltd">原廠停產</span>':h?'<span class="tag imp">入庫</span>':(fpo?'<span class="tag fut">可訂</span>':'<span class="tag">未進</span>')}</td></tr>`; };
   return `<div style="margin-top:12px"><h3>原廠完整規格<span class="c">${rows.length} 個料號 · 入庫 ${n.have}${n.disc?' · 原廠停產 '+n.disc:''}${rows[0].v_grade?' · 色差 '+esc(rows[0].v_grade):''} · <a href="${esc(rows[0].source_url||'#')}" target="_blank">原廠頁 ↗</a></span></h3>
   <table class="vt${FX_OPEN?' fxopen':''}"><tr><th>尺寸 cm</th><th>厚/mm</th><th>面感</th><th>原廠料號</th><th>系列</th><th>狀態</th></tr>${rows.filter(have).map(tr).join('')}${rows.filter(r=>!have(r)).map(tr).join('')}</table>
+  ${nSmall?`<div class="hint" style="margin-top:6px">另有 ${nSmall} 個比 60×60 小的規格沒有列出（左邊勾「＋小尺寸」可以看）</div>`:''}
   ${rest?`<a href="#" id="fxTgl" class="hint" style="display:block;margin:6px 0 0;color:var(--teal2)">${FX_OPEN?'▴ 收起':'▾ 展開'}${fpo?'原廠可訂的':'我們沒進的'} ${rest} 個規格</a>`:''}
   ${!FP_FULL?'<div class="hint" style="margin-top:6px">原廠紋理圖載入中…（幾秒內會自己出現；一直沒出現請重新整理）</div>':`<div class="thumbs" style="margin-top:6px">${texOf(rows,have).map((u,i)=>`<div class="t" style="background-image:url('${esc(u)}');position:relative" data-lb="${esc(u)}" data-cap="原廠紋理 ${i+1}"><i>紋理 ${i+1}</i><span class="x" data-fdel="${esc(u)}" title="移除這張（抓錯）" style="position:absolute;top:2px;right:4px;background:rgba(0,0,0,.55);border-radius:4px;padding:0 5px">✕</span></div>`).join('')}<div class="t" data-fadd="1" title="貼原廠圖片網址" style="display:flex;align-items:center;justify-content:center;border:1px dashed var(--border2);color:var(--sub);cursor:pointer">＋ 加圖</div></div>`}</div>`; }
 async function fpSetTextures(g,arr){ const fp=fpOf(g); if(!fp.length) return; const {error}=await sb.from('factory_products').update({textures:arr,image_url:arr[0]||null,note:'tex-edited'}).in('key',fp.map(r=>r.key)); if(error){ alert('存檔失敗：'+error.message); return; } fp.forEach(r=>{ r.textures=arr; r.image_url=arr[0]||null; r.note='tex-edited'; }); renderSide(); }
@@ -549,8 +557,8 @@ function bindSide(g,st){
   document.querySelectorAll('[data-doc]').forEach(a=>a.addEventListener('click',async e=>{ e.preventDefault(); const {data,error}=await sb.storage.from('catalog-docs').createSignedUrl(a.dataset.doc,600); if(error){ alert(error.message); return; } window.open(data.signedUrl,'_blank'); }));
   document.querySelectorAll('[data-deldoc]').forEach(x=>x.addEventListener('click',async()=>{ if(!confirm('移除這份文件？')) return; const id=+x.dataset.deldoc; const d=DOCS.find(k=>k.id===id); await sb.storage.from('catalog-docs').remove([d.path]); await sb.from('product_docs').delete().eq('id',id); DOCS=DOCS.filter(k=>k.id!==id); renderSide(); })); }
 ['q','fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).addEventListener('input',()=>{ if(id==='fTh'||id==='fSz') fillSzTh(); SEL=null; render(); }));
-['fSt','fLtd','fFut'].forEach(id=>$('#'+id).addEventListener('input',()=>{ SEL=null; onBrand(true); }));   /* 狀態範圍變了，尺寸／厚度／面感／系列的選項跟著重列 */
-const DEF=()=>{ ['fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).value=''); $('#fSt').value='常態'; $('#fLtd').checked=false; $('#fFut').checked=false; };   // 預設只看「常態品牌 × 入庫」
+['fSt','fLtd','fFut','fSmall'].forEach(id=>$('#'+id).addEventListener('input',()=>{ SEL=null; onBrand(true); }));   /* 狀態範圍變了，尺寸／厚度／面感／系列的選項跟著重列 */
+const DEF=()=>{ ['fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).value=''); $('#fSt').value='常態'; $('#fLtd').checked=false; $('#fFut').checked=false; $('#fSmall').checked=false; };   // 預設只看「常態品牌 × 入庫」
 $('#revAll').addEventListener('click',async()=>{ const rows=groups().flatMap(g=>g.rows.filter(isPend)); if(!rows.length||!confirm(`這 ${rows.length} 個待確認的型號都已核對，全部通過、顯示在型錄？`)) return; const e=await revApprove(rows); if(e){ alert(/review/.test(e)?'請先跑 supabase_68_review.sql':e); return; } onVendor(); render(); });
 $('#fClear').addEventListener('click',()=>{ ['fSt','fFin','fTh','fSz','fCat','fGreen','fSlip'].forEach(id=>$('#'+id).value=''); if(![...$('#fSt').options].some(o=>o.value==='')) $('#fSt').value='常態';   /* 國產只有常態／停產兩項 */
   $('#fLtd').checked=false; $('#fFut').checked=true; onBrand(true); });
