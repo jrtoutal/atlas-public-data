@@ -278,6 +278,10 @@ select.btn{color:var(--fg)}
 .stp i.main{background:var(--gold);height:7px} .stp i.on{opacity:.45}
 .vbtn{font:inherit;font-size:11.5px;padding:2px 8px;margin:4px 0;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--sub);cursor:pointer} .vbtn:hover{color:var(--gold);border-color:var(--gold)}
 .lrh{cursor:pointer} .lrh:hover b{color:var(--gold)}
+.bfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px} .bfbar input,.bfbar select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--fg)} .bfbar #bfQ{flex:1 1 180px;max-width:260px}
+.bfck{display:inline-flex;gap:5px;align-items:center;font-size:13px;cursor:pointer}
+.lgrp{display:flex;gap:8px;align-items:center;text-align:left;font:inherit;font-size:13px;padding:7px 8px;margin-top:6px;border:0;border-bottom:1px solid var(--line2);background:var(--card);color:var(--fg);cursor:pointer;border-radius:6px 6px 0 0} .lgrp small{color:var(--sub)} .lgrp:hover b{color:var(--gold)}
+.lrh.idle{flex-direction:row;align-items:center;gap:8px;padding:6px 10px 6px 0} .lcell.idle{min-height:0;flex-direction:row;align-items:center;gap:8px;font-size:12px;padding:6px 8px}
 .vbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;margin:0 0 8px}
 .vt input{width:100%;min-width:90px;font:inherit;font-size:12.5px;padding:4px 6px;border:1px solid var(--line2);border-radius:6px;background:var(--bg);color:var(--fg)}
 .vt input.ym{width:76px;min-width:76px}
@@ -357,7 +361,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.13</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.15</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -539,19 +543,33 @@ const conStage=()=>(TAGS.find(t=>t.afterCon)||{}).g||GRPS[Math.min(3,GRPS.length
 function renderB(){ renderB8(); }
 function renderB8(){
   const items=ITEMS.filter(x=>!x.done&&!OTHER.includes(x.tag));
-  const projs=Object.keys(PMAIN).filter(p=>PACT[p]);
+  const projs0=Object.keys(PMAIN).filter(p=>PACT[p]);
+  // v1.15 看板篩選＋分組：建商／主階段／搜尋／只看有狀況的；分組可收合；沒有進行中工作的案子收成一行
+  const t0=iso(TODAY), cliOf=p=>PCLI[p]||'（未填業主）', hotOf=p=>items.some(x=>x.p===p&&(x.over||x.wait||(x.d&&x.d>=t0&&x.d<=addD(t0,2))));
+  const fq=bF.q.trim().toLowerCase(), filtering=!!(fq||bF.cli||bF.st||bF.hot);
+  const projs=projs0.filter(p=>(!fq||(p+' '+(PCLI[p]||'')+' '+((JC.find(j=>pnm(j)===p)||{}).name||'')).toLowerCase().includes(fq))&&(!bF.cli||cliOf(p)===bF.cli)&&(!bF.st||PMAIN[p]===bF.st)&&(!bF.hot||hotOf(p)));
   const chip=x=>{ const t=TAGS.find(t=>t.n===x.tag)||{}; const noCon=t.afterCon&&!PCON[x.p];
     return `<div class="lc ${x.over?'red':x.wait?'amber':''}${flash===x.id?' new':''}" draggable="true" data-lid="${x.id}" title="點一下修改">
     <div class="lt"><i class="dot ${tagCol(x.tag,x)}"></i>${esc(x.tag)}${x.who?`・${esc(x.who)}`:''}${x.cid&&CTS[x.cid]?`・${esc(CTS[x.cid].name)}`:''}<span class="num">${esc(when(x))}</span></div><div>${esc(x.t)}</div>
     ${x.over?'<span class="why" style="color:var(--red)">⚠ 逾期</span>':''}${x.wait?`<span class="why" style="color:var(--blue)">⏳ ${esc(wl(x.wait))}</span>`:''}${noCon?'<span class="why">⚠ 合約還沒確認</span>':''}
     <div class="acts"><button type="button" data-ldone="${x.id}">✓ 完成${t.gate?'→合約確認':t.next?'→'+esc(t.next):''}</button>${x.tag==='工地拜訪表'?`<button type="button" data-vopen="${esc(x.p)}">開啟拜訪表</button>`:''}</div></div>`; };
-  const rows=projs.map(p=>{ const xs=items.filter(x=>x.p===p); const act=new Set(xs.map(stageOf)); const c=PCON[p];
+  const rowOf1=p=>{ const xs=items.filter(x=>x.p===p); const act=new Set(xs.map(stageOf)); const c=PCON[p];
+    if(!xs.length&&!filtering&&!bF.open.has(p)&&vOpen!==p) return `<div class="lrh idle"><b>${esc(p)}</b><small>${esc(PCLI[p]||'')}・${esc(PMAIN[p]||'')}</small></div><div class="lcell idle" style="grid-column:2/-1"><span class="muted">沒有進行中的工作</span><button type="button" class="vbtn" data-bopen="${esc(p)}">展開</button><button type="button" class="vbtn" data-vopen="${esc(p)}">📋 拜訪表${(VISIT[p]||[]).length?`（${VISIT[p].length}）`:''}</button></div>`;
     return `<div class="lrh"><b>${esc(p)}</b><small>${esc(PCLI[p]||'')}${PCRE[p]?`・建立 ${md(PCRE[p])}`:''}</small>
       <a href="cases.html?t=jc&id=${PID[p]||''}" style="font-size:11px;color:var(--sub)">案件中心 →</a><label class="msg2">主階段<select data-pm="${esc(p)}">${GRPS.map(g=>`<option${PMAIN[p]===g?' selected':''}>${g}</option>`).join('')}</select></label>
       <button type="button" class="vbtn" data-vopen="${esc(p)}" title="工地拜訪表：材料、拜訪日、預計使用、下單提醒、停產年月">📋 拜訪表${(VISIT[p]||[]).length?`（${VISIT[p].length}）`:''}</button><div class="stp">${GRPS.map(g=>`<i class="${PMAIN[p]===g?'main c-'+GCOL[g]:act.has(g)?'on c-'+GCOL[g]:''}" title="${g}${PMAIN[p]===g?'（主階段）':act.has(g)?'（有進行中）':''}"></i>`).join('')}</div>
       <small>${xs.length} 件進行中・${act.size} 條線${c?`<br><span style="color:var(--teal)">✓ 已簽約 ${md(c.d)}・${c.term}</span>`:''}</small></div>
-      ${GRPS.map(g=>`<div class="lcell${PMAIN[p]===g?' mainc':''}" data-lp="${esc(p)}" data-lg="${esc(g)}">${xs.filter(x=>stageOf(x)===g).sort(byOrd).map(chip).join('')}<button type="button" class="cadd" data-cadd="${esc(p)}|${esc(g)}" aria-label="在 ${esc(p)} ${esc(g)} 新增">＋</button></div>`).join('')}`; }).join('');
-  const kp=[[projs.length,'建材專案','teal'],[items.length,'進行中的工作項目','teal'],[items.filter(x=>x.over).length,'逾期','red'],[items.filter(x=>x.wait).length,'等回覆','blue'],[items.filter(x=>(TAGS.find(t=>t.n===x.tag)||{}).afterCon&&!PCON[x.p]).length,'合約未確認就開工','amber'],[Object.keys(PCON).filter(p=>PMAIN[p]).length,'已簽約','zero']];
+      ${GRPS.map(g=>`<div class="lcell${PMAIN[p]===g?' mainc':''}" data-lp="${esc(p)}" data-lg="${esc(g)}">${xs.filter(x=>stageOf(x)===g).sort(byOrd).map(chip).join('')}<button type="button" class="cadd" data-cadd="${esc(p)}|${esc(g)}" aria-label="在 ${esc(p)} ${esc(g)} 新增">＋</button></div>`).join('')}`; };
+  const gkey=p=>bF.grp==='cli'?cliOf(p):bF.grp==='st'?(PMAIN[p]||'（未設階段）'):'';
+  const gks=bF.grp==='none'?['']:[...new Set(projs.map(gkey))].sort((a,b)=>bF.grp==='st'?GRPS.indexOf(a)-GRPS.indexOf(b):(a==='（未填業主）')-(b==='（未填業主）')||a.localeCompare(b,'zh-Hant'));
+  const rows=gks.map(k=>{ const ps=projs.filter(p=>bF.grp==='none'||gkey(p)===k); if(bF.grp==='none') return ps.map(rowOf1).join('');
+    const xs=items.filter(x=>ps.includes(x.p)), ov=xs.filter(x=>x.over).length, wt=xs.filter(x=>x.wait).length, shut=bF.shut.has(k)&&!filtering;
+    return `<button type="button" class="lgrp" data-bgrp="${esc(k)}" aria-expanded="${!shut}" style="grid-column:1/-1">${shut?'▸':'▾'} ${bF.grp==='st'?`<i class="dot ${GCOL[k]||''}"></i>`:''}<b>${esc(k)}</b><small>${ps.length} 案・${xs.length} 件進行中${ov?`・<span style="color:var(--red)">${ov} 逾期</span>`:''}${wt?`・<span style="color:var(--blue)">${wt} 等回覆</span>`:''}</small></button>${shut?'':ps.map(rowOf1).join('')}`; }).join('')||`<div class="muted" style="grid-column:1/-1;padding:14px">沒有符合篩選的案子</div>`;
+  const clis=[...new Set(projs0.map(cliOf))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+  const bfBar=`<div class="bfbar"><input id="bfQ" value="${esc(bF.q)}" placeholder="搜尋案名、簡稱、業主" autocomplete="off"><select id="bfCli" aria-label="業主"><option value="">全部業主</option>${clis.map(c=>`<option${c===bF.cli?' selected':''}>${esc(c)}</option>`).join('')}</select><select id="bfSt" aria-label="主階段"><option value="">全部主階段</option>${GRPS.map(g=>`<option${g===bF.st?' selected':''}>${esc(g)}</option>`).join('')}</select><label class="bfck"><input type="checkbox" id="bfHot"${bF.hot?' checked':''}> 只看有狀況的</label>
+    <span class="seg" role="group" aria-label="分組">${[['cli','依業主'],['st','依主階段'],['none','不分組']].map(([k,l])=>`<button type="button" data-bgm="${k}" aria-pressed="${bF.grp===k}">${l}</button>`).join('')}</span>
+    <span class="muted" style="font-size:12px">${filtering?`符合 ${projs.length}／${projs0.length} 案 <button type="button" class="vbtn" data-bfclr="1">清除篩選</button>`:`${projs0.length} 案`}</span></div>`;
+  const kp=[[projs0.length,'建材專案','teal'],[items.length,'進行中的工作項目','teal'],[items.filter(x=>x.over).length,'逾期','red'],[items.filter(x=>x.wait).length,'等回覆','blue'],[items.filter(x=>(TAGS.find(t=>t.n===x.tag)||{}).afterCon&&!PCON[x.p]).length,'合約未確認就開工','amber'],[Object.keys(PCON).filter(p=>PMAIN[p]).length,'已簽約','zero']];
   const nc=newCase||{name:'',cli:'',st:GRPS[0],d:iso(TODAY)};
   pb.innerHTML=`
   <div class="kpis">${kp.map(([n,l,c])=>`<div class="kpi ${n?c:'zero'}"><div class="n num">${n}</div><div class="l">${l}</div></div>`).join('')}</div>
@@ -565,6 +583,7 @@ function renderB8(){
     </form></div>
   <div class="panel" style="margin-top:12px"><div class="ph"><h2>建材專案</h2><span style="font-size:12px;color:var(--sub)">拖卡片到同一列別的階段；「拜訪」是各階段通用，拖到哪就算哪個階段</span>
     <button type="button" class="btn" id="bSetBtn" style="margin-left:auto">⚙ 階段與標籤設定</button></div>
+    ${bfBar}
     <div class="tw"><div class="lane" style="grid-template-columns:190px repeat(${GRPS.length},minmax(160px,1fr))">
       <span></span>${GRPS.map(g=>`<div class="lgh"><i class="dot ${GCOL[g]}"></i>${esc(g)}<small>${TAGS.filter(t=>t.g===g).map(t=>esc(t.n)).join('・')}</small></div>`).join('')}
       ${rows}
@@ -902,8 +921,10 @@ async function loadAll(){
 }
 
 // ── 存檔：每次畫面重畫後比對，有變才寫 ──
-let pTimer=null, pBusy=false;
+let pTimer=null, pBusy=false, LASTSAVE='';
 function queueP(){ clearTimeout(pTimer); pTimer=setTimeout(persist,700); }
+const dirty=()=>{ try{ saveSettings(); return JSON.stringify(ST.slash)!==SETSNAP||ITEMS.some(x=>x.id>=1e9||SNAP[x.id]!==sigOf(x)); }catch(e){ return false; } };
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'&&dirty()){ clearTimeout(pTimer); persist(); } });   // 切走或關頁面前，還沒存的馬上存
 async function persist(){ if(!sb||!UID) return; if(pBusy){ queueP(); return; } pBusy=true; let n=0, ins=0, err='';
   try{
     const XT=(ST.slash.xt??={}), seen=new Set();
@@ -927,7 +948,7 @@ async function persist(){ if(!sb||!UID) return; if(pBusy){ queueP(); return; } p
     if(js!==SETSNAP){ const {error}=await sb.from('ui_state').upsert({user_id:UID,key:'slash',data:ST.slash},{onConflict:'user_id,key'}); if(error) err=error.message; else { SETSNAP=js; n++; } }
   }catch(e){ err=e.message||String(e); }
   if(ins){ if(!pb.hidden) _rB(); if(!pa.hidden) rA(); }      // 新卡片拿到資料庫的 id：重畫一次，卡片上的 id 才會對
-  pBusy=false; $s(err?'⚠ 存檔失敗：'+err:(n?'已存 '+hhmm():''));
+  pBusy=false; if(n&&!err) LASTSAVE='✓ 已存 '+hhmm(); $s(err?'⚠ 存檔失敗：'+err:LASTSAVE);   // 沒有新變更時保留上次的存檔時間，不清空
   if(n&&!err) gSync(true);
 }
 
@@ -1057,6 +1078,7 @@ try{ const th=localStorage.getItem('atlas-theme'); if(th) document.documentEleme
 $('#thBtn').onclick=()=>{ const h=document.documentElement, dark=h.dataset.theme?h.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches, n=dark?'light':'dark'; h.dataset.theme=n; try{ localStorage.setItem('atlas-theme',n); }catch(e){} };
 
 // ── 畫面重畫後：存檔、行事曆換月時重抓 Google ──
+const bF={q:'',cli:'',st:'',hot:false,grp:(()=>{ try{ return localStorage.getItem('slash-bgrp')||'cli'; }catch(e){ return 'cli'; } })(),shut:new Set(),open:new Set()};   // 看板篩選（只在這次開著時有效；分組方式會記住）
 const _rA=renderA, _rB=renderB, _rC=renderC;
 renderA=function(){ rA(); const ws=new Date(TODAY); ws.setDate(TODAY.getDate()+cWk*7); const m=new Date(ws.getFullYear(),ws.getMonth(),1);
   if(!CAL.month||CAL.month.getTime()!==m.getTime()){ CAL.month=m; gMonth(); } queueP(); };
@@ -1193,17 +1215,21 @@ function finderProj(p){ const f=FIND; if(!f) return null; const ps=f.projects||[
   return c.find(has)||g.find(has)||c[0]||g[0]||null; }
 function finderItems(p){ const f=FIND, prj=finderProj(p); if(!prj) return [];
   const vs=(f.versions||[]).filter(v=>v.projectId===prj.id&&(v.items||[]).length), v=vs[vs.length-1]; if(!v) return [];
-  const cus=((f.ui&&f.ui.cols)||[]).filter(c=>/^c\d+$/.test(c.key)).map(c=>c.key);   // 自訂欄（例：試燒編號）
-  return v.items.map(it=>({z:it.area||'',m:[it.code||it.factory||it.num,...cus.map(k=>it[k]),it.name,it.color,it.size,it.producer].filter(Boolean).join(' '),ver:v.name})).filter(x=>x.m||x.z); }
+  const cc=((f.ui&&f.ui.cols)||[]).filter(c=>/^c\d+$/.test(c.key)), tk=cc.filter(c=>/試燒|打樣/.test(c.lbl||'')).map(c=>c.key), cus=cc.map(c=>c.key);
+  return v.items.map((it,i)=>{ const std=[it.code||it.factory,it.name].filter(Boolean).join(' '), trial=tk.map(k=>it[k]).find(Boolean);
+    const main=std||(trial?'試燒 '+trial:'')||it.num||'';                       // 規格品：型號＋名稱；試燒品：試燒編號
+    const m=[main,std&&trial?'試燒 '+trial:'',it.color,it.size,it.producer].filter(Boolean).join('｜');
+    const old=[it.code||it.factory||it.num,...cus.map(k=>it[k]),it.name,it.color,it.size,it.producer].filter(Boolean).join(' ');   // v1.13 的寫法，用來認出已經帶入的列
+    return {z:it.area||'',m,old,fk:v.id+':'+i,ver:v.name}; }).filter(x=>x.m||x.z); }
 const dmIn=(k,i,v,ph)=>`<input class="dm" data-${k}="${i}" value="${ymdS(v)}" placeholder="${ph||'打 8 碼'}" inputmode="numeric" maxlength="10">`;
 visitPanel=function(p){ const rows=VISIT[p]||[], sites=SITES[p]||['','（案件中心的工地）'], fi=finderItems(p);
   return `<div class="panel vpan" style="margin-top:12px"><div class="ph"><h2>工地拜訪表・${esc(p)}</h2><span style="font-size:12px;color:var(--sub)">日期直接打 8 個數字（20261208）；提醒日填了就上行事曆，「要做什麼」會變成行事曆的標題</span><button type="button" class="btn" data-vclose="1" style="margin-left:auto">收起</button></div>
     <div class="vbar">本次拜訪日 ${dmIn('vall0','x',iso(TODAY))} <button type="button" class="btn" data-vall="empty">套用到空白列</button><button type="button" class="btn" data-vall="all">套用到全部</button>
-      ${fi.length?`<button type="button" class="btn" data-vfind="1" title="選色表「${esc(fi[0].ver)}」">從選色表帶入（${fi.length} 項）</button>`:`<span class="muted" style="font-size:12px">選色表還沒有這個案子的材料</span>`}
+      ${fi.length?`<button type="button" class="btn" data-vfind="1" title="選色表「${esc(fi[0].ver)}」">從選色表帶入／更新（${fi.length} 項）</button>`:`<span class="muted" style="font-size:12px">選色表還沒有這個案子的材料</span>`}
       ${FIND&&(FIND.projects||[]).length?`<label style="display:inline-flex;gap:4px;align-items:center;font-size:12px;color:var(--sub)">選色表專案 <select data-vfp="1" style="font-size:12px;max-width:200px"><option value="">自動${(()=>{ const a=(FMAP[p]?null:finderProj(p)); return a?'（'+esc(a.name)+'）':''; })()}</option>${FIND.projects.map(x=>{ const c=(FIND.clients||[]).find(c=>c.id===x.clientId); return `<option value="${esc(x.id)}"${FMAP[p]===x.id?' selected':''}>${esc((c?c.name+'／':'')+x.name)}</option>`; }).join('')}</select></label>`:''}</div>
-    <div class="tw"><table class="vt"><thead><tr><th>工地</th><th>區域</th><th>材料</th><th>拜訪日</th><th>預計使用</th><th>下單提醒日</th><th>提醒要做什麼</th><th>停產年月</th><th></th></tr></thead><tbody>
+    <div class="tw"><table class="vt"><thead><tr><th>工地／棟別</th><th>區域</th><th>材料</th><th>拜訪日</th><th>預計使用</th><th>下單提醒日</th><th>提醒要做什麼</th><th>停產年月</th><th></th></tr></thead><tbody>
     ${rows.map((r,i)=>{ const late=r.eol&&r.rem&&r.rem.slice(0,7)>=r.eol;
-      return `<tr><td><select data-vw="${i}">${sites.map(s=>`<option${s===r.w?' selected':''}>${esc(s)}</option>`).join('')}</select></td>
+      return `<tr><td><input data-vw="${i}" value="${esc(r.w||'')}" list="vwl" placeholder="選填，例：A棟"></td>
       <td><input data-vz="${i}" value="${esc(r.z)}" placeholder="區域"></td><td><input data-vm="${i}" value="${esc(r.m)}" list="vml" placeholder="打字找選色表的材料"></td>
       <td class="nw">${dmIn('vd',i,r.vd)}<button type="button" class="mini" data-vdown="${i}" title="把這一列的拜訪日往下填到空白列">↓</button></td>
       <td>${dmIn('vu',i,r.use)}</td>
@@ -1211,9 +1237,9 @@ visitPanel=function(p){ const rows=VISIT[p]||[], sites=SITES[p]||['','（案件�
       <td><input data-vn="${i}" value="${esc(r.rn||'')}" placeholder="例：跟工地確認數量後下單"></td>
       <td class="nw"><input class="ym" data-ve="${i}" value="${r.eol?r.eol.replace('-','/'):''}" placeholder="打 6 碼" inputmode="numeric" maxlength="7" title="工廠通知的停產年月，打 6 個數字">${r.eol?`<small style="color:${late?'var(--red)':'var(--amber)'}">${late?' ⚠ 提醒日太晚':r.rem?'':' 記得設提醒'}</small>`:''}</td>
       <td><button type="button" class="mini del" data-vdel="${i}" title="刪除這一列">✕</button></td></tr>`; }).join('')||'<tr><td colspan="9" class="muted">還沒有材料；按上面「從選色表帶入」或下面加一列</td></tr>'}
-    </tbody></table></div><datalist id="vml">${fi.map(x=>`<option value="${esc(x.m)}">${esc(x.z)}</option>`).join('')}</datalist>
+    </tbody></table></div><datalist id="vwl">${[...new Set(rows.map(r=>r.w).filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('')}</datalist><datalist id="vml">${fi.map(x=>`<option value="${esc(x.m)}">${esc(x.z)}</option>`).join('')}</datalist>
     <div class="vadd" style="margin-top:8px"><input id="vZ" placeholder="區域（例：1F 大廳地坪）"> <input id="vM" placeholder="材料" list="vml"> <button type="button" class="btn" data-vadd="1">＋ 加一列</button></div>
-    <div class="note">不同工廠、產品交期不同，所以不自動推算，下單提醒日由你判斷。工地選項之後從案件中心帶入（一個案子可以有好幾個工地或棟別）。</div></div>`; };
+    <div class="note">不同工廠、產品交期不同，所以不自動推算，下單提醒日由你判斷。「工地／棟別」選填：一個案子有好幾個工地或棟別（A 棟、B 棟）才需要填，只有一個就留空。每次修改都會自動存檔，右上角會顯示「✓ 已存」的時間。</div></div>`; };
 syncRem=function(p,r){ let it=r.iid&&ITEMS.find(x=>x.id===r.iid);
   if(!r.rem){ if(it) ITEMS.splice(ITEMS.indexOf(it),1); r.iid=null; return; }
   if(!it){ it={id:++nid,p,tag:'訂購'}; ITEMS.push(it); r.iid=it.id; }
@@ -1224,6 +1250,7 @@ onPB('input',e=>{ const el=e.target; if(el.classList&&el.classList.contains('ym'
 onPB('change',e=>{ const el=e.target, d=el.dataset||{}; if(!vOpen) return; const R=(VISIT[vOpen]??=[]);
   if(d.vfp!==undefined){ e.stopImmediatePropagation(); if(el.value) FMAP[vOpen]=el.value; else delete FMAP[vOpen]; renderB(); return; }
   if(d.ve!==undefined){ e.stopImmediatePropagation(); const r=R[+d.ve], v=el.value.trim(); if(v&&!/^\d{4}\/(0[1-9]|1[0-2])$/.test(v)){ el.style.borderColor='var(--red)'; return; } r.eol=v?v.replace('/','-'):''; renderB(); return; }
+  if(d.vw!==undefined&&el.tagName==='INPUT'){ e.stopImmediatePropagation(); R[+d.vw].w=el.value.trim(); renderB(); return; }
   const k=['vz','vm','vd','vu','vr','vn'].find(k=>d[k]!==undefined); if(!k) return; e.stopImmediatePropagation(); const r=R[+d[k]];
   if(k==='vz') r.z=el.value.trim(); else if(k==='vm') r.m=el.value.trim(); else if(k==='vn') r.rn=el.value.trim();
   else { const v=pIso(el.value); if(el.value&&!v){ el.style.borderColor='var(--red)'; return; } el.style.borderColor=''; r[{vd:'vd',vu:'use',vr:'rem'}[k]]=v; }
@@ -1232,7 +1259,12 @@ onPB('click',e=>{ const b=e.target.closest('button'); if(!b||!vOpen) return; con
   if(d.vall){ const v=pIso((pb.querySelector('[data-vall0]')||{}).value); if(!v){ $s('先填本次拜訪日'); return; } R.forEach(r=>{ if(d.vall==='all'||!r.vd) r.vd=v; }); }
   else if(d.vdown!==undefined){ const i=+d.vdown, v=R[i]&&R[i].vd; if(!v) return; for(let j=i+1;j<R.length;j++) if(!R[j].vd) R[j].vd=v; }
   else if(d.vdel!==undefined){ const r=R[+d.vdel]; if(r.iid){ const it=ITEMS.find(x=>x.id===r.iid); if(it) ITEMS.splice(ITEMS.indexOf(it),1); } R.splice(+d.vdel,1); }
-  else if(d.vfind){ const have=new Set(R.map(r=>r.z+'|'+r.m)); let n=0; finderItems(vOpen).forEach(x=>{ if(!have.has(x.z+'|'+x.m)){ R.push({w:'',z:x.z,m:x.m,vd:'',use:'',rem:''}); n++; } }); $s(n?`從選色表帶入 ${n} 項`:'選色表的材料都已經在表裡了'); }
+  else if(d.vfind){ let n=0, u=0; finderItems(vOpen).forEach(x=>{
+      const r=R.find(r=>r.fk===x.fk)||R.find(r=>!r.fk&&r.z===x.z&&(r.m===x.m||r.m===x.old));
+      if(!r){ R.push({w:'',z:x.z,m:x.m,am:x.m,fk:x.fk,vd:'',use:'',rem:''}); n++; return; }
+      const auto=r.am===undefined?(r.m===x.old||r.m===x.m):r.m===r.am;      // 你手動改過材料名稱的列不覆蓋
+      r.fk=x.fk; if(auto&&(r.m!==x.m||r.z!==x.z)){ r.m=x.m; r.z=x.z; u++; if(r.rem) syncRem(vOpen,r); } if(auto) r.am=r.m; });
+    $s(n||u?`選色表：新增 ${n} 項、更新 ${u} 項`:'選色表的材料都已經是最新的'); }
   else return;
   e.stopImmediatePropagation(); renderB(); },true);
 
@@ -1390,5 +1422,18 @@ document.addEventListener('submit',e=>{ const f=e.target, w=f.querySelector('inp
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js" onload="slashBoot()"></script>
+
+<script>
+// ── v1.15 看板篩選＋分組的事件 ──
+document.addEventListener('click',e=>{ if(pb.hidden) return; const b=e.target.closest('button'); if(!b||!pb.contains(b)) return; const d=b.dataset; let hit=true;
+  if(d.bgrp!==undefined){ bF.shut.has(d.bgrp)?bF.shut.delete(d.bgrp):bF.shut.add(d.bgrp); }
+  else if(d.bgm){ bF.grp=d.bgm; try{ localStorage.setItem('slash-bgrp',d.bgm); }catch(_){} }
+  else if(d.bopen){ bF.open.add(d.bopen); }
+  else if(d.bfclr){ bF.q=''; bF.cli=''; bF.st=''; bF.hot=false; }
+  else hit=false;
+  if(hit){ e.stopImmediatePropagation(); renderB(); } },true);
+document.addEventListener('input',e=>{ if(e.target.id!=='bfQ') return; bF.q=e.target.value; const pos=e.target.selectionStart; renderB(); const n=document.getElementById('bfQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
+document.addEventListener('change',e=>{ const id=e.target.id; if(id==='bfCli') bF.cli=e.target.value; else if(id==='bfSt') bF.st=e.target.value; else if(id==='bfHot') bF.hot=e.target.checked; else return; e.stopImmediatePropagation(); renderB(); },true);
+</script>
 </body>
 </html>

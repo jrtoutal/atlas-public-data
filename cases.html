@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1012">
-<title>ATLAS 案件中心 v3.32</title>
+<title>ATLAS 案件中心 v3.33</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap');
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--indigo:#7b8cff;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -756,7 +756,7 @@ function sampleSection(id){ if(!SM_READY) return `<div class="sec"><h3>試燒／
       <div><label>結果</label><select id="sm-result">${SM_RESULT.map(x=>`<option>${x}</option>`).join('')}</select></div>
       <div class="full"><label>備註（色差、客人意見、下次要調什麼）</label><textarea id="sm-notes" rows="2"></textarea></div>
       <div class="full"><label>照片（可多張；手機可直接拍）</label><input id="sm-photos" type="file" accept="image/*" multiple style="padding:6px"></div>
-      <div class="full" style="display:flex;gap:8px;align-items:center"><button class="btn pri sm" id="smSave">建立</button><button class="btn sm" id="smCancel">取消</button><span class="st" id="smSt"></span></div>
+      <div class="full" style="display:flex;gap:8px;align-items:center"><button class="btn pri sm" id="smSave">建立</button><label style="display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--sub);margin:0" title="行事曆上會出現一條從打樣日起兩週的「試燒」；這個案子同一段時間已經有試燒待辦就不會重複建"><input type="checkbox" id="sm-task" checked style="width:auto"> 同時建待辦（兩週，上行事曆）</label><button class="btn sm" id="smCancel">取消</button><span class="st" id="smSt"></span></div>
     </div>
     ${Object.keys(byZ).sort().map(z=>`<div class="smz"><h4>${esc(z)}<span class="n">${byZ[z].length} 次</span></h4>${byZ[z].sort((a,b)=>b.seq-a.seq).map(r=>`<div class="sm" data-sm="${r.id}">
       <div class="t"><b>第 ${r.seq} 次</b>${esc([r.code,r.vendor,r.model,r.size].filter(Boolean).join(' · '))} <span class="pill ${SM_RCLS[r.result]||'r0'}">${esc(r.result||'待確認')}</span></div>
@@ -784,7 +784,13 @@ function smBind(){ const id=CUR?.id; if(!id||!SM_READY) return; smThumbs();
     const rec={jc_project_id:id,zone,seq,code:$('#sm-code').value.trim()||null,sample_date:(dmaskIso($('#sm-date').value)||'').slice(0,10)||null,vendor:$('#sm-vendor').value.trim()||null,model:$('#sm-model').value.trim()||null,size:$('#sm-size').value.trim()||null,result:$('#sm-result').value,notes:$('#sm-notes').value.trim()||null,photos:[],source:'web'};
     const files=[...($('#sm-photos').files||[])]; if(files.length) rec.photos=await smUpload(rec,files,st);
     const {data,error}=await sb.from('samples').insert(rec).select().single(); if(error){ st.className='st err'; st.textContent='失敗：'+error.message; return; }
-    DATA.samples.unshift(data); st.className='st ok'; st.textContent='已建立'; showForm(); toast(`已新增 ${zone} 第 ${seq} 次打樣`); });
+    DATA.samples.unshift(data); let msg=`已新增 ${zone} 第 ${seq} 次打樣`;
+    if($('#sm-task')?.checked){ const d0=rec.sample_date||new Date().toLocaleDateString('sv'), d1=new Date(new Date(d0+'T00:00:00').getTime()+14*864e5).toLocaleDateString('sv');
+      const dup=DATA.tasks.find(t=>t.jc_project_id===id&&t.status!=='完成'&&tagNm(t.tag||'')==='試燒'&&String(t.due_at||'').slice(0,10)<=d1&&String(t.end_on||t.due_at||'').slice(0,10)>=d0);
+      if(dup) msg+='；已有試燒待辦「'+dup.title+'」，沒有重複建';
+      else { const tk={kind:'案件',title:`${zone} 第 ${seq} 次打樣${rec.code?' '+rec.code:''}${rec.vendor?'・'+rec.vendor:''}`,tag:'試燒',status:'待辦',due_at:d0+'T00:00:00+00:00',jc_project_id:id,...(T_COL?{end_on:d1}:{})};
+        const r2=await sb.from('tasks').insert(tk).select().single(); if(r2.error) msg+='；待辦沒建成：'+r2.error.message; else { DATA.tasks.push(r2.data); msg+=`；待辦 ${fmtD(d0)}～${fmtD(d1)} 已上行事曆`; } } }
+    st.className='st ok'; st.textContent='已建立'; showForm(); toast(msg); });
   document.querySelectorAll('[data-smres]').forEach(sel=>sel.addEventListener('change',async()=>{ const r=DATA.samples.find(x=>x.id===+sel.dataset.smres); const {error}=await sb.from('samples').update({result:sel.value,updated_at:new Date().toISOString()}).eq('id',r.id); if(error){ alert(error.message); return; } r.result=sel.value; showForm(); }));
   document.querySelectorAll('[data-smadd]').forEach(inp=>inp.addEventListener('change',async()=>{ const r=DATA.samples.find(x=>x.id===+inp.dataset.smadd); const files=[...inp.files]; if(!files.length) return; toast(`上傳 ${files.length} 張…`); const add=await smUpload(r,files,null); const photos=[...(r.photos||[]),...add]; const {error}=await sb.from('samples').update({photos,updated_at:new Date().toISOString()}).eq('id',r.id); if(error){ alert(error.message); return; } r.photos=photos; showForm(); toast(`已加 ${add.length} 張照片`); }));
   document.querySelectorAll('[data-smrm]').forEach(x=>x.addEventListener('click',async e=>{ e.stopPropagation(); const [rid,i]=x.dataset.smrm.split('|'); const r=DATA.samples.find(y=>y.id===+rid); if(!confirm('移除這張照片？（檔案保留在雲端桶裡，只從記錄拿掉）')) return; const photos=r.photos.filter((_,k)=>k!==+i); const {error}=await sb.from('samples').update({photos,updated_at:new Date().toISOString()}).eq('id',r.id); if(error){ alert(error.message); return; } r.photos=photos; showForm(); }));
@@ -802,13 +808,17 @@ function progressSection(id){ if(!PG_READY) return `<div class="sec"><h3>專案�
     <div class="addrow" style="flex-wrap:wrap"><input id="pg-date" class="dmask" value="${today.replace(/-/g,'/')}" inputmode="numeric" maxlength="10" style="flex:0 0 100px" title="日期">${(()=>{ const used=new Map(); rows.forEach((r,i)=>{ if(r.contact_id&&!used.has(r.contact_id)) used.set(r.contact_id,i); }); const uniq=[...new Map(cts.map(c=>[c.id,c])).values()].sort((a,b)=>(used.has(a.id)?used.get(a.id):9e9)-(used.has(b.id)?used.get(b.id):9e9)||a.name.localeCompare(b.name,'zh-Hant'));
       const all=DATA.ct.filter(c=>TAB!=='jc'||SHOW_OWNERS||!isOwner(c)).map(c=>`<option value="${esc(c.name)}">${esc(c.company||c.kind||'')}</option>`).join('');
       return uniq.length?`<select id="pg-ctsel" style="flex:0 0 130px" title="本案聯絡人"><option value="">— 聯絡人 —</option>${uniq.map(c=>`<option value="${c.id}">${esc(c.name)}${c.company?' · '+esc(c.company):''}</option>`).join('')}<option value="__other">其他聯絡人…</option></select><input id="pg-ct" list="dl-pgct" placeholder="打名字找全部聯絡人" style="flex:0 0 150px;display:none"><datalist id="dl-pgct">${all}</datalist>`
-        :`<input id="pg-ct" list="dl-pgct" placeholder="聯絡人（本案尚未綁定，可打名字）" style="flex:0 0 180px"><datalist id="dl-pgct">${all}</datalist>`; })()}<select id="pg-item" style="flex:0 0 110px">${PG_ITEMS.map(o=>`<option>${esc(o)}</option>`).join('')}</select><input id="pg-content" placeholder="內容…" style="flex:2 1 200px"><input id="pg-follow" class="dmask" placeholder="追蹤日 2026/12/01" inputmode="numeric" maxlength="10" style="flex:0 0 130px"><button class="btn sm" id="btnPg">加入</button></div></div>`; }
+        :`<input id="pg-ct" list="dl-pgct" placeholder="聯絡人（本案尚未綁定，可打名字）" style="flex:0 0 180px"><datalist id="dl-pgct">${all}</datalist>`; })()}<select id="pg-item" style="flex:0 0 110px">${PG_ITEMS.map(o=>`<option>${esc(o)}</option>`).join('')}</select><input id="pg-content" placeholder="內容…" style="flex:2 1 200px"><input id="pg-follow" class="dmask" placeholder="追蹤日（會上行事曆）" title="填了追蹤日，會同時建一筆「追蹤」待辦，行事曆看得到；待辦打勾後這筆追蹤也會打勾" inputmode="numeric" maxlength="10" style="flex:0 0 150px"><button class="btn sm" id="btnPg">加入</button></div></div>`; }
+async function pgReload(){ const {data,error}=await sb.from('progress').select('*').order('log_date',{ascending:false}).order('id',{ascending:false}); if(!error&&data) DATA.progress=data; }
 function pgBind(){ const id=CUR?.id; if(!id||!PG_READY) return;
   $('#btnPg')?.addEventListener('click',async()=>{ const content=$('#pg-content').value.trim(); if(!content){ alert('請填內容'); return; } const d=dmaskIso($('#pg-date').value), f=dmaskIso($('#pg-follow').value); if(!d){ alert('日期格式不對'); return; }
     const sel=$('#pg-ctsel'); let c=null, nm='';
     if(sel&&sel.value&&sel.value!=='__other'){ c=DATA.ct.find(x=>x.id===+sel.value); } else { nm=$('#pg-ct').value.trim(); c=DATA.ct.find(x=>x.name===nm); }
     const row={log_date:d.slice(0,10),contact_id:c?.id||null,contact_name:c?null:(nm||null),item:$('#pg-item').value,content,follow_date:f?f.slice(0,10):null,[TAB==='ur'?'ur_project_id':'jc_project_id']:id};
     const {data,error}=await sb.from('progress').insert(row).select().single(); if(error){ alert(error.message); return; } DATA.progress.unshift(data);
+    if(f){ const tk={kind:'案件',title:content,tag:'追蹤',status:'待辦',due_at:f,contact_id:c?.id||null,progress_id:data.id,[TAB==='ur'?'ur_project_id':'jc_project_id']:id};   // 追蹤日 → 同時建待辦（上行事曆）
+      let r2=await sb.from('tasks').insert(tk).select().single(); if(r2.error&&/progress_id|contact_id/.test(r2.error.message)){ delete tk.progress_id; delete tk.contact_id; r2=await sb.from('tasks').insert(tk).select().single(); }
+      if(r2.error) toast('進度已記；追蹤待辦沒建成：'+r2.error.message); else { DATA.tasks.push(r2.data); toast('已記進度，追蹤 '+fmtD(f)+' 已上行事曆'); } }
     // 用了沒綁本案的人 → 問一下要不要綁，下次就在下拉裡
     if(c){ const linked=TAB==='ur'?DATA.urc.some(l=>l.ur_project_id===id&&l.contact_id===c.id):DATA.jcc.some(l=>l.jc_project_id===id&&l.contact_id===c.id);
       if(!linked&&confirm(`「${c.name}」還沒加入本案的相關聯絡人，要加入嗎？（之後進度下拉會直接列出）`)){ const roles=TAB==='ur'?UR_ROLE:JC_ROLE; const guess=roles.find(r=>c.kind&&r.split('/').some(k=>c.kind.includes(k)))||roles[roles.length-1];
@@ -816,7 +826,8 @@ function pgBind(){ const id=CUR?.id; if(!id||!PG_READY) return;
         if(e2&&/role/.test(e2.message)){ delete lrow.role; await sb.from('jc_project_contacts').insert(lrow); } if(!e2||/role/.test(e2.message)) (TAB==='ur'?DATA.urc:DATA.jcc).push(lrow); } }
     showForm(); });
   $('#pg-ctsel')?.addEventListener('change',e=>{ const inp=$('#pg-ct'); if(e.target.value==='__other'){ inp.style.display=''; inp.focus(); } else { inp.style.display='none'; inp.value=''; } });
-  document.querySelectorAll('[data-pgdone]').forEach(x=>x.addEventListener('click',async()=>{ const r=DATA.progress.find(y=>y.id===+x.dataset.pgdone); const {error}=await sb.from('progress').update({done:!r.done,updated_at:new Date().toISOString()}).eq('id',r.id); if(error){ alert(error.message); return; } r.done=!r.done; showForm(); }));
+  document.querySelectorAll('[data-pgdone]').forEach(x=>x.addEventListener('click',async()=>{ const r=DATA.progress.find(y=>y.id===+x.dataset.pgdone); const {error}=await sb.from('progress').update({done:!r.done,updated_at:new Date().toISOString()}).eq('id',r.id); if(error){ alert(error.message); return; } r.done=!r.done;
+    /* 追蹤打勾 ⇄ 那筆待辦 */ { const lk=DATA.tasks.find(t=>t.progress_id===r.id); if(lk&&(lk.status==='完成')!==r.done){ const st=r.done?'完成':'待辦'; const u=await sb.from('tasks').update({status:st,done_on:r.done?new Date().toISOString().slice(0,10):null}).eq('id',lk.id); if(!u.error) lk.status=st; } } showForm(); }));
   document.querySelectorAll('[data-pgdel]').forEach(x=>x.addEventListener('click',async()=>{ const r=DATA.progress.find(y=>y.id===+x.dataset.pgdel); try{ await softDel([{table:'progress',ids:[r.id]}],`進度 ${fmtD(r.log_date)} ${r.item||''}`); }catch(e){ alert('刪除失敗：'+e.message); return; } DATA.progress=DATA.progress.filter(y=>y.id!==r.id); showForm(); }));
   $('#pgItems')?.addEventListener('click',async()=>{ const v=prompt('項目選單（用、分隔，順序照這裡）',PG_ITEMS.join('、')); if(v==null) return; const items=v.split(/[、,，]/).map(x=>x.trim()).filter(Boolean); if(!items.length) return; const {error}=await sb.from('ui_state').upsert({user_id:UID,key:'progress_items',data:{items}},{onConflict:'user_id,key'}); if(error){ alert(error.message); return; } PG_ITEMS=items; showForm(); });
   $('#showOwners')?.addEventListener('change',e=>{ SHOW_OWNERS=e.target.checked; showForm(); });
@@ -884,7 +895,7 @@ function bindRel(){
     if(T_COL){ const e=dmaskIso($('#taskEnd')?.value||''), d=row.due_at; if(e&&d&&e.slice(0,10)>d.slice(0,10)) row.end_on=e.slice(0,10); else if($('#taskTm')?.value) row.tm=$('#taskTm').value; if(e&&!d){ alert('區間要先填執行日（開始那天）'); return; } }
     const {data,error}=await sb.from('tasks').insert(row).select().single(); if(error){ alert(error.message); return; } DATA.tasks.push(data); showForm(); });
   document.querySelectorAll('[data-task]').forEach(x=>x.addEventListener('click',async()=>{ const t=DATA.tasks.find(k=>k.id===+x.dataset.task); const done=t.status!=='完成';
-    const {error}=await sb.from('tasks').update({status:done?'完成':'待辦',done_on:done?new Date().toISOString().slice(0,10):null}).eq('id',t.id); if(error){ alert(error.message); return; } t.status=done?'完成':'待辦'; showForm(); }));
+    const {error}=await sb.from('tasks').update({status:done?'完成':'待辦',done_on:done?new Date().toISOString().slice(0,10):null}).eq('id',t.id); if(error){ alert(error.message); return; } t.status=done?'完成':'待辦'; const n0=DATA.progress.length; await pgReload(); showForm(); if(done&&DATA.progress.length>n0) toast('已完成，並記到專案進度'); }));   // SQL 74：資料庫自動寫／收回那筆進度
   document.querySelectorAll('[data-deltask]').forEach(x=>x.addEventListener('click',async()=>{ const tid=+x.dataset.deltask; const t=DATA.tasks.find(k=>k.id===tid);
     try{ await softDel([{table:'tasks',ids:[tid]}],'待辦「'+(t?.title||'')+'」'); }catch(e){ alert(e.message); return; } DATA.tasks=DATA.tasks.filter(k=>k.id!==tid); showForm(); }));
 }

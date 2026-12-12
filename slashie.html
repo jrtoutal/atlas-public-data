@@ -227,7 +227,7 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 </div>
 
 <div class="top"><div class="in">
-  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>Slashie</b><span class="v">v6.24</span></div>
+  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>Slashie</b><span class="v">v6.25</span></div>
   <nav class="tabs">
     <button class="tab on" data-v="home"><span class="n">01</span>首頁</button>
     <button class="tab" data-v="sched"><span class="n">02</span>工作時程</button>
@@ -384,7 +384,7 @@ PDF 原檔   law.html 上「⬇」的法規＝還沒有 PDF</pre></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
 <script>
-const APP_VER='Slashie v6.24 · 2026-12-12'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
+const APP_VER='Slashie v6.25 · 2026-12-12'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
 const SCH_SLOT = {sat:'週六', sun:'週日', hol:'連假', any:'零碎'};
 const SCH = [
   { id:'A', t:'階段 A · 法規庫上線', d:'9月中 → 10月中',
@@ -545,7 +545,7 @@ const SCH = [
       {n:'選色表：新增專案可直接接案件中心既有的案子、不再改案件中心案名；表格顯示區域可放大原圖再選、直式照片位置修正', s:'sat', h:2, done:true,
        w:'✅ 2026-12-07 finder v7.9–7.10。「耕青禾」已併回中山F'},
       {n:'型錄：新睦豐進口品比 60×60 小的預設不顯示（＋小尺寸勾選才出現；搜尋不受影響；資料不刪）', s:'any', h:1, done:true,
-       w:'✅ 2026-12-08 catalog v1.60。用面積比：30×60、40×80、20×120 隱藏；30×120、45×90 顯示（待 Ted 確認要不要改成看短邊）'},
+       w:'✅ 2026-12-08 catalog v1.60。用面積比：30×60、40×80、20×120 隱藏；30×120、45×90 顯示（12/12 改成比 30×60 小才隱藏，catalog v1.61）'},
       {n:'離線型錄 ⓪：量實際數字（每型號一張圖的總張數、AB 版／對花版多幾張、小尺寸專屬圖幾張）', s:'any', h:0.5, now:true,
        w:'要 PC 或 Mac 連上、瀏覽器登入型錄。估 300–450 MB，量完才是實數'},
       {n:'離線型錄 ①：型錄做成可加到主畫面的 App（網頁＋文字資料離線可開、可搜尋篩選；離線只看不改）', s:'sun', h:4,
@@ -608,10 +608,10 @@ const SCH = [
        w:'✅ 2026-12-07 Slash v1.11、cases v3.29，SQL 71（tasks.tm／end_on）。有時間→Google 1 小時時段；區間→整段整天'},
       {n:'聯絡人：都更／建材切換、建材群組＝公司、名片縮圖、下一步待辦→行事曆「追蹤」、行事曆／看板的窗口搜尋', s:'sat', h:3, done:true,
        w:'✅ 2026-12-06 cases v3.31、Slash v1.8，SQL 72（contacts.scope／card_path、tasks.contact_id）'},
-      {n:'三個區塊串起來（待 Ted 點頭）：待辦打勾→自動寫一筆專案進度；專案進度的追蹤日→改成勾「同時建待辦」；新增打樣記錄→自動建兩週區間的待辦', s:'sat', h:3,
-       w:'12/6 提案。目的：同一件事不用在待辦、進度、打樣記錄各打一次'},
-      {n:'看板案子變多：上方篩選列（建商／主階段／搜尋／只看有狀況的）＋建商→案件樹狀可收合（待 Ted 回覆常用哪種看法）', s:'sat', h:3,
-       w:'12/6 提案。另一種是依主階段分組'},
+      {n:'三個區塊串起來：待辦打勾→自動寫一筆專案進度；專案進度填追蹤日→同時建「追蹤」待辦；新增打樣記錄→自動建兩週區間的待辦', s:'sat', h:3, done:true,
+       w:'✅ 2026-12-12 cases v3.33，SQL 74（做在資料庫，Slash／案件中心／Google 同步回來都一樣）'},
+      {n:'看板案子變多：上方篩選列（業主／主階段／搜尋／只看有狀況的）＋分組可收合（依業主／依主階段／不分組）', s:'sat', h:3, done:true,
+       w:'✅ 2026-12-12 Slash v1.15。沒有進行中工作的案子收成一行'},
       {n:'工地拜訪表的「工地／棟別」改從案件中心帶（一案多工地時）', s:'any', h:1,
        w:'現在是自己打字、選填'},
     ]},
@@ -763,7 +763,7 @@ function saveState(key){
 function leaves(t){ const out=[]; (function w(a){ (a||[]).forEach(x=>x.sub?w(x.sub):out.push(x)); })(t.sub); return out; }
 function syncParents(){ SCH.forEach(S=>S.tasks.forEach((t,i)=>{ if(t.sub) ST.schedule[S.id+i]=leaves(t).every(l=>ST.schedule[S.id+i+'.'+l.k]); })); }
 // 注意：勾選鍵＝階段代號＋序號，所以任務只能加在每段「最後面」，不能插中間、不能調順序
-const SCH_SEED=9;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
+const SCH_SEED=10;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
 function seedDone(){ let n=0; ST.schedule=ST.schedule||{}; const force=(ST.schedule._seed||0)<SCH_SEED;
   SCH.forEach(S=>S.tasks.forEach((t,i)=>{ const k=S.id+i; if(t.sub){ leaves(t).forEach(l=>{ const lk=k+'.'+l.k; if(l.done&&(force?!ST.schedule[lk]:!(lk in ST.schedule))){ ST.schedule[lk]=true; n++; } }); return; }
     if(t.done&&(force?!ST.schedule[k]:!(k in ST.schedule))){ ST.schedule[k]=true; n++; } }));
