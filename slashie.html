@@ -227,7 +227,7 @@ h2.sec small{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted
 </div>
 
 <div class="top"><div class="in">
-  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>Slashie</b><span class="v">v6.23</span></div>
+  <div class="brand" onclick="go('home')"><span class="mk">▲ ATLAS</span><b>Slashie</b><span class="v">v6.24</span></div>
   <nav class="tabs">
     <button class="tab on" data-v="home"><span class="n">01</span>首頁</button>
     <button class="tab" data-v="sched"><span class="n">02</span>工作時程</button>
@@ -384,7 +384,7 @@ PDF 原檔   law.html 上「⬇」的法規＝還沒有 PDF</pre></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js"></script>
 <script>
-const APP_VER='Slashie v6.23 · 2026-12-05'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
+const APP_VER='Slashie v6.24 · 2026-12-12'; // 首頁版本：每次改 index.html 就改這行，「交接版本」自動跟著
 const SCH_SLOT = {sat:'週六', sun:'週日', hol:'連假', any:'零碎'};
 const SCH = [
   { id:'A', t:'階段 A · 法規庫上線', d:'9月中 → 10月中',
@@ -540,6 +540,22 @@ const SCH = [
        w:'✅ 2026-12-05 爬蟲 v2.51，--upload／--tag 後自動跑。_可刪 每年整年份由 Ted 手動刪'},
       {n:'「待確認」區：每月爬蟲跑完，新的或有變動的資料先不進型錄預設畫面；Claude 照 12/5 的方式對官網核對，沒問題才顯示', s:'sun', h:3, done:true,
        w:'✅ 2026-12-05 爬蟲 v2.52（新型號／規格變動標待確認）、catalog v1.58（狀態選「待確認」、通過／全部通過）、SQL 68。第一次實跑 1/1'},
+      {n:'日期格式全站統一：畫面 2027/03、2027/03/15；輸入直接打 6／8 碼；資料庫存 2027-03', s:'any', h:1, done:true,
+       w:'✅ 2026-12-07 Slash v1.9、cases v3.32、catalog v1.59，SQL 73（把舊的 2027/03 換掉，可跑可不跑）'},
+      {n:'選色表：新增專案可直接接案件中心既有的案子、不再改案件中心案名；表格顯示區域可放大原圖再選、直式照片位置修正', s:'sat', h:2, done:true,
+       w:'✅ 2026-12-07 finder v7.9–7.10。「耕青禾」已併回中山F'},
+      {n:'型錄：新睦豐進口品比 60×60 小的預設不顯示（＋小尺寸勾選才出現；搜尋不受影響；資料不刪）', s:'any', h:1, done:true,
+       w:'✅ 2026-12-08 catalog v1.60。用面積比：30×60、40×80、20×120 隱藏；30×120、45×90 顯示（待 Ted 確認要不要改成看短邊）'},
+      {n:'離線型錄 ⓪：量實際數字（每型號一張圖的總張數、AB 版／對花版多幾張、小尺寸專屬圖幾張）', s:'any', h:0.5, now:true,
+       w:'要 PC 或 Mac 連上、瀏覽器登入型錄。估 300–450 MB，量完才是實數'},
+      {n:'離線型錄 ①：型錄做成可加到主畫面的 App（網頁＋文字資料離線可開、可搜尋篩選；離線只看不改）', s:'sun', h:4,
+       w:'iPhone／iPad／Mac 共用同一份，不上架。顯示「離線資料更新於 X 月 X 日」'},
+      {n:'離線型錄 ②：爬蟲多一步「每型號一張縮圖上傳雲端」＋型錄離線存圖（AB 版、對花大版多留；小尺寸專屬不抓）', s:'sun', h:5,
+       w:'圖現在多半連原廠網站，離線存不了，所以要自己放一份縮圖。注意 Supabase 免費空間 1 GB'},
+      {n:'離線型錄 ③（需要再做）：按品牌下載全部圖片', s:'sun', h:3,
+       w:'不佔固定空間'},
+      {n:'每月例行：1/1 爬蟲跑完 → Claude 核對「待確認」→ 通過；昇元 12 月建材展後 Ted 另存系列頁再匯入', s:'any', h:1,
+       w:'第一次實跑。冠軍／馬可因色名去面感註記會被標待確認，直接通過即可'},
     ]},
   { id:'E', t:'階段 E · Mac mini 幕後上線', d:'12月底 → 1月',
     goal:'mini 到貨後把<b>所有幕後工作</b>搬上去：爬蟲、法規同步、備份、Claude 常駐工作站。NAS 退回純儲存。',
@@ -554,6 +570,8 @@ const SCH = [
        w:'Vercel 版已穩定運作（10/29 驗收）。NocoDB 資料已導出 noco_export/'},
       {n:'（之後）地主／案件加鎖區：MFA aal2 policy', s:'any', h:2,
        w:'ur_projects / contacts 地主 / ledger 三張表改 aal2 policy；等資料真的有敏感內容再做'},
+      {n:'mini 到貨前先備好：搬家清單（哪些腳本、資料夾、金鑰要搬）＋三支排程設定檔（爬蟲月更、法規季更、每週備份）＋開箱照做的步驟表', s:'any', h:2,
+       w:'到貨當天照表做就好。帳款同步留在公司 PC（要讀公司 U: 磁碟），不搬'},
     ]},
   { id:'F', t:'階段 F · 工作收件匣', d:'11月下旬 → 1月中',
     goal:'一條線：東西丟進來 → AI 建檔歸到案件 → 變成有狀態、有到期日的事 → 到期機器人去追 → 要的時候一句話叫出來。<b>待辦、檔案、打樣全存帷幄</b>；行事曆交給 Google；LINE 只是入口。Notion 不再當任務層。',
@@ -570,8 +588,8 @@ const SCH = [
        w:'✅ 2026-11-21 cases v3.25，SQL 53（建材專案聯絡人加角色）'},
       {n:'上線這一批：跑 SQL 50–53；上傳 cases v3.25、catalog v1.13、finder v7.4、cost.html、index v6.10', s:'any', h:0.5, done:true,
        w:'✅ 2026-11-23 SQL 50–53 已跑、各頁已上傳'},
-      {n:'Slash 日常首頁（草稿 v8 正式化）：入口＋行事曆（週檢視可拖）、看板（案件 × 指定規劃／詢價發包／選色打樣／訂單／結案）、工地拜訪表＋下單提醒、全覽燈號', s:'sun', h:12, now:true,
-       w:'12/5 第一步完成：index.html＝Slash（入口、行事曆＆待辦、案件清單），原首頁搬到 slashie.html。含原本「tasks 補欄位」「tasks.html 待辦＆行事曆頁」：工作項目掛在案件底下、標籤分組、結束日、對象；草稿見 1.磁磚\\_首頁草稿\\第8版'},
+      {n:'Slash 日常首頁（草稿 v8 正式化）：入口＋行事曆（週檢視可拖）、看板（案件 × 指定規劃／詢價發包／選色打樣／訂單／結案）、工地拜訪表＋下單提醒、全覽燈號', s:'sun', h:12, done:true,
+       w:'✅ 2026-12-07 Slash v1.14。雙週曆（從今天起 14 天、可拖、假日上色＋台灣假日）、右欄打勾完成、看板新增案件＋拜訪表（選色表帶入／更新、停產年月）、全覽 3／6／12 個月＋燈號與建材關鍵日自訂、24 色＋自訂、狀態可自訂、順序↑↓、複製／拷貝貼上、窗口搜尋'},
       {n:'首頁加「今日／本週」面板（行事曆＆提醒）', s:'sat', h:2, done:true,
        w:'✅ 2026-11-29 index v6.13：月曆＋待辦（逾期／今天／7 天內／之後），點日期直接新增'},
       {n:'執行日 ⇄ Google 行事曆（改成直接寫入，雙向）', s:'sat', h:2, done:true,
@@ -586,6 +604,16 @@ const SCH = [
        w:'靠案件 × 聯絡人 × 檔案三張表對得起來'},
       {n:'專案進度「項目」選單內容定案', s:'any', h:0.5, done:true,
        w:'✅ 2026-12-05 併入首頁草稿 v8 的階段＋標籤分組（指定規劃／詢價發包／選色打樣／訂單／結案＋各階段通用 拜訪）'},
+      {n:'待辦加時間／區間結束日；Google 同步帶時間與區間（雙向）；待辦標籤＝行事曆標籤＋顏色', s:'sat', h:3, done:true,
+       w:'✅ 2026-12-07 Slash v1.11、cases v3.29，SQL 71（tasks.tm／end_on）。有時間→Google 1 小時時段；區間→整段整天'},
+      {n:'聯絡人：都更／建材切換、建材群組＝公司、名片縮圖、下一步待辦→行事曆「追蹤」、行事曆／看板的窗口搜尋', s:'sat', h:3, done:true,
+       w:'✅ 2026-12-06 cases v3.31、Slash v1.8，SQL 72（contacts.scope／card_path、tasks.contact_id）'},
+      {n:'三個區塊串起來（待 Ted 點頭）：待辦打勾→自動寫一筆專案進度；專案進度的追蹤日→改成勾「同時建待辦」；新增打樣記錄→自動建兩週區間的待辦', s:'sat', h:3,
+       w:'12/6 提案。目的：同一件事不用在待辦、進度、打樣記錄各打一次'},
+      {n:'看板案子變多：上方篩選列（建商／主階段／搜尋／只看有狀況的）＋建商→案件樹狀可收合（待 Ted 回覆常用哪種看法）', s:'sat', h:3,
+       w:'12/6 提案。另一種是依主階段分組'},
+      {n:'工地拜訪表的「工地／棟別」改從案件中心帶（一案多工地時）', s:'any', h:1,
+       w:'現在是自己打字、選填'},
     ]},
   { id:'G', t:'階段 G · 公司固定工作自動化', d:'11月下旬',
     goal:'每天要手動核對的事交給<b>公司 PC 工作排程器</b>（週一～五 20:00），不走 Claude。金鑰只放本機 .atlas_env；帳款檔不進同步資料夾、不上 NAS；公司主檔只讀。',
@@ -614,6 +642,10 @@ let UID=null, ST={schedule:{}, ops:{}};
 
 // ═══════════════════ 決策紀錄（新的在上）═══════════════════
 const DECISIONS=[
+  {id:'D49',d:'2026-12-08',t:'型錄做離線版：同一個網頁加到主畫面當 App（手機／iPad／Mac 共用），不另寫 App；離線看得到全部產品、每型號一張圖（AB 版、對花大版除外）；離線只看不改',why:'在網路不好的地方型錄完全不能用。網頁加離線功能不用上架、更新照舊；圖要自己放一份縮圖，因為原廠網站的圖離線存不了。'},
+  {id:'D48',d:'2026-12-08',t:'新睦豐進口品比 60×60 小的尺寸預設不顯示（含馬賽克、腰帶等配件）；資料不刪，勾「＋小尺寸」或用搜尋仍看得到',why:'與國貿同仁討論：小尺寸進口成本過高，國內幾乎沒有客人買單。隱藏而不刪，原廠停產比對與舊案查詢不受影響。'},
+  {id:'D47',d:'2026-12-07',t:'選色表新增專案時直接挑案件中心既有的案子；接到既有案子的不再回頭改案件中心案名',why:'選色表用案名完全相同去對，對不上就自動新建一筆，造成「耕青禾」與中山F 重複。'},
+  {id:'D46',d:'2026-12-07',t:'日期格式全站統一：畫面一律 2027/03、2027/03/15；輸入直接打數字；資料庫一律存 2027-03、2027-03-15',why:'案件中心存 2027/03、型錄存 2027-03，兩邊比對對不上（全覽時間軸綠條畫不出來）。'},
   {id:'D45',d:'2026-12-05',t:'首頁分兩頁：Slash（index.html，日常用、以後成員也用：入口、行事曆、待辦、案件、看板）／Slashie（slashie.html，只有 Ted：工作時程、架構、決策、交接）',why:'原首頁太長，而且放的是一起討論出來的 know-how，不想給別人看。注意：網頁原始碼公開，真要藏得把 know-how 搬進資料庫用權限控管，之後討論權限時一起做。'},
   {id:'D44',d:'2026-12-05',t:'昇元一年更新一次：12 月建材展後他們改版，Ted 另存系列頁再匯入；官網、PDF 都不拿來核對',why:'官網擋程式、PDF 多為掃描檔；昇元多在建材展後一次改版，一年一次就夠。'},
   {id:'D43',d:'2026-12-05',t:'停產歸檔：改停產後圖檔只留一張，其餘搬到 圖檔\\_可刪\\<年份>；資料保留 2 年後在型錄隱藏（不刪，舊案仍查得到）',why:'停產款不再需要全模面與情境照；依年份分資料夾，Ted 每年整年份刪除就好，不用一張張挑。'},
@@ -731,7 +763,7 @@ function saveState(key){
 function leaves(t){ const out=[]; (function w(a){ (a||[]).forEach(x=>x.sub?w(x.sub):out.push(x)); })(t.sub); return out; }
 function syncParents(){ SCH.forEach(S=>S.tasks.forEach((t,i)=>{ if(t.sub) ST.schedule[S.id+i]=leaves(t).every(l=>ST.schedule[S.id+i+'.'+l.k]); })); }
 // 注意：勾選鍵＝階段代號＋序號，所以任務只能加在每段「最後面」，不能插中間、不能調順序
-const SCH_SEED=8;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
+const SCH_SEED=9;   // 這個數字加 1 → 下次開首頁把所有 done:true 再補勾一次
 function seedDone(){ let n=0; ST.schedule=ST.schedule||{}; const force=(ST.schedule._seed||0)<SCH_SEED;
   SCH.forEach(S=>S.tasks.forEach((t,i)=>{ const k=S.id+i; if(t.sub){ leaves(t).forEach(l=>{ const lk=k+'.'+l.k; if(l.done&&(force?!ST.schedule[lk]:!(lk in ST.schedule))){ ST.schedule[lk]=true; n++; } }); return; }
     if(t.done&&(force?!ST.schedule[k]:!(k in ST.schedule))){ ST.schedule[k]=true; n++; } }));
