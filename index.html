@@ -363,7 +363,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.17</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.18</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -375,7 +375,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 
 <div class="wrap">
   <nav class="ent" aria-label="入口">
-    <a href="cases.html">🏗 案件中心</a><a href="finder.html">🎨 選色表</a><a href="catalog.html">📚 型錄</a><a href="law.html">📜 法規條文庫</a><a href="far.html">📐 容積獎勵</a><a href="cost.html">🧮 成本分析</a><a href="slashie.html" class="lock">🔒 Slashie</a>
+    <a href="cases.html">🏗 案件中心</a><a href="supply.html">📦 用料</a><a href="finder.html">🎨 選色表</a><a href="catalog.html">📚 型錄</a><a href="law.html">📜 法規條文庫</a><a href="far.html">📐 容積獎勵</a><a href="cost.html">🧮 成本分析</a><a href="slashie.html" class="lock">🔒 Slashie</a>
   </nav>
   <section id="pa"></section>
   <section id="pb" hidden></section>
@@ -559,7 +559,7 @@ function renderB8(){
     if(!xs.length&&!filtering&&!bF.open.has(p)&&vOpen!==p) return `<div class="lrh idle"><b>${esc(p)}</b><small>${esc(PCLI[p]||'')}・${esc(PMAIN[p]||'')}</small></div><div class="lcell idle" style="grid-column:2/-1"><span class="muted">沒有進行中的工作</span><button type="button" class="vbtn" data-bopen="${esc(p)}">展開</button><button type="button" class="vbtn" data-vopen="${esc(p)}">📋 拜訪表${(VISIT[p]||[]).length?`（${VISIT[p].length}）`:''}</button></div>`;
     return `<div class="lrh"><b>${esc(p)}</b><small>${esc(PCLI[p]||'')}${PCRE[p]?`・建立 ${md(PCRE[p])}`:''}</small>
       <a href="cases.html?t=jc&id=${PID[p]||''}" style="font-size:11px;color:var(--sub)">案件中心 →</a><label class="msg2">主階段<select data-pm="${esc(p)}">${GRPS.map(g=>`<option${PMAIN[p]===g?' selected':''}>${g}</option>`).join('')}</select></label>
-      <button type="button" class="vbtn" data-vopen="${esc(p)}" title="工地拜訪表：材料、拜訪日、預計使用、下單提醒、停產年月">📋 拜訪表${(VISIT[p]||[]).length?`（${VISIT[p].length}）`:''}</button><div class="stp">${GRPS.map(g=>`<i class="${PMAIN[p]===g?'main c-'+GCOL[g]:act.has(g)?'on c-'+GCOL[g]:''}" title="${g}${PMAIN[p]===g?'（主階段）':act.has(g)?'（有進行中）':''}"></i>`).join('')}</div>
+      ${PKIND[p]==='jc'&&PID[p]?`<a class="vbtn" style="text-decoration:none" href="supply.html?jc=${PID[p]}" title="用料：需要日、交期、下單線、下單前的關卡">📦 用料</a>`:''}<button type="button" class="vbtn" data-vopen="${esc(p)}" title="工地拜訪表：材料、拜訪日、預計使用、下單提醒、停產年月">📋 拜訪表${(VISIT[p]||[]).length?`（${VISIT[p].length}）`:''}</button><div class="stp">${GRPS.map(g=>`<i class="${PMAIN[p]===g?'main c-'+GCOL[g]:act.has(g)?'on c-'+GCOL[g]:''}" title="${g}${PMAIN[p]===g?'（主階段）':act.has(g)?'（有進行中）':''}"></i>`).join('')}</div>
       <small>${xs.length} 件進行中・${act.size} 條線${c?`<br><span style="color:var(--teal)">✓ 已簽約 ${md(c.d)}・${c.term}</span>`:''}</small></div>
       ${GRPS.map(g=>`<div class="lcell${PMAIN[p]===g?' mainc':''}" data-lp="${esc(p)}" data-lg="${esc(g)}">${xs.filter(x=>stageOf(x)===g).sort(byOrd).map(chip).join('')}<button type="button" class="cadd" data-cadd="${esc(p)}|${esc(g)}" aria-label="在 ${esc(p)} ${esc(g)} 新增">＋</button></div>`).join('')}`; };
   const gkey=p=>bF.grp==='cli'?cliOf(p):bF.grp==='st'?(PMAIN[p]||'（未設階段）'):'';
