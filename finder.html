@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ATLAS 選色表">
 <meta name="theme-color" content="#141618">
-<title>ATLAS 選色表 v7.9</title>
+<title>ATLAS 選色表 v7.10</title>
 <style>
 /* 大螢幕自動放大（外接螢幕）：1600px 以上 110%、2200px 以上 125% */
 @media (min-width:1600px){html{zoom:1.1}}
@@ -894,11 +894,12 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--text
 <div class="modal-bg" id="tcrop-modal">
   <div class="modal" style="width:480px">
     <h2>🔍 表格顯示區域</h2>
-    <div style="font-size:10px;color:var(--sub);margin-bottom:6px">拖曳方框移動、拖右下角縮放；表格與 PDF 表格會以這個正方形顯示紋理，卡片模式不受影響。</div>
+    <div style="font-size:10px;color:var(--sub);margin-bottom:6px">先放大原圖（滑桿或滑鼠滾輪），拖方框外面移動圖片；再拖方框選位置、拖右下角改大小。表格與 PDF 表格會以這個正方形顯示，卡片模式不受影響。</div>
     <div id="tcrop-outer" style="position:relative;width:440px;height:330px;background:#222;overflow:hidden;border-radius:6px;user-select:none">
       <img id="tcrop-img" draggable="false" style="position:absolute;left:0;top:0">
       <div id="tcrop-frame" style="position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.5);box-sizing:border-box;cursor:move"><div id="tcrop-h" style="position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:#fff;border:1px solid #555;border-radius:2px;cursor:nwse-resize"></div></div>
     </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--sub)">放大 <button class="btn-cancel" style="padding:2px 9px" onclick="tcropZoom((TC.z||1)/1.25)">－</button><input type="range" id="tcrop-z" min="100" max="1000" step="5" value="100" style="flex:1" oninput="tcropZoom(this.value/100)"><button class="btn-cancel" style="padding:2px 9px" onclick="tcropZoom((TC.z||1)*1.25)">＋</button><span id="tcrop-zl" style="width:44px;text-align:right">100%</span></div>
     <div class="m-actions">
       <button class="btn-cancel" onclick="tcropClear()" style="margin-right:auto">清除（用整張置中）</button>
       <button class="btn-cancel" onclick="closeModal('tcrop-modal')">取消</button>
@@ -2612,31 +2613,45 @@ function tblThumb(it,size){
   const sz=size||40, g=it?.pal===null?'transparent':`linear-gradient(135deg,${(it?.pal||['#ccc']).join(',')})`;
   if(!it?.imgUrl) return `<div style="width:${sz}px;height:${sz}px;background:${g};border-radius:4px;border:1px solid rgba(0,0,0,.08);flex-shrink:0;"></div>`;
   const c=it.tblCrop; let style;
-  if(c&&c.w>0){ style=`position:absolute;left:${(-c.x/c.w*100).toFixed(2)}%;top:${(-c.y/c.w*100).toFixed(2)}%;width:${(100/c.w).toFixed(2)}%;height:auto;`; }
+  if(c&&c.w>0){ style=`position:absolute;left:0;top:0;width:${(100/c.w).toFixed(2)}%;height:auto;max-width:none;transform:translate(${(-c.x*100).toFixed(3)}%,${(-c.y*100).toFixed(3)}%);`; }
   else style='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:100%;min-height:100%;width:auto;height:auto;'; // 預設：整張置中蓋滿正方形
   return `<div style="width:${sz}px;height:${sz}px;overflow:hidden;position:relative;border-radius:3px;border:1px solid rgba(0,0,0,.1);flex-shrink:0;"><img src="${it.imgUrl}" style="${style}display:block"></div>`;
 }
+// v7.10：可放大原圖再選位置（滑桿／滾輪放大，拖方框外面移動圖片）；修正直式／橫式照片顯示位置跑掉
+const TCW=440, TCH=330;
+function tcS(){ return TC.scale*(TC.z||1); }
+function tcPan(){ const S=tcS(), dw=TC.natW*S, dh=TC.natH*S; TC.ox=dw<=TCW?(TCW-dw)/2:Math.max(TCW-dw,Math.min(0,TC.ox)); TC.oy=dh<=TCH?(TCH-dh)/2:Math.max(TCH-dh,Math.min(0,TC.oy)); }
+function tcropDraw(){ const S=tcS(), img=document.getElementById('tcrop-img'), f=document.getElementById('tcrop-frame');
+  img.style.left=TC.ox+'px'; img.style.top=TC.oy+'px'; img.style.width=TC.natW*S+'px'; img.style.height=TC.natH*S+'px';
+  f.style.left=TC.fx+'px'; f.style.top=TC.fy+'px'; f.style.width=TC.fs+'px'; f.style.height=TC.fs+'px';
+  const z=document.getElementById('tcrop-z'), zl=document.getElementById('tcrop-zl'); if(z) z.value=Math.round((TC.z||1)*100); if(zl) zl.textContent=Math.round((TC.z||1)*100)+'%'; }
+function tcropClamp(){ tcPan(); const S=tcS(), x0=Math.max(TC.ox,0), y0=Math.max(TC.oy,0), x1=Math.min(TC.ox+TC.natW*S,TCW), y1=Math.min(TC.oy+TC.natH*S,TCH);
+  TC.fs=Math.max(20,Math.min(TC.fs,x1-x0,y1-y0)); TC.fx=Math.max(x0,Math.min(TC.fx,x1-TC.fs)); TC.fy=Math.max(y0,Math.min(TC.fy,y1-TC.fs)); }
+function tcropZoom(z){ z=Math.max(1,Math.min(10,z)); const S0=tcS(), cx=TC.fx+TC.fs/2, cy=TC.fy+TC.fs/2, nx=(cx-TC.ox)/S0, ny=(cy-TC.oy)/S0;   // 以方框中心為準放大，方框不動、圖在底下放大
+  TC.z=z; const S=tcS(); TC.ox=cx-nx*S; TC.oy=cy-ny*S; tcropClamp(); tcropDraw(); }
 function openTblCrop(idx){
   const it=items[idx]; if(!it?.imgUrl) return; TC.idx=idx;
-  const img=document.getElementById('tcrop-img'); img.onload=()=>{ TC.natW=img.naturalWidth; TC.natH=img.naturalHeight; const W=440,H=330; TC.scale=Math.min(W/TC.natW,H/TC.natH); const dw=TC.natW*TC.scale, dh=TC.natH*TC.scale; TC.ox=(W-dw)/2; TC.oy=(H-dh)/2;
-    img.style.left=TC.ox+'px'; img.style.top=TC.oy+'px'; img.style.width=dw+'px'; img.style.height=dh+'px';
-    const c=it.tblCrop; if(c&&c.w>0){ TC.fs=c.w*TC.natW*TC.scale; TC.fx=TC.ox+c.x*TC.natW*TC.scale; TC.fy=TC.oy+c.y*TC.natH*TC.scale; } else { TC.fs=Math.min(dw,dh)*0.6; TC.fx=TC.ox+(dw-TC.fs)/2; TC.fy=TC.oy+(dh-TC.fs)/2; }
-    tcropDraw(); };
+  const img=document.getElementById('tcrop-img'); img.onload=()=>{ TC.natW=img.naturalWidth; TC.natH=img.naturalHeight; TC.scale=Math.min(TCW/TC.natW,TCH/TC.natH); TC.z=1; TC.ox=0; TC.oy=0; tcPan();
+    const c=it.tblCrop;
+    if(c&&c.w>0){ const f0=c.w*TC.natW*TC.scale; TC.z=Math.max(1,Math.min(10,160/f0)); const S=tcS();   // 上次選得很小的話，直接放大到看得清楚
+      TC.fs=c.w*TC.natW*S; TC.ox=TCW/2-(c.x*TC.natW*S+TC.fs/2); TC.oy=TCH/2-(c.y*TC.natH*S+TC.fs/2); tcPan(); TC.fx=TC.ox+c.x*TC.natW*S; TC.fy=TC.oy+c.y*TC.natH*S; }
+    else { const dw=TC.natW*TC.scale, dh=TC.natH*TC.scale; TC.fs=Math.min(dw,dh)*0.6; TC.fx=TC.ox+(dw-TC.fs)/2; TC.fy=TC.oy+(dh-TC.fs)/2; }
+    tcropClamp(); tcropDraw(); };
   img.src=it.imgUrl; document.getElementById('tcrop-modal').classList.add('open');
 }
-function tcropDraw(){ const f=document.getElementById('tcrop-frame'); f.style.left=TC.fx+'px'; f.style.top=TC.fy+'px'; f.style.width=TC.fs+'px'; f.style.height=TC.fs+'px'; }
-function tcropClamp(){ const dw=TC.natW*TC.scale, dh=TC.natH*TC.scale; TC.fs=Math.max(20,Math.min(TC.fs,dw,dh)); TC.fx=Math.max(TC.ox,Math.min(TC.fx,TC.ox+dw-TC.fs)); TC.fy=Math.max(TC.oy,Math.min(TC.fy,TC.oy+dh-TC.fs)); }
-function tcropSave(){ const it=items[TC.idx]; if(!it||!TC.natW){ closeModal('tcrop-modal'); return; } it.tblCrop={x:(TC.fx-TC.ox)/(TC.natW*TC.scale),y:(TC.fy-TC.oy)/(TC.natH*TC.scale),w:TC.fs/(TC.natW*TC.scale)}; saveActiveProject(); closeModal('tcrop-modal'); render(); renderItemList(); }
+function tcropSave(){ const it=items[TC.idx]; if(!it||!TC.natW){ closeModal('tcrop-modal'); return; } const S=tcS();
+  it.tblCrop={x:(TC.fx-TC.ox)/(TC.natW*S),y:(TC.fy-TC.oy)/(TC.natH*S),w:TC.fs/(TC.natW*S),a:TC.natH/TC.natW}; saveActiveProject(); closeModal('tcrop-modal'); render(); renderItemList(); }
 function tcropClear(){ const it=items[TC.idx]; if(it){ delete it.tblCrop; saveActiveProject(); } closeModal('tcrop-modal'); render(); }
 document.addEventListener('DOMContentLoaded',()=>{
   const outer=document.getElementById('tcrop-outer'), frame=document.getElementById('tcrop-frame'), h=document.getElementById('tcrop-h'); if(!outer) return;
   const pt=e=>{ const r=outer.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; };
-  const down=(e,mode)=>{ e.preventDefault(); e.stopPropagation(); const p=pt(e); TC.drag={mode,sx:p.x,sy:p.y,fx:TC.fx,fy:TC.fy,fs:TC.fs}; };
-  frame.addEventListener('mousedown',e=>down(e,'move')); h.addEventListener('mousedown',e=>down(e,'size'));
-  frame.addEventListener('touchstart',e=>down(e,'move'),{passive:false}); h.addEventListener('touchstart',e=>down(e,'size'),{passive:false});
-  const move=e=>{ if(!TC.drag) return; const p=pt(e), d=TC.drag; if(d.mode==='move'){ TC.fx=d.fx+(p.x-d.sx); TC.fy=d.fy+(p.y-d.sy); } else { TC.fs=d.fs+Math.max(p.x-d.sx,p.y-d.sy); } tcropClamp(); tcropDraw(); };
+  const down=(e,mode)=>{ e.preventDefault(); e.stopPropagation(); const p=pt(e); TC.drag={mode,sx:p.x,sy:p.y,fx:TC.fx,fy:TC.fy,fs:TC.fs,ox:TC.ox,oy:TC.oy}; };
+  frame.addEventListener('mousedown',e=>down(e,'move')); h.addEventListener('mousedown',e=>down(e,'size')); outer.addEventListener('mousedown',e=>down(e,'pan'));
+  frame.addEventListener('touchstart',e=>down(e,'move'),{passive:false}); h.addEventListener('touchstart',e=>down(e,'size'),{passive:false}); outer.addEventListener('touchstart',e=>down(e,'pan'),{passive:false});
+  const move=e=>{ if(!TC.drag) return; const p=pt(e), d=TC.drag; if(d.mode==='move'){ TC.fx=d.fx+(p.x-d.sx); TC.fy=d.fy+(p.y-d.sy); } else if(d.mode==='pan'){ TC.ox=d.ox+(p.x-d.sx); TC.oy=d.oy+(p.y-d.sy); } else { TC.fs=d.fs+Math.max(p.x-d.sx,p.y-d.sy); } tcropClamp(); tcropDraw(); };
   document.addEventListener('mousemove',move); document.addEventListener('touchmove',move,{passive:false});
   document.addEventListener('mouseup',()=>TC.drag=null); document.addEventListener('touchend',()=>TC.drag=null);
+  outer.addEventListener('wheel',e=>{ e.preventDefault(); tcropZoom((TC.z||1)*(e.deltaY<0?1.15:1/1.15)); },{passive:false});
 });
 function thumbHtml(it, size){
   const ctrl = it?.imgCtrl;

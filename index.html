@@ -363,7 +363,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.16</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.17</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -903,7 +903,7 @@ function saveSettings(){ const s=ST.slash||(ST.slash={});
 async function loadAll(){
   const [t,j,u,st]=await Promise.all([
     sb.from('tasks').select('*').is('deleted_at',null).order('due_at',{ascending:true,nullsFirst:false}),
-    sb.from('jc_projects').select('id,name,short_name,client_name,status,closed_on,created_at,updated_at,track_date,use_ym').is('deleted_at',null),
+    sb.from('jc_projects').select('id,name,short_name,client_name,status,closed_on,created_at,updated_at,track_date,use_ym,sites').is('deleted_at',null),
     sb.from('ur_projects').select('id,name,stage,created_at,updated_at').is('deleted_at',null),
     sb.from('ui_state').select('key,data').eq('user_id',UID)]);
   if(t.error){ $s('待辦讀取失敗：'+t.error.message); }
@@ -1248,9 +1248,9 @@ visitPanel=function(p){ const rows=VISIT[p]||[], sites=SITES[p]||['','（案件�
       <td><input data-vn="${i}" value="${esc(r.rn||'')}" placeholder="例：跟工地確認數量後下單"></td>
       <td class="nw"><input class="ym" data-ve="${i}" value="${r.eol?r.eol.replace('-','/'):''}" placeholder="打 6 碼" inputmode="numeric" maxlength="7" title="工廠通知的停產年月，打 6 個數字">${r.eol?`<small style="color:${late?'var(--red)':'var(--amber)'}">${late?' ⚠ 提醒日太晚':r.rem?'':' 記得設提醒'}</small>`:''}</td>
       <td><button type="button" class="mini del" data-vdel="${i}" title="刪除這一列">✕</button></td></tr>`; }).join('')||'<tr><td colspan="9" class="muted">還沒有材料；按上面「從選色表帶入」或下面加一列</td></tr>'}
-    </tbody></table></div><datalist id="vwl">${[...new Set(rows.map(r=>r.w).filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('')}</datalist><datalist id="vml">${fi.map(x=>`<option value="${esc(x.m)}">${esc(x.z)}</option>`).join('')}</datalist>
+    </tbody></table></div><datalist id="vwl">${[...new Set([...(((JC.find(j=>pnm(j)===p)||{}).sites)||[]),...rows.map(r=>r.w)].filter(Boolean))].map(w=>`<option value="${esc(w)}">`).join('')}</datalist><datalist id="vml">${fi.map(x=>`<option value="${esc(x.m)}">${esc(x.z)}</option>`).join('')}</datalist>
     <div class="vadd" style="margin-top:8px"><input id="vZ" placeholder="區域（例：1F 大廳地坪）"> <input id="vM" placeholder="材料" list="vml"> <button type="button" class="btn" data-vadd="1">＋ 加一列</button></div>
-    <div class="note">不同工廠、產品交期不同，所以不自動推算，下單提醒日由你判斷。「工地／棟別」選填：一個案子有好幾個工地或棟別（A 棟、B 棟）才需要填，只有一個就留空。每次修改都會自動存檔，右上角會顯示「✓ 已存」的時間。</div></div>`; };
+    <div class="note">不同工廠、產品交期不同，所以不自動推算，下單提醒日由你判斷。「工地／棟別」選填：一個案子有好幾個工地或棟別（A 棟、B 棟）才需要填，只有一個就留空；選項來自案件中心這個案子的「工地／棟別」，也可以直接打新的。每次修改都會自動存檔，右上角會顯示「✓ 已存」的時間。</div></div>`; };
 syncRem=function(p,r){ let it=r.iid&&ITEMS.find(x=>x.id===r.iid);
   if(!r.rem){ if(it) ITEMS.splice(ITEMS.indexOf(it),1); r.iid=null; return; }
   if(!it){ it={id:++nid,p,tag:'訂購'}; ITEMS.push(it); r.iid=it.id; }
