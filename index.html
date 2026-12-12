@@ -278,6 +278,8 @@ select.btn{color:var(--fg)}
 .stp i.main{background:var(--gold);height:7px} .stp i.on{opacity:.45}
 .vbtn{font:inherit;font-size:11.5px;padding:2px 8px;margin:4px 0;border:1px solid var(--line2);border-radius:999px;background:var(--card);color:var(--sub);cursor:pointer} .vbtn:hover{color:var(--gold);border-color:var(--gold)}
 .lrh{cursor:pointer} .lrh:hover b{color:var(--gold)}
+.akind{align-self:flex-start;margin-bottom:2px} .ed input.atitle{font-size:18px;font-weight:700;padding:8px 2px;border:0;border-bottom:1px solid var(--line2);border-radius:0;background:transparent;width:100%} .ed input.atitle:focus{outline:0;border-bottom-color:var(--gold)}
+.dcol{cursor:cell}
 .bfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px} .bfbar input,.bfbar select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);color:var(--fg)} .bfbar #bfQ{flex:1 1 180px;max-width:260px}
 .bfck{display:inline-flex;gap:5px;align-items:center;font-size:13px;cursor:pointer}
 .lgrp{display:flex;gap:8px;align-items:center;text-align:left;font:inherit;font-size:13px;padding:7px 8px;margin-top:6px;border:0;border-bottom:1px solid var(--line2);background:var(--card);color:var(--fg);cursor:pointer;border-radius:6px 6px 0 0} .lgrp small{color:var(--sub)} .lgrp:hover b{color:var(--gold)}
@@ -361,7 +363,7 @@ body.locked>*:not(#gate){filter:blur(4px);pointer-events:none;user-select:none}
 </form></div>
 
 <div class="top"><div class="in">
-  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.15</small></span>
+  <span class="brand">▲ ATLAS <b style="letter-spacing:.06em">Slash</b> <small>v1.16</small></span>
   <div class="vers" role="group" aria-label="檢視">
     <button id="vA" data-v="a" aria-pressed="true">行事曆</button>
     <button id="vB" data-v="b" aria-pressed="false">看板</button>
@@ -769,6 +771,7 @@ function editor(){
     <label>內容<input id="eN" value="${esc(s.t)}"></label>
     ${isW?`<label>窗口${whoBox('eW',s.cid)}</label>`:''}
     <div class="edr"><label>${s.e?'開始':'執行日'}<input id="eD" type="text" data-d8="1" inputmode="numeric" maxlength="10" placeholder="20261208" autocomplete="off" value="${s.d}"></label>${isT?'':`<label>時間<input id="eTm" type="time" value="${s.tm||''}"></label>`}</div>
+    ${isW?`<label>提醒${rmSel('eRm',s.rm)}</label>`:''}
     ${isT?'':`<label class="ck2"><input id="eE" type="checkbox"${s.e?' checked':''}> 結束日期</label><label id="eEW"${s.e?'':' hidden'}>結束日<input id="eEd" type="text" data-d8="1" inputmode="numeric" maxlength="10" placeholder="20261208" autocomplete="off" value="${s.e||addD(s.d,3)}"></label>`}
     ${isW?`<label>狀態${stSel('eS',s.tag,s.wait)}</label>`:''}
     <div class="edb">${cDelAsk?`<span style="color:var(--red);font-size:12.5px">確定刪除？</span><button type="button" class="btn" data-eddel2="1" style="color:var(--red)">刪除</button><button type="button" class="btn" data-eddelno="1">取消</button>`:`<button type="button" class="btn" data-eddel="1" style="color:var(--red)">刪除</button><span style="flex:1"></span>${isW?'<button type="button" class="btn" data-eup="1" title="在案件時間軸往上一格">↑</button><button type="button" class="btn" data-edn="1" title="往下一格">↓</button><button type="button" class="btn" data-edup="1" title="同一天再一筆（⌘D）">複製</button><button type="button" class="btn" data-ecopy="1" title="拷貝，點別天再貼上（⌘C／⌘V）">拷貝</button>':''}${isW?`<button type="button" class="btn" data-eddone="1">✓ 完成</button>`:''}<button type="button" class="btn" data-edx="1">取消</button><button type="submit" class="btn pri">儲存</button>`}</div>
@@ -872,13 +875,13 @@ const $s=t=>{ const el=$('#saveSt'); if(el) el.textContent=t||''; };
 let SNAP={}, SETSNAP='';
 
 let TCOL=false;   // tasks 有 tm（時間）、end_on（區間結束日）欄位＝SQL 71 跑過；沒跑就照舊存在 ui_state
-const xtOf=x=>{ const o={}; if(!TCOL){ if(x.tm) o.tm=x.tm; if(x.e) o.e=x.e; } if(x.wait) o.wait=x.wait; if(x.who) o.who=x.who; if(x.s) o.s=x.s; if(x.o!=null) o.o=x.o; return o; };
+const xtOf=x=>{ const o={}; if(!TCOL){ if(x.tm) o.tm=x.tm; if(x.e) o.e=x.e; } if(x.wait) o.wait=x.wait; if(x.who) o.who=x.who; if(x.s) o.s=x.s; if(x.o!=null) o.o=x.o; if(x.rm!=null&&x.rm!=='') o.rm=x.rm; return o; };
 const sigOf=x=>JSON.stringify([x.p||'',x.tag||'',x.t||'',x.d||'',!!x.done].concat(TCOL?[x.tm||'',x.e||'']:[]).concat(CCOL?[x.cid||0]:[]));
 function itemOf(t){ const ex=((ST.slash||{}).xt||{})[t.id]||{};
   const p=t.jc_project_id?(CAL.jc[t.jc_project_id]||''):t.ur_project_id?(CAL.ur[t.ur_project_id]||''):'';
   const tag=TAGS.some(x=>x.n===t.tag)?t.tag:(LEG[t.tag]&&TAGS.some(x=>x.n===LEG[t.tag])?LEG[t.tag]:(t.tag||'其他'));
   const d=tDate(t), done=t.status==='完成';
-  return {id:t.id,p,tag,t:t.title||'',d,tm:(t.tm||ex.tm||'').slice(0,5),e:t.end_on?String(t.end_on).slice(0,10):(ex.e||''),wait:ex.wait||undefined,who:ex.who||undefined,s:ex.s||t.phase||undefined,o:ex.o!=null?ex.o:undefined,cid:t.contact_id||undefined,done,over:!!d&&d<iso(TODAY)&&!done}; }
+  return {id:t.id,p,tag,t:t.title||'',d,tm:(t.tm||ex.tm||'').slice(0,5),e:t.end_on?String(t.end_on).slice(0,10):(ex.e||''),wait:ex.wait||undefined,who:ex.who||undefined,s:ex.s||t.phase||undefined,rm:ex.rm!=null?ex.rm:undefined,o:ex.o!=null?ex.o:undefined,cid:t.contact_id||undefined,done,over:!!d&&d<iso(TODAY)&&!done}; }
 function rowOf(x){ const k=x.p?PKIND[x.p]:null, id=x.p?PID[x.p]:null;
   return {title:x.t||x.tag, tag:x.tag, status:x.done?'完成':'待辦', due_at:x.d?x.d+'T00:00:00+00:00':null, jc_project_id:k==='jc'?id:null, ur_project_id:k==='ur'?id:null, ...(TCOL?{tm:x.tm||null,end_on:x.e||null}:{}), ...(CCOL?{contact_id:x.cid||null}:{})}; }
 
@@ -996,7 +999,8 @@ function renderTodo(){ CAL.tasks.forEach(t=>{ const x=ITEMS.find(i=>i.id===t.id)
 const GREM='r420';
 // 有時間的→Google 用那個時段（1 小時）；有區間的→Google 用整段整天；簽章加時間、區間、顏色，改了就重送
 const gTm=t=>String(t.tm||'').slice(0,5), gEnd=t=>t.end_on?String(t.end_on).slice(0,10):'';
-const gSig=t=>[tDate(t),gTm(t),gEnd(t),t.title,t.status,tagCol(t.tag),GREM,'v2'].join('｜');
+const gRm=t=>{ const it=ITEMS.find(i=>i.id===t.id); return it&&it.rm!=null&&it.rm!==''?String(it.rm):''; };
+const gSig=t=>[tDate(t),gTm(t),gEnd(t),t.title,t.status,tagCol(t.tag),GREM,'v2'].concat(gRm(t)?['rm'+gRm(t)]:[]).join('｜');
 function gWhen(t,d){ const e=gEnd(t), tm=gTm(t);
   // PATCH 是合併：整天↔有時間切換時，要把另一種明確設成 null，不然 Google 會拒絕（兩種同時存在）
   const AD=(a,b)=>({start:{date:a,dateTime:null,timeZone:null},end:{date:b,dateTime:null,timeZone:null}});
@@ -1006,7 +1010,7 @@ function gWhen(t,d){ const e=gEnd(t), tm=gTm(t);
   return AD(d,addDay(d,1)); }
 function gBody(t){ const p=projOf(t), d=tDate(t), done=t.status==='完成';
   return {summary:(done?'✓ ':'')+t.title+(p&&p.n?'｜'+p.n:''), description:'帷幄待辦'+(p?'\n'+SITE+'cases.html?t='+p.k+'&id='+p.id:'\n'+SITE),
-    ...gWhen(t,d), colorId:done?'8':gcid(tagCol(t.tag)), transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:gTm(t)&&!(gEnd(t)>d)?60:420}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
+    ...gWhen(t,d), colorId:done?'8':gcid(tagCol(t.tag)), transparency:'transparent', reminders:{useDefault:false,overrides:done?[]:[{method:'popup',minutes:rmMin(gRm(t),!!(gTm(t)&&!(gEnd(t)>d)))}]}, extendedProperties:{private:{atlas:'1',atlas_task:String(t.id)}}}; }
 const tup=async(id,o)=>{ const {error}=await sb.from('tasks').update(o).eq('id',id); if(error) throw new Error(error.message); };
 async function gSync(quiet){ if(!gOk()||CAL.busy) return; CAL.busy=true; if(!quiet) gStat('同步中…',true);
   let add=0,upd=0,back=0,del=0,err=0;
@@ -1044,23 +1048,30 @@ function aExtras(){
     cs.insertAdjacentHTML('beforeend',`<div class="panel ag"><div class="ph"><h2>沒有執行日 ${nd.length}</h2></div>${nd.map(x=>`<div class="ai"><span class="at num">—</span><span class="ad c-gold"></span><div class="ax">${x.p?`<b>${esc(x.p)}</b>`:''}<div>${esc(x.t)}</div><small>${esc(x.tag)}</small></div></div>`).join('')||'<div class="muted">沒有</div>'}</div>`); }
   const tb=pa.querySelector('[data-wk="1"]'); if(tb) tb.insertAdjacentHTML('afterend',' <button class="btn pri" type="button" data-cnew="1">＋ 新增</button>');
   if(aNew) pa.insertAdjacentHTML('beforeend',newForm()); }
-function newForm(){ const ps=Object.keys(PNAME).filter(p=>PACT[p]||PKIND[p]==='ur');
-  return `<div class="edw" role="dialog" aria-label="新增"><form class="ed" id="anF"><h3>新增</h3>
-    <label>案件<select id="aP"><option value="">不掛案件</option>${ps.map(p=>`<option>${esc(p)}</option>`).join('')}<option value="__new">＋ 新增案件…</option></select></label>
+// 提醒：有時間的＝幾分鐘前；整天的＝幾天前早上 9 點。存在這一筆上，同步到 Google 時設成 Google 的通知（手機會叫）
+const RM_OPTS=[['','預設'],['0','準時'],['10','10 分鐘前'],['30','30 分鐘前'],['60','1 小時前'],['120','2 小時前'],['1d','1 天前'],['2d','2 天前'],['7d','1 週前']];
+function rmMin(v,timed){ if(v===''||v==null) return timed?60:420; const m=String(v).match(/^(\d+)d$/); if(m) return timed?+m[1]*1440:+m[1]*1440-540; return timed?+v:420; }   // 整天沒有「幾分鐘前」→ 用預設（前一天 17:00）
+const rmSel=(id,cur)=>`<select id="${id}" data-rm="1">${RM_OPTS.map(([v,l])=>`<option value="${v}"${String(cur??'')===v?' selected':''}>${l}</option>`).join('')}</select>`;
+let aKind='ev';   // ev＝行程（開會、訪廠…只上行事曆）；td＝提醒事項（待辦，會出現在看板和右邊待辦）
+function newForm(){ const ps=Object.keys(PNAME).filter(p=>PACT[p]||PKIND[p]==='ur'), a=(aNew&&typeof aNew==='object')?aNew:{}, d=a.d||cSel, tm=a.tm||'';
+  const firstTask=(TAGS[0]||{}).n||'', tsel=aKind==='ev'?(OTHER[0]||''):firstTask;
+  return `<div class="edw" role="dialog" aria-label="新增"><form class="ed" id="anF">
+    <div class="seg akind" role="group" aria-label="種類"><button type="button" data-akind="ev" aria-pressed="${aKind==='ev'}">行程</button><button type="button" data-akind="td" aria-pressed="${aKind==='td'}">提醒事項</button></div>
+    <input id="aN" class="atitle" placeholder="${aKind==='ev'?'新增行程':'新增提醒事項'}" autocomplete="off" value="${esc(a.t||'')}">
+    <div class="edr"><label>日期<input id="aD" type="text" data-d8="1" inputmode="numeric" maxlength="10" placeholder="20261208" autocomplete="off" value="${d}"></label><label>時間（空白＝整天）<input id="aTm" type="time" value="${tm}"></label></div>
+    <div class="edr"><label>結束日（區間才填）<input id="aE" type="text" data-d8="1" inputmode="numeric" maxlength="10" placeholder="20261208" autocomplete="off"></label><label>提醒${rmSel('aRm','')}</label></div>
+    <label>案件<select id="aP"><option value="">不掛案件</option>${ps.map(p=>`<option${p===a.p?' selected':''}>${esc(p)}</option>`).join('')}<option value="__new">＋ 新增案件…</option></select></label>
     <div id="aNewP" hidden><div class="edr"><label>新案件案名<input id="aPN" placeholder="耕青禾大樓新建工程" autocomplete="off"></label><label>簡稱<input id="aPS" placeholder="中山F" autocomplete="off"></label></div><small class="muted">清單裡沒有的案子才要填；建好之後案件中心也會有這個案子</small></div>
-    <label>標籤<select id="aT">${tagOpts(OTHER[0]||'')}</select></label>
-    <label>內容<input id="aN" placeholder="要做什麼" autocomplete="off"></label>
+    <div class="edr"><label>標籤<select id="aT">${tagOpts(tsel)}</select></label><label>狀態${stSel('aS',tsel,'')}</label></div>
     <label>窗口${whoBox('aW',null)}</label>
-    <div class="edr"><label>日期<input id="aD" type="text" data-d8="1" inputmode="numeric" maxlength="10" placeholder="20261208" autocomplete="off" value="${cSel}"></label><label>時間<input id="aTm" type="time"></label></div>
-    <label>狀態${stSel('aS',OTHER[0]||'','')}</label>
-    <label>結束日（區間才填，例如打樣兩週）<input id="aE" type="text" data-d8="1" inputmode="numeric" maxlength="10" placeholder="20261208" autocomplete="off"></label>
-    <div class="edb"><span style="flex:1"></span><button type="button" class="btn" data-anx="1">取消</button><button type="submit" class="btn pri">新增</button></div></form></div>`; }
+    <div class="edb"><small class="muted">${aKind==='ev'?'行程：只上行事曆':'提醒事項：也會出現在看板和右邊待辦，可以打勾完成'}</small><span style="flex:1"></span><button type="button" class="btn" data-anx="1">取消</button><button type="submit" class="btn pri">新增</button></div></form></div>`; }
 pa.addEventListener('click',e=>{ const b=e.target.closest('button');
-  if(b&&b.dataset.cnew){ aNew=1; } else if(aNew&&((b&&b.dataset.anx)||e.target.classList.contains('edw'))){ aNew=null; } else return;
+  if(b&&b.dataset.akind){ const keep={t:(document.getElementById('aN')||{}).value,d:(document.getElementById('aD')||{}).value,tm:(document.getElementById('aTm')||{}).value,p:(document.getElementById('aP')||{}).value}; aKind=b.dataset.akind; aNew=keep; }
+  else if(b&&b.dataset.cnew){ aNew=1; } else if(aNew&&((b&&b.dataset.anx)||e.target.classList.contains('edw'))){ aNew=null; } else return;
   e.stopImmediatePropagation(); renderA(); if(aNew) setTimeout(()=>{ const n=document.getElementById('aN'); if(n) n.focus(); },0); },true);
 pa.addEventListener('submit',e=>{ if(e.target.id!=='anF') return; e.preventDefault(); e.stopImmediatePropagation();
   const v=id=>document.getElementById(id).value, tag=v('aT'); let p=v('aP');
-  const go=()=>{ const e=v('aE')>v('aD')?v('aE'):''; ITEMS.push({id:++nid,p,tag,t:v('aN').trim()||tag,d:v('aD'),tm:e?'':v('aTm'),e,wait:v('aS')||undefined,s:(TAGS.find(t=>t.n===tag)||{}).g==='各階段通用'?(PMAIN[p]||GRPS[0]):undefined,over:false});
+  const go=()=>{ const e=v('aE')>v('aD')?v('aE'):''; ITEMS.push({id:++nid,p,tag,t:v('aN').trim()||tag,d:v('aD'),tm:e?'':v('aTm'),e,rm:v('aRm')||undefined,wait:v('aS')||undefined,s:(TAGS.find(t=>t.n===tag)||{}).g==='各階段通用'?(PMAIN[p]||GRPS[0]):undefined,over:false});
     cSel=v('aD')||cSel; aNew=null; renderA(); };
   if(p!=='__new') return go();
   const name=v('aPN').trim(), short=v('aPS').trim(); if(!name&&!short){ document.getElementById('aPN').focus(); return; }
@@ -1416,14 +1427,31 @@ document.addEventListener('click',e=>{ const b=e.target.closest('.wsug [data-wid
   inp.value=c.name; box.querySelector(`#${inp.id}V`).value=c.id; box.querySelector('.wsug').hidden=true; },true);
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.who){ const b=e.target.closest('.wbx').querySelector('.wsug:not([hidden]) [data-wid]'); if(b){ e.preventDefault(); b.click(); } } },true);
 // 存檔時把窗口寫回那一筆（草稿的存檔不知道這個欄位，所以先記下是哪一筆，存完再補）
-document.addEventListener('submit',e=>{ const f=e.target, w=f.querySelector('input[data-who]'); if(!w) return; const v=f.querySelector(`#${w.id}V`).value, cid=v?+v:(w.value.trim()?undefined:null);
+document.addEventListener('submit',e=>{ const f=e.target, w=f.querySelector('input[data-who]'); if(!w) return; const v=f.querySelector(`#${w.id}V`).value, cid=v?+v:(w.value.trim()?undefined:null), rmEl=f.querySelector('#eRm'), rmV=rmEl?rmEl.value:undefined;
   let x=null, n=ITEMS.length; if(f.id==='edF') x=EVS[cEdit]&&EVS[cEdit].src; else if(f.id==='bEdF'&&bEdit&&bEdit.id) x=ITEMS.find(i=>i.id===bEdit.id);
-  setTimeout(()=>{ const it=x||(ITEMS.length>n?ITEMS[ITEMS.length-1]:null); if(!it||cid===undefined) return; if(cid) it.cid=cid; else delete it.cid; if(!pa.hidden) renderA(); else renderB(); },0); },true);
+  setTimeout(()=>{ const it=x||(ITEMS.length>n?ITEMS[ITEMS.length-1]:null); if(!it) return; if(rmV!==undefined){ if(rmV) it.rm=rmV; else delete it.rm; } if(cid!==undefined){ if(cid) it.cid=cid; else delete it.cid; } if(cid===undefined&&rmV===undefined) return; if(!pa.hidden) renderA(); else renderB(); },0); },true);
 
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.106.2/dist/umd/supabase.min.js" onload="slashBoot()"></script>
 
 <script>
+// ── v1.16 像 Apple 行事曆：在時間格點兩下就新增（時間照點的位置，半小時一格）；整天列點兩下＝整天 ──
+pa.addEventListener('dblclick',e=>{ if(e.target.closest('.mv,.ce,button,input,select')) return; const col=e.target.closest('.dcol[data-dd]'), adg=e.target.closest('.adg');
+  if(col){ const r=col.getBoundingClientRect(), h=H0+Math.max(0,Math.min((H1-H0)*2-1,Math.floor((e.clientY-r.top)/HH*2)))/2; aNew={d:col.dataset.dd,tm:String(Math.floor(h)).padStart(2,'0')+':'+(h%1?'30':'00')}; }
+  else if(adg){ const r=adg.getBoundingClientRect(), n=Math.round(r.width/(adg.closest('.wk14')?r.width/14:r.width/7)), ci=Math.max(0,Math.min(n-1,Math.floor((e.clientX-r.left)/(r.width/n)))); aNew={d:addD(adg.dataset.first,ci),tm:''}; }
+  else return;
+  e.preventDefault(); cSel=aNew.d; aKind='ev'; renderA(); setTimeout(()=>{ const n=document.getElementById('aN'); if(n) n.focus(); },0); });
+// ── v1.16 窗口：注音組字完再找；點進窗口欄時重新抓一次聯絡人（剛在案件中心新增的也找得到）；找不到可以直接新增 ──
+let _ctsAt=Date.now();
+async function ctsRefresh(force){ if(!force&&Date.now()-_ctsAt<20000) return; _ctsAt=Date.now(); const c=await sb.from('contacts').select('id,name,company,title,phone,scope,kind').is('deleted_at',null); if(c.error||!c.data) return; Object.keys(CTS).forEach(k=>delete CTS[k]); c.data.forEach(r=>CTS[r.id]=r); const l=await sb.from('jc_project_contacts').select('jc_project_id,contact_id'); if(l.data) CTL=l.data; }
+function whoShow(el){ const box=el.closest('.wbx'), sug=box.querySelector('.wsug'), q=el.value.trim(); const L=whoFind(q,formCase(el.form)); const exact=L.some(c=>c.name===q);
+  sug.innerHTML=L.map(c=>`<button type="button" data-wid="${c.id}">${c.lk?'★ ':''}<b>${esc(c.name)}</b> <small>${esc([c.company,c.title,c.phone].filter(Boolean).join('・'))}</small></button>`).join('')+(q&&!exact?`<button type="button" data-wnew="${esc(q)}">＋ 新增聯絡人「${esc(q)}」<small>（建材；之後到案件中心補電話、公司）</small></button>`:''); sug.hidden=!q; }
+document.addEventListener('input',e=>{ const el=e.target; if(!el.dataset||!el.dataset.who) return; e.stopImmediatePropagation(); el.closest('.wbx').querySelector(`#${el.id}V`).value=''; if(e.isComposing) return; whoShow(el); },true);
+document.addEventListener('compositionend',e=>{ const el=e.target; if(el.dataset&&el.dataset.who) whoShow(el); },true);
+document.addEventListener('focusin',e=>{ const el=e.target; if(el.dataset&&el.dataset.who) ctsRefresh().then(()=>{ if(document.activeElement===el&&el.value.trim()) whoShow(el); }); });
+document.addEventListener('click',e=>{ const b=e.target.closest('.wsug [data-wnew]'); if(!b) return; e.preventDefault(); e.stopImmediatePropagation(); const box=b.closest('.wbx'), inp=box.querySelector('input[data-who]'), name=b.dataset.wnew;
+  b.disabled=true; b.textContent='新增中…'; sb.from('contacts').insert({name,scope:'建材'}).select().single().then(({data,error})=>{ if(error){ $s('⚠ 新增聯絡人失敗：'+error.message); b.disabled=false; return; }
+    CTS[data.id]=data; inp.value=data.name; box.querySelector(`#${inp.id}V`).value=data.id; box.querySelector('.wsug').hidden=true; $s('已新增聯絡人「'+name+'」'); }); },true);
 // ── v1.15 看板篩選＋分組的事件 ──
 document.addEventListener('click',e=>{ if(pb.hidden) return; const b=e.target.closest('button'); if(!b||!pb.contains(b)) return; const d=b.dataset; let hit=true;
   if(d.bgrp!==undefined){ bF.shut.has(d.bgrp)?bF.shut.delete(d.bgrp):bF.shut.add(d.bgrp); }
@@ -1432,7 +1460,9 @@ document.addEventListener('click',e=>{ if(pb.hidden) return; const b=e.target.cl
   else if(d.bfclr){ bF.q=''; bF.cli=''; bF.st=''; bF.hot=false; }
   else hit=false;
   if(hit){ e.stopImmediatePropagation(); renderB(); } },true);
-document.addEventListener('input',e=>{ if(e.target.id!=='bfQ') return; bF.q=e.target.value; const pos=e.target.selectionStart; renderB(); const n=document.getElementById('bfQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } },true);
+const bfApply=e=>{ if(e.target.id!=='bfQ') return; if(e.isComposing) return;   // 注音還在組字時不重畫，不然字打不出來
+  bF.q=e.target.value; const pos=e.target.selectionStart; renderB(); const n=document.getElementById('bfQ'); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(_){} } };
+document.addEventListener('input',bfApply,true); document.addEventListener('compositionend',e=>bfApply({target:e.target,isComposing:false}),true);
 document.addEventListener('change',e=>{ const id=e.target.id; if(id==='bfCli') bF.cli=e.target.value; else if(id==='bfSt') bF.st=e.target.value; else if(id==='bfHot') bF.hot=e.target.checked; else return; e.stopImmediatePropagation(); renderB(); },true);
 </script>
 </body>

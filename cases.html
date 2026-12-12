@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1012">
-<title>ATLAS 案件中心 v3.33</title>
+<title>ATLAS 案件中心 v3.34</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap');
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--indigo:#7b8cff;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -262,7 +262,14 @@ const UR_ROLE=['地主','地主代表/管委會','建築師/團隊','代書/估�
 const JC_ROLE=['建築師/設計師','營造廠/工程行','建設公司/業主','廠商/工廠','合作夥伴/代書','其他'];
 const JC_CAT=['指定','採購','規劃','結案'];
 const JC_KIND=['建設','營造','建築師','設計師','其他'];
-const CT_KIND=['地主/住戶','建築師/設計師','營造廠/工程行','建設公司/業主','合作夥伴/代書'];
+const CT_KIND=['地主/住戶','建築師/設計師','營造廠/工程行','建設公司/業主','合作夥伴/代書','工廠'];   // 類型可以自己加：選單最下面「＋ 新增類型…」，存 ui_state key=ct_kinds
+const CT_KIND_NEW='＋ 新增類型…';
+async function ctKindsLoad(){ const r=await sb.from('ui_state').select('data').eq('key','ct_kinds').maybeSingle(); (r.data?.data?.items||[]).forEach(k=>{ if(k&&!CT_KIND.includes(k)) CT_KIND.push(k); }); }
+async function ctKindAdd(k){ k=(k||'').trim(); if(!k||k===CT_KIND_NEW||CT_KIND.includes(k)) return; CT_KIND.push(k); const base=['地主/住戶','建築師/設計師','營造廠/工程行','建設公司/業主','合作夥伴/代書','工廠'];
+  const {error}=await sb.from('ui_state').upsert({user_id:UID,key:'ct_kinds',data:{items:CT_KIND.filter(x=>!base.includes(x))}},{onConflict:'user_id,key'}); if(error) toast('類型沒存到雲端：'+error.message); }
+document.addEventListener('change',e=>{ const el=e.target; if(el.id!=='f-kind'||el.tagName!=='SELECT'||el.value!==CT_KIND_NEW) return; e.stopImmediatePropagation();
+  const inp=document.createElement('input'); inp.id='f-kind'; inp.placeholder='新類型，例如：經銷商'; inp.autocomplete='off'; el.replaceWith(inp); inp.focus();
+  inp.addEventListener('change',()=>{ ctKindAdd(inp.value); if(CUR) scheduleSave(); }); },true);   // 打完離開那一格才算數（自動儲存不會把打到一半的字加進選單）
 let TASK_TAG=['送件審議','內部作業','協調會議','送樣','其他'];
 // 待辦標籤＝Slash 行事曆的標籤（階段分組、顏色跟著階段）；舊標籤照對照表換算
 let T_GRPS=[], T_TAGS=[], T_OTHER=['開會','訪廠','值班','其他'], T_GCOL={}, T_COL=false;
@@ -360,7 +367,7 @@ async function loadAll(){
   ]);
   const err=[a,b,c,d,e,f].find(x=>x.error)?.error; if(err){ cloud('err','讀取失敗：'+err.message); return; }
   // parcels 兩表還沒建（supabase_11 未跑）時不擋整頁
-  DATA={ur:a.data,jc:b.data,ct:c.data,tasks:d.data,urc:e.data,jcc:f.data,pcl:g.error?[]:g.data,po:h.error?[]:h.data,zr:z.error?[]:z.data,finder:fs.data?.data||null,far:fp.error?[]:fp.data,cost:cp.error?[]:cp.data,samples:sm.error?[]:sm.data,progress:pg.error?[]:pg.data}; SM_READY=!sm.error; PG_READY=!pg.error; if(pi?.data?.data?.items) PG_ITEMS=pi.data.data.items; slashTags(sl?.data?.data); T_COL=!tcol?.error;
+  DATA={ur:a.data,jc:b.data,ct:c.data,tasks:d.data,urc:e.data,jcc:f.data,pcl:g.error?[]:g.data,po:h.error?[]:h.data,zr:z.error?[]:z.data,finder:fs.data?.data||null,far:fp.error?[]:fp.data,cost:cp.error?[]:cp.data,samples:sm.error?[]:sm.data,progress:pg.error?[]:pg.data}; SM_READY=!sm.error; PG_READY=!pg.error; await ctKindsLoad().catch(()=>{}); if(pi?.data?.data?.items) PG_ITEMS=pi.data.data.items; slashTags(sl?.data?.data); T_COL=!tcol?.error;
   DATA.noParcels=!!g.error;
   cloud('ok','已同步');
 }
@@ -645,7 +652,7 @@ function showForm(){ OWNER_HASH=null;
     <span class="scope" role="radiogroup" aria-label="都更或建材">${['建材','都更'].map(k=>`<label><input type="radio" name="ctscope" value="${k}"${ctScope(r)===k?' checked':''}>${k}</label>`).join('')}</span>
     ${ctCardHtml(r,isNew)}</div><div class="grid g4">
     <div class="gh">基本</div>
-    ${fld('name','姓名<b>＊</b>',r.name)}<div class="uo" style="display:contents">${fld('owner_key','識別碼／ID',r.owner_key)}</div>${sel('kind','類型',CT_KIND,r.kind)}<div class="uo" style="display:contents">${fld('relation','關係／身分',r.relation)}</div>
+    ${fld('name','姓名<b>＊</b>',r.name)}<div class="uo" style="display:contents">${fld('owner_key','識別碼／ID',r.owner_key)}</div>${sel('kind','類型',[...new Set([...CT_KIND,...(r.kind?[r.kind]:[])]),CT_KIND_NEW],r.kind)}<div class="uo" style="display:contents">${fld('relation','關係／身分',r.relation)}</div>
     <div class="field uo"><label>群組（家族／戶／公司）</label><input id="f-group_name" list="dl-group" value="${esc(r.group_name??'')}" placeholder="例：陳家三兄弟、41號公寓"><datalist id="dl-group">${[...new Set(DATA.ct.map(c=>c.group_name).filter(Boolean))].map(g=>`<option value="${esc(g)}">`).join('')}</datalist></div>
     ${fld('company','公司',r.company)}${fld('title','職稱',r.title)}<div></div>
     <div class="gh">聯絡</div>
@@ -707,6 +714,7 @@ async function save(quiet=false){
   if(error){ st.className='st err'; st.textContent='儲存失敗：'+error.message; return; }
   const i=DATA[TAB].findIndex(x=>x.id===data.id); if(i>=0) DATA[TAB][i]=data; else DATA[TAB].unshift(data);
   const wasNew=!CUR, importTxt=(wasNew&&TAB==='ur')?($('#f-import_lots')?.value||'').trim():'', importPdf=(wasNew&&TAB==='ur')?[...($('#f-import_pdf')?.files||[])]:[];
+  if(TAB==='ct'&&!quiet&&data.kind) await ctKindAdd(data.kind);
   CUR=data; renderList(); if(TAB==='ct') ctTaskSync(data).catch(()=>{});
   if(importTxt&&!DATA.noParcels){ const r=await importLots(data.id,importTxt); const sum=DATA.pcl.filter(p=>p.ur_project_id===data.id).reduce((a,p)=>a+Number(p.area_m2||0),0);
     const secs=[...new Set(DATA.pcl.filter(p=>p.ur_project_id===data.id).map(p=>p.section))].join('、'), lots=DATA.pcl.filter(p=>p.ur_project_id===data.id).map(p=>p.lot.replace(/-0000$/,'').replace(/^0+/,'')).join('、');
