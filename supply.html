@@ -91,8 +91,8 @@ input.bad{border-color:var(--red);background:var(--red-bg)}
 </div>
 
 <div id="app" class="wrap" hidden>
-  <div class="top"><a class="home" href="index.html">← Slash</a><h1>用料 <small>v0.1</small></h1><span id="st"></span></div>
-  <p class="lead">一批＝要一起下單的材料。<b>下單線</b>＝需要日 − 交期 − 緩衝；<b>預計到貨</b>＝預計下單日（過了就從今天算）＋交期。工地的日期一變，下單線跟著動。</p>
+  <div class="top"><a class="home" href="index.html">← Slash</a><h1>用料 <small>v0.2</small></h1><span id="st"></span></div>
+  <p class="lead">一批＝要一起下單的材料：工地一次給數量和預計使用時間，工廠才能排生產。<b>合約下單線</b>＝需要日 − 合約交期 − 緩衝，這天之前下單，合約保障準時；過了不代表來不及，但要請工廠確認排程。工地的日期一變，這條線跟著動。</p>
   <div class="sum" id="sum"></div>
   <div class="bar"><select id="fP" aria-label="案子"></select><label><input type="checkbox" id="fDone"> 顯示已到貨</label><button class="btn" id="add" type="button">＋ 新增一批</button></div>
   <div id="newBox" hidden>
@@ -102,7 +102,7 @@ input.bad{border-color:var(--red);background:var(--red-bg)}
       <label>廠商<input id="nV" type="text" placeholder="永鈺"></label>
       <label>來源<select id="nO"><option>國產</option><option>進口</option></select></label>
     </div>
-    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" id="nOk" type="button">建立</button><button class="btn" id="nNo" type="button">取消</button><span class="mu" style="align-self:center">交期先照慣例帶入：國產 90 天、進口 180 天，建好可以改。</span></div>
+    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn pri" id="nOk" type="button">建立</button><button class="btn" id="nNo" type="button">取消</button><span class="mu" style="align-self:center">合約交期先帶入：國產 90 天、進口 120 天，建好可以改。</span></div>
   </div>
   <div id="list"></div>
 </div>
@@ -132,7 +132,7 @@ function parseD(v){ v=String(v||'').trim(); if(!v) return null;
 const hhmm=()=>{ const d=new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); };
 
 // ── 設定 ──
-const LEAD0={'國產':90,'進口':180};
+const LEAD0={'國產':90,'進口':120};   // 合約寫的交期；工廠實際會依需要日排程
 const GATES0=['試燒顏色確認','建築師或業主簽認','合約','工地提供數量（圖面＋損耗＋備品）'];
 const CNY=['2027-02-06','2028-01-26','2029-02-13','2030-02-03'];   // 農曆初一
 const STALE=30;   // 幾天沒跟工地確認就提醒
@@ -143,25 +143,28 @@ const pname=b=>{ const p=JC.find(j=>j.id===b.jc_project_id); return p?(p.short_n
 function setSt(t,err){ const e=$('#st'); e.textContent=t||''; e.className=err?'err':''; }
 
 // ── 計算：一批用料趕不趕得上 ──
+// 合約交期是合約寫的時間（國產 90、進口 120），不是工廠實際要做多久；準不準時以「工廠回覆交貨日」為準。
 function calc(b){
-  const lead=Math.max(0,+b.lead_days||0), buf=Math.max(0,+b.buffer_days||0), need=b.need_on||null;
+  const lead=Math.max(0,+b.lead_days||0), buf=Math.max(0,+b.buffer_days||0), need=b.need_on||null, fac=b.fac_on||null;
   const line=need?addD(need,-(lead+buf)):null;
   const gates=Array.isArray(b.gates)?b.gates:[]; const open=gates.filter(g=>!g.d).map(g=>g.n);
-  let start=null;
-  if(b.ordered_on) start=b.ordered_on; else { const p=b.plan_on||line; start=p?(p<TODAY?TODAY:p):null; }
-  const eta=start?addD(start,lead):null;
-  const late=(eta&&need)?diffD(eta,need):null;
   const toLine=line?diffD(line,TODAY):null;
+  const facLate=(fac&&need)?diffD(fac,need):null;                       // >0＝工廠交貨比需要日晚
+  const ordLate=(b.ordered_on&&line)?diffD(b.ordered_on,line):null;     // >0＝下單時已經過了合約線
   const stale=(!b.ordered_on&&!b.arrived_on&&b.need_checked_on)?diffD(TODAY,b.need_checked_on):null;
-  const cny=(start&&eta&&!b.arrived_on)?(CNY.find(c=>c>=start&&c<=eta)||null):null;
+  const from=b.ordered_on||TODAY, cny=(need&&!fac&&!b.arrived_on)?(CNY.find(c=>c>=from&&c<=need)||null):null;
+  let tell=false;
+  if(b.ordered_on&&!b.arrived_on){ const lg=LOGS[b.id]||[], ln=lg.find(l=>l.kind==='need'&&l.old_val), lo=lg.find(l=>l.kind==='order'&&l.new_val), lf=lg.find(l=>l.kind==='fac');
+    if(ln&&(!lo||ln.at>lo.at)&&(!lf||ln.at>lf.at)) tell=true; }
   let st,rank,txt;
   if(b.arrived_on){ st='done'; rank=9; txt='已到貨'; }
-  else if(b.ordered_on){ if(late>0){ st='warn'; rank=2; txt='已下單・預計晚 '+late+' 天'; } else { st='ok'; rank=6; txt='已下單'; } }
+  else if(facLate>0){ st='bad'; rank=0; txt='工廠交貨晚 '+facLate+' 天'; }
+  else if(b.ordered_on){ if(fac){ st='ok'; rank=6; txt='已下單・工廠 '+md(fac)+' 交'; } else if(ordLate>0){ st='warn'; rank=4; txt='已下單・等工廠回覆交貨日'; } else { st='ok'; rank=6; txt='已下單'; } }
   else if(!need){ st='warn'; rank=1; txt='缺需要日'; }
-  else if(late>0){ st='bad'; rank=0; txt='會晚 '+late+' 天'; }
-  else if(toLine<=14){ st='warn'; rank=3; txt=toLine<=0?'今天就要下單':toLine+' 天內要下單'; }
+  else if(toLine<0){ if(fac){ st='ok'; rank=5; txt='工廠可 '+md(fac)+' 交，趕得上'; } else { st='warn'; rank=2; txt='已過合約下單線 '+(-toLine)+' 天'; } }
+  else if(toLine<=14){ st='warn'; rank=3; txt=toLine===0?'今天是合約下單線':toLine+' 天內要下單'; }
   else { st='ok'; rank=5; txt='正常'; }
-  return {lead,buf,need,line,gates,open,start,eta,late,toLine,stale,cny,st,rank,txt};
+  return {lead,buf,need,fac,line,gates,open,toLine,facLate,ordLate,stale,cny,tell,st,rank,txt};
 }
 
 function logLine(l){ const d=md(isoOf(new Date(l.at))), n=l.note?'（'+esc(l.note)+'）':'';
@@ -170,6 +173,7 @@ function logLine(l){ const d=md(isoOf(new Date(l.at))), n=l.note?'（'+esc(l.not
     return d+'　需要日 '+show(l.old_val)+' → <b>'+(show(l.new_val)||'清空')+'</b>'+(x?'　'+(x>0?'延後 '+x:'提前 '+(-x))+' 天':'')+n; }
   if(l.kind==='check') return d+'　跟工地確認過，日期不變'+n;
   if(l.kind==='lead') return d+'　交期 '+esc(l.old_val)+' → '+esc(l.new_val)+' 天';
+  if(l.kind==='fac') return d+'　'+(l.new_val?'工廠回覆交貨日 <b>'+show(l.new_val)+'</b>':'清掉工廠交貨日');
   if(l.kind==='order') return d+'　'+(l.new_val?'已下單（'+show(l.new_val)+'）':'取消已下單');
   if(l.kind==='arrive') return d+'　'+(l.new_val?'到貨（'+show(l.new_val)+'）':'取消到貨');
   return d+'　'+esc(l.kind); }
@@ -188,15 +192,16 @@ function card(b){ const c=calc(b), items=Array.isArray(b.items)?b.items:[], all=
     <div class="chk"><span data-r="chk"><span class="${c.stale!=null&&c.stale>STALE?'red':''}">${b.need_checked_on?`上次跟工地確認 ${show(b.need_checked_on)}（${diffD(TODAY,b.need_checked_on)} 天前）${c.stale!=null&&c.stale>STALE?'，該再問一次了':''}`:'還沒跟工地確認過'}</span></span><button type="button" class="btn sm" data-a="chk">今天確認過，日期沒變</button></div>
   </div>
   <div class="g">
-    <label>交期（天）<input type="number" inputmode="numeric" min="0" max="400" data-f="lead_days" value="${c.lead}"></label>
+    <label>合約交期（天）<input type="number" inputmode="numeric" min="0" max="400" data-f="lead_days" value="${c.lead}"></label>
     <label>緩衝（天）<input type="number" inputmode="numeric" min="0" max="120" data-f="buffer_days" value="${c.buf}"></label>
     <label>來源<select data-f="origin"><option${b.origin==='進口'?'':' selected'}>國產</option><option${b.origin==='進口'?' selected':''}>進口</option></select></label>
-    <div class="out" data-r="line"><span>下單線</span><b class="${c.toLine!=null&&c.toLine<0&&!b.ordered_on?'red':''}">${c.line?show(c.line):'—'}</b><small>${c.line?(b.ordered_on?'':(c.toLine<0?'已過 '+(-c.toLine)+' 天；今天下單最快 '+show(addD(TODAY,c.lead))+' 到':c.toLine===0?'就是今天':'還有 '+c.toLine+' 天')):'填了需要日才算得出來'}</small></div>
+    <div class="out" data-r="line"><span>合約下單線</span><b>${c.line?show(c.line):'—'}</b><small>${c.line?(b.ordered_on?(c.ordLate>0?'下單時已過線 '+c.ordLate+' 天':'在合約線內下單'):(c.toLine<0?'已過 '+(-c.toLine)+' 天，要請工廠確認排程':c.toLine===0?'就是今天':'還有 '+c.toLine+' 天')):'填了需要日才算得出來'}</small></div>
   </div>
   <div class="g">
     <label>預計下單日${dIn('plan_on',b.plan_on,'空白＝照下單線')}</label>
-    <div class="out" data-r="eta"><span>預計到貨</span><b>${c.eta?show(c.eta):'—'}</b><small class="${c.late>0?'red':''}">${c.late==null?'':(c.late>0?'比需要日晚 '+c.late+' 天':c.late<0?'比需要日早 '+(-c.late)+' 天':'剛好趕上')}</small></div>
-    <div class="chipw" data-r="cny">${c.cny?`<div class="chip amber">交期跨農曆年（${md(c.cny)}），工廠年假要另外問</div>`:''}</div>
+    <label>工廠回覆交貨日${dIn('fac_on',b.fac_on,'工廠回覆後填')}</label>
+    <div class="out" data-r="eta"><span>跟需要日比</span><small class="${c.facLate>0?'red':''}" style="font-size:14px">${c.facLate==null?(c.fac?'':'還沒有工廠的交貨日'):(c.facLate>0?'晚 '+c.facLate+' 天':c.facLate<0?'早 '+(-c.facLate)+' 天':'剛好趕上')}</small></div>
+    <div class="chipw" data-r="cny" style="grid-column:1/-1">${c.tell?'<div class="chip amber" style="margin-bottom:6px">需要日在下單後改過，記得通知工廠，並更新工廠回覆的交貨日</div>':''}${c.cny?`<div class="chip amber">到需要日之前會跨農曆年（${md(c.cny)}），排程時跟工廠確認年假</div>`:''}</div>
   </div>
   <div class="gt" data-r="gt"><span class="lb">下單前要過的關卡${c.gates.length?(c.open.length?`　<em>還有 ${c.open.length} 關</em>`:'　全部過了'):''}</span>
     ${c.gates.map((g,i)=>`<label class="gate${g.d?' on':''}"><input type="checkbox" data-g="${i}"${g.d?' checked':''}>${esc(g.n)}${g.d?` <small>${md(g.d)}</small>`:''}<button type="button" class="x" data-gx="${i}" title="拿掉這一關">×</button></label>`).join('')}
@@ -215,7 +220,7 @@ function card(b){ const c=calc(b), items=Array.isArray(b.items)?b.items:[], all=
 function visible(){ const done=$('#fDone').checked; return B.filter(b=>!b.deleted_at&&(!FILTER||String(b.jc_project_id)===FILTER)&&(done||!b.arrived_on)); }
 function renderSum(){ const cs=B.filter(b=>!b.deleted_at&&!b.arrived_on&&(!FILTER||String(b.jc_project_id)===FILTER)).map(calc);
   const n=k=>cs.filter(k).length;
-  $('#sum').innerHTML=`<span class="bad"><b>${n(c=>c.rank===0)}</b>會晚</span><span class="warn"><b>${n(c=>c.rank===1||c.rank===3)}</b>要注意</span><span class="ok"><b>${n(c=>c.rank===5)}</b>正常</span><span><b>${n(c=>c.rank===6||c.rank===2)}</b>已下單等到貨</span>`; }
+  $('#sum').innerHTML=`<span class="bad"><b>${n(c=>c.rank===0)}</b>工廠趕不上</span><span class="warn"><b>${n(c=>c.rank>=1&&c.rank<=4)}</b>要注意</span><span class="ok"><b>${n(c=>c.rank===5)}</b>正常</span><span><b>${n(c=>c.rank===6)}</b>已下單等到貨</span>`; }
 function render(){ const v=visible().map(b=>({b,c:calc(b)})).sort((x,y)=>x.c.rank-y.c.rank||(x.c.toLine??9e9)-(y.c.toLine??9e9)||x.b.id-y.b.id);
   $('#list').innerHTML=v.length?v.map(x=>card(x.b)).join(''):'<div class="empty">這裡還沒有用料。按上面「＋ 新增一批」，或到案子裡把合約項目加進來。</div>';
   renderSum(); }
