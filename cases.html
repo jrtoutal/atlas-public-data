@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0e1012">
-<title>ATLAS 案件中心 v3.35</title>
+<title>ATLAS 案件中心 v3.36</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap');
 :root{--bg:#0e1012;--sb:#141618;--panel:#1a1d21;--card:#1f2328;--border:#2a2f36;--border2:#353b44;--gold:#d4a843;--gold2:#f0cc7a;--teal:#3aaa8c;--teal2:#4dc9a8;--red:#e06c6c;--indigo:#7b8cff;--amber:#e8b04a;--text:#dde2ee;--sub:#8a94a6;--muted:#4a5566}
@@ -124,8 +124,8 @@ a{color:var(--teal2)}
 .ctsc button.on,.d-head .scope label:has(input:checked){color:var(--gold2);border-color:var(--gold);background:var(--panel)}
 .d-head .scope{display:inline-flex;gap:4px;margin-left:12px;align-items:center} .d-head .scope input{display:none}
 .ccard{position:absolute;right:0;top:0;width:150px;height:78px;border:1px solid var(--border2);border-radius:8px;overflow:hidden;flex:0 0 auto;cursor:pointer;background:var(--card);display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--sub);line-height:1.4}
-.ccard img{width:100%;height:100%;object-fit:cover} .ccard.empty{border-style:dashed} .ccard .ccx{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;cursor:pointer;display:none} .ccard:hover .ccx{display:block}
-.cclb{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out} .cclb img{max-width:100%;max-height:100%;border-radius:8px}
+.ccard img{width:100%;height:100%;object-fit:contain} .ccard .ccn{position:absolute;right:3px;bottom:3px;border:0;border-radius:9px;padding:1px 7px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;cursor:pointer} .ccard.empty{border-style:dashed} .ccard .ccx{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;cursor:pointer;display:none} .ccard:hover .ccx{display:block}
+.cclb{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out} .cclb{flex-direction:column;gap:12px} .cclb img{max-width:100%;max-height:calc(100% - 60px);border-radius:8px;min-height:0} .cctb{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;cursor:default} .cctb button{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer}
 #detail.sc-jc .uo{display:none!important}
 /* 待辦標籤顏色點 */
 .tdot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;align-self:center}
@@ -674,23 +674,47 @@ function showForm(){ OWNER_HASH=null;
 let CT_SCOPE_COL=true;
 let CT_SC='';   // 聯絡人清單只看都更／建材
 const ctScope=r=>r?.scope||(r&&r.id?(isOwner(r)?'都更':'建材'):(CT_SC||'建材'));
+const ctCards=r=>[r.card_path,r.card_back].filter(Boolean); let ctSide=0, ctSideId=null;
 function ctCardHtml(r,isNew){ if(isNew) return `<span class="ccard empty" title="先存檔才能加名片">名片<br><small>存檔後可加</small></span>`;
-  return r.card_path?`<span class="ccard" data-card="${esc(r.card_path)}" title="點一下放大"><img alt="名片" id="ctCardImg"><button type="button" class="ccx" id="ctCardDel" title="拿掉名片">✕</button></span>`
-    :`<label class="ccard empty" title="手機可以直接拍照">＋ 名片<input type="file" accept="image/*" id="ctCardIn" hidden></label>`; }
-async function ctCardBind(){ const r=CUR; if(TAB!=='ct'||!r) return;
-  const box=document.querySelector('.ccard[data-card]'); if(box){ const [u]=await smSigned([r.card_path]); const im=$('#ctCardImg'); if(im&&u) im.src=u;
-    box.addEventListener('click',e=>{ if(e.target.id==='ctCardDel') return; const ov=document.createElement('div'); ov.className='cclb'; ov.innerHTML=`<img src="${u}" alt="名片">`; ov.onclick=()=>ov.remove(); document.body.appendChild(ov); });
-    $('#ctCardDel')?.addEventListener('click',async e=>{ e.stopPropagation(); const {error}=await sb.from('contacts').update({card_path:null}).eq('id',r.id); if(error){ alert(error.message); return; } r.card_path=null; showForm(); }); }
-  $('#ctCardIn')?.addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return; const st=$('#st'); if(st) st.textContent='名片上傳中…';
-    const b=await smShrink(f,1600), path=`cards/${r.id}_${Date.now()}.jpg`; const {error}=await sb.storage.from('samples').upload(path,b,{contentType:'image/jpeg',upsert:true}); if(error){ alert('名片上傳失敗：'+error.message); return; }
-    const u=await sb.from('contacts').update({card_path:path}).eq('id',r.id); if(u.error){ alert(u.error.message); return; } r.card_path=path; showForm(); }); }
+  const n=ctCards(r).length;
+  return n?`<span class="ccard" data-card="1" title="點一下放大；可加背面、旋轉"><img alt="名片" id="ctCardImg">${n>1?`<button type="button" class="ccn" id="ctCardFlip" title="翻面">1/2</button>`:''}</span><input type="file" accept="image/*" id="ctCardIn" hidden>`
+    :`<label class="ccard empty" title="手機可以直接拍照；直式、橫式都可以">＋ 名片<input type="file" accept="image/*" id="ctCardIn" hidden></label>`; }
+function ctCardRefresh(){ const old=document.querySelector('.ccard'); if(!old||!CUR){ showForm(); return; } const par=old.parentNode; old.remove(); $('#ctCardIn')?.remove(); par.insertAdjacentHTML('beforeend',ctCardHtml(CUR,false)); ctCardBind(); }
+function ctRot(blob){ return new Promise(res=>{ const img=new Image(), u=URL.createObjectURL(blob); img.onload=()=>{ const c=document.createElement('canvas'); c.width=img.naturalHeight; c.height=img.naturalWidth; const x=c.getContext('2d'); x.translate(c.width,0); x.rotate(Math.PI/2); x.drawImage(img,0,0); c.toBlob(b=>{ URL.revokeObjectURL(u); res(b); },'image/jpeg',.9); }; img.onerror=()=>{ URL.revokeObjectURL(u); res(null); }; img.src=u; }); }
+async function ctCardBind(){ const r=CUR; if(TAB!=='ct'||!r) return; if(ctSideId!==r.id){ ctSideId=r.id; ctSide=0; }
+  const paths=ctCards(r); if(ctSide>=paths.length) ctSide=0; const inp=$('#ctCardIn'); let slot=null;
+  const save=async patch=>{ const {error}=await sb.from('contacts').update(patch).eq('id',r.id); if(error){ alert('名片沒存成功：'+error.message); return false; } Object.assign(r,patch); return true; };
+  const put=async blob=>{ const path=`cards/${r.id}_${Date.now()}.jpg`; const {error}=await sb.storage.from('samples').upload(path,blob,{contentType:'image/jpeg',upsert:true}); if(error){ alert('名片上傳失敗：'+error.message); return null; } return path; };
+  inp?.addEventListener('change',async e=>{ const f=e.target.files[0]; if(!f) return; const st=$('#st'); if(st) st.textContent='名片上傳中…';
+    const path=await put(await smShrink(f,1600)); if(!path) return; const k=(slot===1||(slot==null&&r.card_path))?'card_back':'card_path';
+    if(await save({[k]:path})){ ctSide=k==='card_back'?1:0; document.querySelector('.cclb')?.remove(); if(st) st.textContent='名片已存'; ctCardRefresh(); } });
+  if(!paths.length) return;
+  const urls=await smSigned(paths); if(CUR!==r) return; const im=$('#ctCardImg'), flip=$('#ctCardFlip');
+  const show=()=>{ if(im&&urls[ctSide]) im.src=urls[ctSide]; if(flip) flip.textContent=(ctSide+1)+'/'+paths.length; }; show();
+  flip?.addEventListener('click',e=>{ e.stopPropagation(); ctSide=(ctSide+1)%paths.length; show(); });
+  document.querySelector('.ccard[data-card]')?.addEventListener('click',()=>{
+    const ov=document.createElement('div'); ov.className='cclb'; const two=paths.length>1; let busy=false;
+    const draw=()=>{ ov.innerHTML=`<img src="${urls[ctSide]}" alt="名片"><div class="cctb">${two?`<button type="button" data-a="flip">⇄ 翻面（現在是${ctSide?'背面':'正面'}）</button>`:`<button type="button" data-a="back">＋ 加背面</button>`}<button type="button" data-a="rot">⟳ 轉 90°</button><button type="button" data-a="rep">換一張</button><button type="button" data-a="del">拿掉${two?'這一面':''}</button><button type="button" data-a="x">關閉</button></div>`; };
+    draw(); document.body.appendChild(ov);
+    ov.addEventListener('click',async e=>{ if(busy) return; const a=e.target.dataset?e.target.dataset.a:null;
+      if(!a){ if(e.target.tagName==='IMG'&&two){ ctSide=1-ctSide; draw(); return; } if(e.target.closest('.cctb')) return; ov.remove(); show(); return; }
+      if(a==='x'){ ov.remove(); show(); return; }
+      if(a==='flip'){ ctSide=1-ctSide; draw(); return; }
+      if(a==='back'){ slot=1; inp.click(); return; }
+      if(a==='rep'){ slot=ctSide; inp.click(); return; }
+      const key=(ctSide===1)?'card_back':'card_path';
+      if(a==='rot'){ busy=true; e.target.textContent='旋轉中…'; const old=paths[ctSide]; const d=await sb.storage.from('samples').download(old); const b=d.error?null:await ctRot(d.data);
+        if(!b){ busy=false; alert('讀不到這張名片，沒辦法旋轉'); draw(); return; } const path=await put(b); if(!path||!(await save({[key]:path}))){ busy=false; draw(); return; }
+        sb.storage.from('samples').remove([old]).catch(()=>{}); ov.remove(); ctCardRefresh(); return; }
+      if(a==='del'){ if(!confirm(two?'拿掉這一面名片？':'拿掉這張名片？')) return; const patch=ctSide===1?{card_back:null}:{card_path:r.card_back||null,card_back:null};
+        if(await save(patch)){ ctSide=0; ov.remove(); ctCardRefresh(); } } }); }); }
 // 聯絡人的「下一步待辦＋日期」→ 建一筆待辦（掛這位聯絡人；只連一個建材案時也掛那個案），會上行事曆
 async function ctTaskSync(c){ if(!c||!c.next_action||!c.next_date) return; const d=String(c.next_date).slice(0,10);
   const ex=DATA.tasks.find(t=>t.contact_id===c.id&&t.kind==='聯絡人'&&t.status!=='完成');
   const jcs=DATA.jcc.filter(x=>x.contact_id===c.id).map(x=>x.jc_project_id), urs=DATA.urc.filter(x=>x.contact_id===c.id).map(x=>x.ur_project_id);
   const row={title:c.next_action,due_at:d+'T00:00:00+00:00',contact_id:c.id};
   if(ex){ if(ex.title===row.title&&String(ex.due_at).slice(0,10)===d) return; const {error}=await sb.from('tasks').update(row).eq('id',ex.id); if(!error) Object.assign(ex,row); return; }
-  Object.assign(row,{kind:'聯絡人',tag:'追蹤',status:'待辦',jc_project_id:jcs.length===1&&!urs.length?jcs[0]:null,ur_project_id:urs.length===1&&!jcs.length?urs[0]:null});
+  Object.assign(row,{kind:'案件',tag:'追蹤',status:'待辦',jc_project_id:jcs.length===1&&!urs.length?jcs[0]:null,ur_project_id:urs.length===1&&!jcs.length?urs[0]:null});
   const {data,error}=await sb.from('tasks').insert(row).select().single(); if(!error&&data){ DATA.tasks.push(data); toast('「'+c.next_action+'」已上行事曆'); } }
 function ctScopeApply(){ const c=document.querySelector('input[name=ctscope]:checked'); $('#detail')?.classList.toggle('sc-jc',!!c&&c.value==='建材'); }
 document.addEventListener('change',e=>{ if(e.target.name==='ctscope'){ ctScopeApply(); if(CUR) scheduleSave(); } });
