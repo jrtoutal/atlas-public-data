@@ -1,0 +1,37 @@
+name: 自動測試
+
+# 每次推上 main 就跑一次。只用假資料，不會連到正式資料庫。
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 每一頁與主要功能
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - name: 安裝測試工具
+        run: npm ci
+      - name: 安裝測試用的瀏覽器
+        run: npx playwright install --with-deps chromium
+      - name: 跑測試
+        run: npm test
